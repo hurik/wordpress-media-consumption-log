@@ -337,7 +337,7 @@ class MclSettings
         }
 
         // Build strings for the str_replace
-        $old_title = $tag->name . MclSettings::get_other_separator();
+        $old_title = wp_specialchars_decode($tag->name) . MclSettings::get_other_separator();
         $new_title = $new_name . MclSettings::get_other_separator();
 
         $args = array(
@@ -625,7 +625,7 @@ class MclSettings
                 </tr>   
             </table>
 
-            <h3 id="posts-without-mcl-number"><?php _e('Rename serial', 'media-consumption-log'); ?></h3><hr />
+            <h3 id="rename-serial"><?php _e('Rename serial', 'media-consumption-log'); ?></h3><hr />
             <p class="description"><?php _e('<strong>Attention:</strong> This will rename the tag and all post which have the serial name in the titel!', 'media-consumption-log'); ?></p>
 
             <table class="form-table">

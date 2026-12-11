@@ -49,10 +49,8 @@ class MclNumber
                 // Do nothing
             } else if (strpos($current_number, MclSettings::get_other_and()) !== false) {
                 $mcl_number = 2;
-            } else if (strpos($current_number, MclSettings::get_other_to()) !== false) {
-                preg_match_all('!\d+(?:\.\d+)?!', $current_number, $matches);
-
-                $mcl_number = ceil(floatval($matches[0][(count($matches[0]) - 1)]) - floatval($matches[0][((count($matches[0]) / 2) - 1)]) + 1);
+            } else if (strpos($current_number, MclSettings::get_other_to()) !== false && preg_match_all('!\d+(?:\.\d+)?!', $current_number, $matches)) {
+                $mcl_number = ceil(floatval($matches[0][(count($matches[0]) - 1)]) - floatval($matches[0][(int) ((count($matches[0]) / 2) - 1)]) + 1);
             }
 
             if ($mcl_number < 0) {

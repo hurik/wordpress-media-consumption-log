@@ -551,7 +551,7 @@ class MclData
             ksort($yearly_consumption[$category->term_id]);
 
             if ($statistics_yearly_count != 0) {
-                $category->mcl_yearly_data = array_slice($yearly_consumption[$category->term_id], - $statistics_yearly_count, $statistics_yearly_count);
+                $category->mcl_yearly_data = array_slice($yearly_consumption[$category->term_id], - $statistics_yearly_count, $statistics_yearly_count, true);
                 krsort($category->mcl_yearly_data);
             } else {
                 $category->mcl_yearly_data = $yearly_consumption[$category->term_id];

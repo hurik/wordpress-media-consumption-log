@@ -199,10 +199,10 @@ class MclQuickPost
                     $cat_nav_html .= " ❘ ";
                 }
             }
-        }
 
-        $cat_nav_html .= "</td>"
-                . "\n  </tr>";
+            $cat_nav_html .= "</td>"
+                    . "\n  </tr>";
+        }
 
         // Create Recently Published
         $recently_published = "";
@@ -331,7 +331,6 @@ class MclQuickPost
                     . "\n    <td><input type=\"text\" id=\"{$category->term_id}-tag\" style=\"width:100%;\" /></td>"
                     . "\n  </tr>"
                     . "\n</table>"
-                    . "\n<input type=\"hidden\" id=\"{$category->term_id}-tag\" value=\"\">"
                     . "\n<div align=\"right\"><input id=\"{$category->term_id}\" class=\"mcl_quick_post_new_entry button-primary button-large\" value=\"" . __('Publish', 'media-consumption-log') . "\" type=\"submit\"></div><br />";
 
             if ($category->mcl_tags_count_ongoing == 0) {
@@ -463,6 +462,11 @@ class MclQuickPost
         $numbers = array();
 
         $last_post_data = MclHelpers::parse_last_post_title($tag->post_title);
+
+        // Title without unit ("Name - 5"): "Name -" and "" as unit
+        if (count($last_post_data) == 2) {
+            $last_post_data = array(rtrim($last_post_data[0]), '', $last_post_data[1]);
+        }
 
         preg_match_all("/[a-zA-Z]+/", $last_post_data[2], $prefix);
         preg_match_all("/\d+\.\d+|\d+/", $last_post_data[2], $numbers);

@@ -30,7 +30,7 @@ class MclCommaInTags
         if (is_a($tag_arr, 'WP_Term') &&
                 property_exists($tag_arr, "taxonomy") &&
                 $tag_arr->taxonomy == 'post_tag' &&
-                strpos($tag_arr->name, '--')) {
+                strpos($tag_arr->name, '--') !== false) {
             $tag_arr_new->name = str_replace('--', ', ', $tag_arr->name);
         }
 
@@ -39,13 +39,12 @@ class MclCommaInTags
 
     public static function comma_tags_filter($tags_arr)
     {
-        $tags_arr_new = array();
-
-        foreach ($tags_arr as $tag_arr) {
-            $tags_arr_new[] = self::comma_tag_filter($tag_arr);
+        // get_terms can also return a count or arrays with keys (e.g. "id=>name")
+        if (!is_array($tags_arr)) {
+            return $tags_arr;
         }
 
-        return $tags_arr_new;
+        return array_map(array(get_called_class(), 'comma_tag_filter'), $tags_arr);
     }
 
     public static function replace(&$string)

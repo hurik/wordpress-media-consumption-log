@@ -37,7 +37,7 @@ class MclForgotten
         if (!$data->cat_serial_ongoing && !$data->cat_serial_complete && !$data->cat_serial_abandoned) {
             ?>
             <div class="wrap">
-                <h2>Media Consumption Log - <?php _e('Quick Post', 'media-consumption-log'); ?></h2>
+                <h2>Media Consumption Log - <?php _e('Forgotten', 'media-consumption-log'); ?></h2>
 
                 <p><strong><?php _e('Nothing here yet!', 'media-consumption-log'); ?></strong></p>
             </div>

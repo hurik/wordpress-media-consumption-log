@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_i
 Tags: media consumption log, track, tv shows, movies, books, comics, games, serials, media
 Requires at least: 4.4
 Tested up to: 6.8
-Stable tag: 2.8.9
+Stable tag: 2.8.10
 License: GPLv2 or later
 
 This plugin helps you to keep track of the tv shows, movies, books, comics, games and other things you are consuming.
@@ -129,6 +129,15 @@ No questions at the moment.
 
 
 == Changelog ==
+
+= 2.8.10 =
+* Fixed: Years were shown as 0, 1, 2, ... when the yearly statistics size is set
+* Fixed: Quick Post next titles for titles without unit ("Name - 5")
+* Fixed: Rename serial didn't change post titles of serials with "&"
+* Fixed: Tag names starting with "--" and get_terms results with keys
+* Fixed: mcl_number with "to" but without numbers
+* Fixed: Duplicate HTML ids and invalid HTML, wrong title of the empty Forgotten page
+* Quick Post in the admin bar only for users who can use it
 
 = 2.8.9 =
 * Security: Escaped output on all pages

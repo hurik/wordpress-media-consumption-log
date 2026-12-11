@@ -47,6 +47,10 @@ class MclHooks
 
     public static function admin_bar_menu($wp_admin_bar)
     {
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+
         $wp_admin_bar->add_menu(array(
             'parent' => 'new-content',
             'id' => 'mcl_admin_bar_button',
