@@ -4,7 +4,7 @@
   Plugin Name: Media Consumption Log
   Plugin URI: https://github.com/hurik/wordpress-media-consumption-log
   Description: This plugin helps you to keep track of the tv shows, movies, books, comics, games and other things you are consuming.
-  Version: 2.8.8
+  Version: 2.8.9
   Author: Andreas Giemza
   Author URI: http://www.andreasgiemza.de
   License: MIT
@@ -32,7 +32,7 @@
 
 defined('ABSPATH') || exit;
 
-define('PLUGIN_VERSION', '2.8.8');
+define('PLUGIN_VERSION', '2.8.9');
 
 require_once dirname(__FILE__) . '/MclAdminHooks.php';
 require_once dirname(__FILE__) . '/MclCommaInTags.php';

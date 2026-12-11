@@ -612,7 +612,7 @@ class MclSettings
                     <td><?php
                         if (count($posts_without_mcl_number) > 0) {
                             foreach ($posts_without_mcl_number as $post_without_mcl_number) {
-                                edit_post_link($post_without_mcl_number->post_title, "", "", $post_without_mcl_number->ID);
+                                edit_post_link(esc_html($post_without_mcl_number->post_title), "", "", $post_without_mcl_number->ID);
 
                                 if ($post_without_mcl_number != end($posts_without_mcl_number)) {
                                     echo "<br />";

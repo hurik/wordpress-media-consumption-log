@@ -299,9 +299,9 @@ class MclStatistics
             $sum += $total;
 
             $html .= "\n    <tr>"
-                    . "\n      <td>{$category->name}</td>"
+                    . "\n      <td>" . esc_html($category->name) . "</td>"
                     . "\n      <td nowrap>{$total}</td>"
-                    . "\n      <td nowrap>{$unit}</td>"
+                    . "\n      <td nowrap>" . esc_html($unit) . "</td>"
                     . "\n    </tr>";
         }
 
@@ -316,7 +316,7 @@ class MclStatistics
                 . "\n    </tr>"
                 . "\n  </tfoot>"
                 . "\n</table>"
-                . "\n<p>{$since_string}</p>";
+                . "\n<p>" . esc_html($since_string) . "</p>";
 
         // Average Consumption
         $html .= "\n\n<h4 id=\"average-consumption\">" . __('Average consumption', 'media-consumption-log') . "</h4><hr />"
@@ -349,9 +349,9 @@ class MclStatistics
             $sum += $total;
 
             $html .= "\n    <tr>"
-                    . "\n      <td>{$category->name}</td>"
+                    . "\n      <td>" . esc_html($category->name) . "</td>"
                     . "\n      <td nowrap>" . number_format(($total / $data->number_of_days), 4) . "</td>"
-                    . "\n      <td nowrap>{$unit}</td>"
+                    . "\n      <td nowrap>" . esc_html($unit) . "</td>"
                     . "\n    </tr>";
         }
 
@@ -366,7 +366,7 @@ class MclStatistics
                 . "\n    </tr>"
                 . "\n  </tfoot>"
                 . "\n</table>"
-                . "\n<p>{$since_string}</p>";
+                . "\n<p>" . esc_html($since_string) . "</p>";
 
         // Average consumption development
         $html .= "\n\n<h4 id=\"average-consumption-development-chart\">" . __('Average consumption development', 'media-consumption-log') . "</h4><hr />";
@@ -401,12 +401,12 @@ class MclStatistics
             if (MclHelpers::is_monitored_recurring_category($category->term_id) ||
                     MclHelpers::is_monitored_non_serial_category($category->term_id)) {
                 $html .= "\n    <tr>"
-                        . "\n      <td nowrap colspan=\"4\">{$category->name}</td>"
+                        . "\n      <td nowrap colspan=\"4\">" . esc_html($category->name) . "</td>"
                         . "\n      <td nowrap>{$category->mcl_tags_count}</td>"
                         . "\n    </tr>";
             } else {
                 $html .= "\n    <tr>"
-                        . "\n      <td nowrap>{$category->name}</td>"
+                        . "\n      <td nowrap>" . esc_html($category->name) . "</td>"
                         . "\n      <td nowrap>{$category->mcl_tags_count_ongoing}</td>"
                         . "\n      <td nowrap>{$category->mcl_tags_count_complete}</td>"
                         . "\n      <td nowrap>{$category->mcl_tags_count_abandoned}</td>"
@@ -428,7 +428,7 @@ class MclStatistics
                 . "\n    </tr>"
                 . "\n  </tfoot>"
                 . "\n</table>"
-                . "\n<p>{$since_string}</p>";
+                . "\n<p>" . esc_html($since_string) . "</p>";
 
         // Most consumed
         $since_string = sprintf(__('Most consumed serials, since the first post on the %s (%s).', 'media-consumption-log'), $data->first_post_date->format(MclSettings::get_statistics_daily_date_format()), sprintf(_n('%s day', '%s days', $data->number_of_days, 'media-consumption-log'), $data->number_of_days));
@@ -461,15 +461,15 @@ class MclStatistics
             $categories = MclHelpers::build_list_from_array($units);
 
             $html .= "\n    <tr>"
-                    . "\n      <td><a href=\"{$tag->tag_link}\" title=\"{$href_tag_title}\">{$data->tags[$tag->tag_term_id]->tag_name}</a></td>"
+                    . "\n      <td><a href=\"" . esc_url($tag->tag_link) . "\" title=\"{$href_tag_title}\">" . esc_html($data->tags[$tag->tag_term_id]->tag_name) . "</a></td>"
                     . "\n      <td nowrap>{$tag->mcl_total}</td>"
-                    . "\n      <td nowrap>{$categories}</td>"
+                    . "\n      <td nowrap>" . esc_html($categories) . "</td>"
                     . "\n    </tr>";
         }
 
         $html .= "\n  </tbody>"
                 . "\n</table>"
-                . "\n<p>{$since_string}</p>";
+                . "\n<p>" . esc_html($since_string) . "</p>";
 
         $html .= "\n\n<h4 id=\"milestones\">" . __('Milestones', 'media-consumption-log') . "</h4><hr />"
                 . "\n<table class=\"mcl_table\">"
@@ -506,7 +506,7 @@ class MclStatistics
 
             $html .= "\n    <tr>"
                     . "\n      <td nowrap>{$current_milestone}</td>"
-                    . "\n      <td><a href=\"{$milestone->post_link}\">{$milestone->post_title}</a>" . "</td>"
+                    . "\n      <td><a href=\"" . esc_url($milestone->post_link) . "\">" . esc_html($milestone->post_title) . "</a>" . "</td>"
                     . "\n      <td nowrap>" . $milestone_date->format(MclSettings::get_statistics_daily_date_format()) . "<br />{$ago_string}</td>"
                     . "\n    </tr>";
         }

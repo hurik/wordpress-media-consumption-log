@@ -98,9 +98,9 @@ class MclForgotten
                 $nav_first = false;
             }
 
-            $nav .= "<a href=\"#mediastatus-{$category->slug}\">{$category->name}</a>";
+            $nav .= "<a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a>";
 
-            $html .= "\n\n<div class=\"anchor\" id=\"mediastatus-{$category->slug}\"></div><h3>{$category->name} (" . count($category->forgotten) . " " . __('of', 'media-consumption-log') . " " . $category->mcl_tags_count_ongoing . ")</h3><hr />"
+            $html .= "\n\n<div class=\"anchor\" id=\"mediastatus-" . esc_attr($category->slug) . "\"></div><h3>" . esc_html($category->name) . " (" . count($category->forgotten) . " " . __('of', 'media-consumption-log') . " " . $category->mcl_tags_count_ongoing . ")</h3><hr />"
                     . "\n<table class=\"widefat\">"
                     . "\n  <colgroup>"
                     . "\n    <col width=\"98%\">"
@@ -119,13 +119,13 @@ class MclForgotten
             $alternate = false;
 
             foreach ($category->forgotten as $tag) {
-                $tag_title = htmlspecialchars($data->tags[$tag->tag_term_id]->tag_name);
+                $tag_title = esc_html($data->tags[$tag->tag_term_id]->tag_name);
                 $status = MclHelpers::get_last_consumed($tag->post_title);
                 $post_title = htmlspecialchars($tag->post_title);
 
                 $html .= "\n    <tr" . ($alternate ? " class=\"alternate\"" : "") . ">"
-                        . "\n      <td><a href=\"{$data->tags[$tag->tag_term_id]->tag_link}\" title=\"{$tag_title}\">{$tag_title}</a></td>"
-                        . "\n      <td nowrap><a href=\"{$tag->post_link}\" title=\"{$post_title}\">{$status}</a></td>"
+                        . "\n      <td><a href=\"" . esc_url($data->tags[$tag->tag_term_id]->tag_link) . "\" title=\"{$tag_title}\">{$tag_title}</a></td>"
+                        . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"{$post_title}\">" . esc_html($status) . "</a></td>"
                         . "\n      <td nowrap>{$tag->forgotten}</td>"
                         . "\n    </tr>";
 

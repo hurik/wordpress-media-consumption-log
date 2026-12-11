@@ -113,13 +113,13 @@ class MclStatus
                 }
 
                 $html .= "\n    <tr>"
-                        . "\n      <td nowrap><strong><a href=\"#mediastatus-{$category->slug}\">{$category->name}</a></strong></td>";
+                        . "\n      <td nowrap><strong><a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a></strong></td>";
 
                 if ($category->mcl_tags_count_ongoing) {
                     $html .= "\n      <td>";
 
                     foreach (array_keys($category->mcl_tags_ongoing) as $key) {
-                        $html .= "<a href=\"#mediastatus-{$category->slug}-" . strtolower($key) . "\">{$key}</a>";
+                        $html .= "<a href=\"#mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\">" . esc_html($key) . "</a>";
                         $ak_on = array_keys($category->mcl_tags_ongoing);
                         if ($key != end($ak_on)) {
                             $html .= " | ";
@@ -161,13 +161,13 @@ class MclStatus
                 }
 
                 $html .= "\n    <tr>"
-                        . "\n      <td nowrap><strong><a href=\"#mediastatus-{$category->slug}\">{$category->name}</a></strong></td>";
+                        . "\n      <td nowrap><strong><a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a></strong></td>";
 
                 if ($category->mcl_tags_count_ongoing) {
                     $html .= "\n      <td>";
 
                     foreach (array_keys($category->mcl_tags_ongoing) as $key) {
-                        $html .= "<a href=\"#mediastatus-{$category->slug}-" . strtolower($key) . "\">{$key}</a>";
+                        $html .= "<a href=\"#mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\">" . esc_html($key) . "</a>";
                         $ak_on = array_keys($category->mcl_tags_ongoing);
                         if ($key != end($ak_on)) {
                             $html .= " | ";
@@ -198,20 +198,20 @@ class MclStatus
                 }
 
                 // Category header
-                $html .= "\n\n<h5 id=\"mediastatus-{$category->slug}\">{$category->name} ({$category->mcl_tags_count})</h5><hr />";
+                $html .= "\n\n<h5 id=\"mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . " ({$category->mcl_tags_count})</h5><hr />";
 
                 if ($category->mcl_tags_count_ongoing) {
-                    $html .= "\n<h6 id=\"mediastatus-{$category->slug}-ongoing\">" . __('Running', 'media-consumption-log') . " ({$category->mcl_tags_count_ongoing})</h6>";
+                    $html .= "\n<h6 id=\"mediastatus-" . esc_attr($category->slug) . "-ongoing\">" . __('Running', 'media-consumption-log') . " ({$category->mcl_tags_count_ongoing})</h6>";
                     $html .= self::create_table($data, $category->mcl_tags_ongoing, $category, "ongoing");
                 }
 
                 if ($category->mcl_tags_count_complete) {
-                    $html .= "\n<h6 id=\"mediastatus-{$category->slug}-complete\">" . __('Complete', 'media-consumption-log') . " ({$category->mcl_tags_count_complete})</h6>";
+                    $html .= "\n<h6 id=\"mediastatus-" . esc_attr($category->slug) . "-complete\">" . __('Complete', 'media-consumption-log') . " ({$category->mcl_tags_count_complete})</h6>";
                     $html .= self::create_table($data, $category->mcl_tags_complete, $category, "complete");
                 }
 
                 if ($category->mcl_tags_count_abandoned) {
-                    $html .= "\n<h6 id=\"mediastatus-{$category->slug}-abandoned\">" . __('Abandoned', 'media-consumption-log') . " ({$category->mcl_tags_count_abandoned})</h6>";
+                    $html .= "\n<h6 id=\"mediastatus-" . esc_attr($category->slug) . "-abandoned\">" . __('Abandoned', 'media-consumption-log') . " ({$category->mcl_tags_count_abandoned})</h6>";
                     $html .= self::create_table($data, $category->mcl_tags_abandoned, $category, "abandoned");
                 }
             }
@@ -231,14 +231,14 @@ class MclStatus
                 }
 
                 // Category header
-                $html .= "\n\n<h5 id=\"mediastatus-{$category->slug}\">{$category->name} ({$category->mcl_tags_count})</h5><hr />";
+                $html .= "\n\n<h5 id=\"mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . " ({$category->mcl_tags_count})</h5><hr />";
 
                 if ($category->mcl_tags_count_ongoing) {
                     // Create the navigation
                     $html .= "\n<div>"
                             . "\n  ";
                     foreach (array_keys($category->mcl_tags_ongoing) as $key) {
-                        $html .= "<a href=\"#mediastatus-{$category->slug}-" . strtolower($key) . "\">{$key}</a>";
+                        $html .= "<a href=\"#mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\">" . esc_html($key) . "</a>";
                         $ak_on = array_keys($category->mcl_tags_ongoing);
                         if ($key != end($ak_on)) {
                             $html .= " | ";
@@ -275,10 +275,10 @@ class MclStatus
                             $lastConsumed = MclHelpers::get_last_consumed($tag->post_title);
 
                             $html .= "\n    <tr>"
-                                    . "\n      <th nowrap>" . ($first ? "<div id=\"mediastatus-{$category->slug}-" . strtolower($key) . "\">{$key} (" . count($category->mcl_tags_ongoing[$key]) . ")</div>" : "") . "</th>"
-                                    . "\n      <td><a href=\"{$category_link_filtered_by_tag}\" title=\"{$href_tag_title}\">{$data->tags[$tag->tag_term_id]->tag_name}</a></td>"
+                                    . "\n      <th nowrap>" . ($first ? "<div id=\"mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\">" . esc_html($key) . " (" . count($category->mcl_tags_ongoing[$key]) . ")</div>" : "") . "</th>"
+                                    . "\n      <td><a href=\"" . esc_url($category_link_filtered_by_tag) . "\" title=\"{$href_tag_title}\">" . esc_html($data->tags[$tag->tag_term_id]->tag_name) . "</a></td>"
                                     . "\n      <td nowrap style='text-align:center;'>{$data->tags[$tag->tag_term_id]->mcl_total_in_cats[$category->term_id]}</td>"
-                                    . "\n      <td nowrap><a href=\"{$tag->post_link}\" title=\"{$href_post_title}\">{$lastConsumed}</a></td>"
+                                    . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"{$href_post_title}\">" . esc_html($lastConsumed) . "</a></td>"
                                     . "\n    </tr>";
 
                             $first = false;
@@ -305,14 +305,14 @@ class MclStatus
                 }
 
                 // Category header
-                $html .= "\n\n<h5 id=\"mediastatus-{$category->slug}\">{$category->name} ({$category->mcl_tags_count})</h5><hr />";
+                $html .= "\n\n<h5 id=\"mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . " ({$category->mcl_tags_count})</h5><hr />";
 
                 if ($category->mcl_tags_count_ongoing) {
                     // Create the navigation
                     $html .= "\n<div>"
                             . "\n  ";
                     foreach (array_keys($category->mcl_tags_ongoing) as $key) {
-                        $html .= "<a href=\"#mediastatus-{$category->slug}-" . strtolower($key) . "\">{$key}</a>";
+                        $html .= "<a href=\"#mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\">" . esc_html($key) . "</a>";
                         $ak_on = array_keys($category->mcl_tags_ongoing);
                         if ($key != end($ak_on)) {
                             $html .= " | ";
@@ -342,8 +342,8 @@ class MclStatus
                             $href_post_title = htmlspecialchars(htmlspecialchars_decode($tag->post_title));
 
                             $html .= "\n    <tr>"
-                                    . "\n      <th nowrap>" . ($first ? "<div id=\"mediastatus-{$category->slug}-" . strtolower($key) . "\">{$key} (" . count($category->mcl_tags_ongoing[$key]) . ")</div>" : "") . "</th>"
-                                    . "\n      <td><a href=\"{$tag->post_link}\" title=\"{$href_post_title}\">{$data->tags[$tag->tag_term_id]->tag_name}</a></td>"
+                                    . "\n      <th nowrap>" . ($first ? "<div id=\"mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\">" . esc_html($key) . " (" . count($category->mcl_tags_ongoing[$key]) . ")</div>" : "") . "</th>"
+                                    . "\n      <td><a href=\"" . esc_url($tag->post_link) . "\" title=\"{$href_post_title}\">" . esc_html($data->tags[$tag->tag_term_id]->tag_name) . "</a></td>"
                                     . "\n    </tr>";
 
                             $first = false;
@@ -364,12 +364,12 @@ class MclStatus
     private static function create_nav($first, $data, $cat_name, $cat_slug, $state, $state_string)
     {
         $nav = "\n    <tr>"
-                . "\n      <td nowrap>" . ($first ? "<strong><a href=\"#mediastatus-{$cat_slug}\">{$cat_name}</a></strong>" : "") . "</td>"
-                . "\n      <td nowrap><a href=\"#mediastatus-{$cat_slug}-{$state}\">{$state_string}</a></td>"
+                . "\n      <td nowrap>" . ($first ? "<strong><a href=\"#mediastatus-" . esc_attr($cat_slug) . "\">" . esc_html($cat_name) . "</a></strong>" : "") . "</td>"
+                . "\n      <td nowrap><a href=\"#mediastatus-" . esc_attr($cat_slug) . "-{$state}\">{$state_string}</a></td>"
                 . "\n      <td>";
 
         foreach (array_keys($data) as $key) {
-            $nav .= "<a href=\"#mediastatus-{$cat_slug}-{$state}-" . strtolower($key) . "\">{$key}</a>";
+            $nav .= "<a href=\"#mediastatus-" . esc_attr($cat_slug) . "-{$state}-" . strtolower($key) . "\">" . esc_html($key) . "</a>";
             $ak_d = array_keys($data);
             if ($key != end($ak_d)) {
                 $nav .= " | ";
@@ -387,7 +387,7 @@ class MclStatus
         $table = "\n<div>"
                 . "\n  ";
         foreach (array_keys($array) as $key) {
-            $table .= "<a href=\"#mediastatus-{$cat->slug}-{$state}-" . strtolower($key) . "\">{$key}</a>";
+            $table .= "<a href=\"#mediastatus-" . esc_attr($cat->slug) . "-{$state}-" . strtolower($key) . "\">" . esc_html($key) . "</a>";
             $ak_a = array_keys($array);
             if ($key != end($ak_a)) {
                 $table .= " | ";
@@ -434,8 +434,8 @@ class MclStatus
                 $category_link_filtered_by_tag = get_category_link($cat->term_id) . "?tag=" . $data->tags[$tag->tag_term_id]->tag_slug;
 
                 $table .= "\n    <tr>"
-                        . "\n      <th nowrap>" . ($first ? "<div id=\"mediastatus-{$cat->slug}-{$state}-" . strtolower($key) . "\">{$key} (" . count($array[$key]) . ")</div>" : "") . "</th>"
-                        . "\n      <td><a href=\"{$category_link_filtered_by_tag}\" title=\"{$href_tag_title}\">{$data->tags[$tag->tag_term_id]->tag_name}</a></td>";
+                        . "\n      <th nowrap>" . ($first ? "<div id=\"mediastatus-" . esc_attr($cat->slug) . "-{$state}-" . strtolower($key) . "\">" . esc_html($key) . " (" . count($array[$key]) . ")</div>" : "") . "</th>"
+                        . "\n      <td><a href=\"" . esc_url($category_link_filtered_by_tag) . "\" title=\"{$href_tag_title}\">" . esc_html($data->tags[$tag->tag_term_id]->tag_name) . "</a></td>";
 
                 if ($data->tags[$tag->tag_term_id]->mcl_total != 0) {
                     $table .= "\n      <td nowrap style='text-align:center;'>{$data->tags[$tag->tag_term_id]->mcl_total_in_cats[$cat->term_id]}</td>";
@@ -446,7 +446,7 @@ class MclStatus
                 if ($state == "ongoing") {
                     $href_post_title = htmlspecialchars(htmlspecialchars_decode($tag->post_title));
                     $lastConsumed = MclHelpers::get_last_consumed($tag->post_title);
-                    $table .= "\n      <td nowrap><a href=\"{$tag->post_link}\" title=\"{$href_post_title}\">{$lastConsumed}</a></td>";
+                    $table .= "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"{$href_post_title}\">" . esc_html($lastConsumed) . "</a></td>";
                 }
 
                 $table .= "\n    </tr>";

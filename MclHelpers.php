@@ -23,7 +23,7 @@ defined('ABSPATH') || exit;
 class MclHelpers
 {
 
-    // All AJAX requests need a valid nonce and an administrator
+    // All AJAX requests need a valid nonce and the capability manage_options (like the admin pages)
     public static function check_ajax_permission()
     {
         if (!check_ajax_referer('mcl_admin', 'nonce', false) || !current_user_can('manage_options')) {

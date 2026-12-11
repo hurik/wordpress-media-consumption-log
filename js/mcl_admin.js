@@ -21,7 +21,7 @@ jQuery(document).ready(function ($) {
 
     // Every AJAX request of the plugin sends the nonce
     $.ajaxPrefilter(function (options) {
-        if (options.url === ajaxurl) {
+        if (options.url === ajaxurl && (typeof options.data === "string" || !options.data)) {
             options.data = (options.data ? options.data + "&" : "") + "nonce=" + encodeURIComponent(mcl_js_strings.nonce);
         }
     });

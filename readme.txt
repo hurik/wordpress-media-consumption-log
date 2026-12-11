@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_i
 Tags: media consumption log, track, tv shows, movies, books, comics, games, serials, media
 Requires at least: 4.4
 Tested up to: 6.8
-Stable tag: 2.8.8
+Stable tag: 2.8.9
 License: GPLv2 or later
 
 This plugin helps you to keep track of the tv shows, movies, books, comics, games and other things you are consuming.
@@ -129,6 +129,10 @@ No questions at the moment.
 
 
 == Changelog ==
+
+= 2.8.9 =
+* Security: Escaped output on all pages
+* Fixed: Serial names with "&" were shown as "&amp;" in Serials Status and Forgotten
 
 = 2.8.8 =
 * Faster and less memory hungry rebuild of the data

@@ -104,14 +104,14 @@ class MclQuickPost
             }
 
             $cat_nav_html .= "\n  <tr" . ($alternate ? " class=\"alternate\"" : "") . ">"
-                    . "\n    <th nowrap valign=\"top\"><a href=\"#mediastatus-{$category->slug}\">{$category->name}</a></th>"
+                    . "\n    <th nowrap valign=\"top\"><a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a></th>"
                     . "\n    <td>";
 
             if ($category->mcl_tags_count_ongoing == 0) {
                 $cat_nav_html .= "-";
             } else {
                 foreach (array_keys($category->mcl_tags_ongoing) as $key) {
-                    $cat_nav_html .= "<a href=\"#mediastatus-{$category->slug}-" . strtolower($key) . "\">{$key}</a>";
+                    $cat_nav_html .= "<a href=\"#mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\">" . esc_html($key) . "</a>";
                     $ak_on = array_keys($category->mcl_tags_ongoing);
                     if ($key != end($ak_on)) {
                         $cat_nav_html .= " ❘ ";
@@ -143,14 +143,14 @@ class MclQuickPost
             $alternate = !$alternate;
 
             $recurring_html .= "\n  <tr" . ($alternate ? " class=\"alternate\"" : "") . ">"
-                    . "\n    <th nowrap valign=\"top\"><a href=\"#mediastatus-{$category->slug}\">{$category->name}</a></th>"
+                    . "\n    <th nowrap valign=\"top\"><a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a></th>"
                     . "\n    <td>";
 
             if ($category->mcl_tags_count_ongoing == 0) {
                 $recurring_html .= "-";
             } else {
                 foreach (array_keys($category->mcl_tags_ongoing) as $key) {
-                    $recurring_html .= "<a href=\"#mediastatus-{$category->slug}-" . strtolower($key) . "\">{$key}</a>";
+                    $recurring_html .= "<a href=\"#mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\">" . esc_html($key) . "</a>";
                     $ak_on = array_keys($category->mcl_tags_ongoing);
                     if ($key != end($ak_on)) {
                         $recurring_html .= " ❘ ";
@@ -194,7 +194,7 @@ class MclQuickPost
                     continue;
                 }
 
-                $cat_nav_html .= "<a href=\"#mediastatus-{$category->slug}\">{$category->name}</a>";
+                $cat_nav_html .= "<a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a>";
                 if ($category->term_id != $last_non_serials) {
                     $cat_nav_html .= " ❘ ";
                 }
@@ -221,7 +221,7 @@ class MclQuickPost
             $link_edit = get_edit_post_link($post->ID);
 
             $recently_published .= "\n  <tr" . ($alternate ? " class=\"alternate\"" : "") . ">"
-                    . "\n    <td><a href=\"{$link}\">{$title}</a> (<a href=\"{$link_edit}\">" . __('Edit', 'media-consumption-log') . "</a>)</td>"
+                    . "\n    <td><a href=\"" . esc_url($link) . "\">" . esc_html($title) . "</a> (<a href=\"" . esc_url($link_edit) . "\">" . __('Edit', 'media-consumption-log') . "</a>)</td>"
                     . "\n  </tr>";
 
             $alternate = !$alternate;
@@ -236,7 +236,7 @@ class MclQuickPost
             }
 
             // Category header
-            $cats_html .= "\n\n<div class=\"anchor\" id=\"mediastatus-{$category->slug}\"></div><h3>{$category->name}</h3><hr />"
+            $cats_html .= "\n\n<div class=\"anchor\" id=\"mediastatus-" . esc_attr($category->slug) . "\"></div><h3>" . esc_html($category->name) . "</h3><hr />"
                     . "\n<table class=\"form-table\">"
                     . "\n  <tr>"
                     . "\n    <th scope=\"row\">" . __('Title', 'media-consumption-log') . " *</th>"
@@ -257,7 +257,7 @@ class MclQuickPost
             // Create the navigation
             $cats_html .= "\n<div>";
             foreach (array_keys($category->mcl_tags_ongoing) as $key) {
-                $cats_html .= "<a href=\"#mediastatus-{$category->slug}-" . strtolower($key) . "\">{$key}</a>";
+                $cats_html .= "<a href=\"#mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\">" . esc_html($key) . "</a>";
                 $ak_on = array_keys($category->mcl_tags_ongoing);
                 if ($key != end($ak_on)) {
                     $cats_html .= " ❘ ";
@@ -295,9 +295,9 @@ class MclQuickPost
                     $post_title_short = str_replace($name . MclSettings::get_other_separator() . $last_post_data[1] . ' ', '', $post_title);
 
                     $cats_html .= "\n    <tr" . ($alternate ? " class=\"alternate\"" : "") . ">"
-                            . "\n      <th nowrap valign=\"top\">" . ($first ? "<div class= \"anchor\" id=\"mediastatus-{$category->slug}-" . strtolower($key) . "\"></div><div>{$key}</div>" : "") . "</th>"
+                            . "\n      <th nowrap valign=\"top\">" . ($first ? "<div class= \"anchor\" id=\"mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\"></div><div>" . esc_html($key) . "</div>" : "") . "</th>"
                             . "\n      <td>" . self::build_next_post_titles($tag, $category) . "</td>"
-                            . "\n      <td><a href=\"{$tag->post_link}\" title=\"{$post_title}\">{$post_title_short}</a> (<a href=\"{$tag->post_link_edit}\">" . __('Edit', 'media-consumption-log') . "</a>) ({$date->format(MclSettings::get_statistics_daily_date_format())}, {$date->format(get_option('time_format'))})</td>"
+                            . "\n      <td><a href=\"" . esc_url($tag->post_link) . "\" title=\"{$post_title}\">{$post_title_short}</a> (<a href=\"" . esc_url($tag->post_link_edit) . "\">" . __('Edit', 'media-consumption-log') . "</a>) ({$date->format(MclSettings::get_statistics_daily_date_format())}, {$date->format(get_option('time_format'))})</td>"
                             . "\n    </tr>";
 
                     $first = false;
@@ -316,7 +316,7 @@ class MclQuickPost
             }
 
             // Category header
-            $cats_html .= "\n\n<div class=\"anchor\" id=\"mediastatus-{$category->slug}\"></div><h3>{$category->name}</h3><hr />"
+            $cats_html .= "\n\n<div class=\"anchor\" id=\"mediastatus-" . esc_attr($category->slug) . "\"></div><h3>" . esc_html($category->name) . "</h3><hr />"
                     . "\n<table class=\"form-table\">"
                     . "\n  <tr>"
                     . "\n    <th scope=\"row\">" . __('Title', 'media-consumption-log') . " *</th>"
@@ -341,7 +341,7 @@ class MclQuickPost
             // Create the navigation
             $cats_html .= "\n<div>";
             foreach (array_keys($category->mcl_tags_ongoing) as $key) {
-                $cats_html .= "<a href=\"#mediastatus-{$category->slug}-" . strtolower($key) . "\">{$key}</a>";
+                $cats_html .= "<a href=\"#mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\">" . esc_html($key) . "</a>";
                 $ak_on = array_keys($category->mcl_tags_ongoing);
                 if ($key != end($ak_on)) {
                     $cats_html .= " ❘ ";
@@ -379,9 +379,9 @@ class MclQuickPost
                     $title_urlencode = urlencode($title);
 
                     $cats_html .= "\n    <tr" . ($alternate ? " class=\"alternate\"" : "") . ">"
-                            . "\n      <th nowrap valign=\"top\">" . ($first ? "<div class= \"anchor\" id=\"mediastatus-{$category->slug}-" . strtolower($key) . "\"></div><div>{$key}</div>" : "") . "</th>"
-                            . "\n      <td><a href=\"post-new.php?post_title=" . $title_urlencode . "&tag={$tag->tag_term_id}&category={$category->term_id}\">" . $title . "</a></td>"
-                            . "\n      <td><a href=\"{$tag->post_link}\" title=\"{$post_title}\">{$post_title}</a> (<a href=\"{$tag->post_link_edit}\">" . __('Edit', 'media-consumption-log') . "</a>)<br>{$date->format(MclSettings::get_statistics_daily_date_format())}, {$date->format(get_option('time_format'))}</td>"
+                            . "\n      <th nowrap valign=\"top\">" . ($first ? "<div class= \"anchor\" id=\"mediastatus-" . esc_attr($category->slug) . "-" . strtolower($key) . "\"></div><div>" . esc_html($key) . "</div>" : "") . "</th>"
+                            . "\n      <td><a href=\"post-new.php?post_title=" . $title_urlencode . "&tag={$tag->tag_term_id}&category={$category->term_id}\">" . esc_html($title) . "</a></td>"
+                            . "\n      <td><a href=\"" . esc_url($tag->post_link) . "\" title=\"{$post_title}\">{$post_title}</a> (<a href=\"" . esc_url($tag->post_link_edit) . "\">" . __('Edit', 'media-consumption-log') . "</a>)<br>{$date->format(MclSettings::get_statistics_daily_date_format())}, {$date->format(get_option('time_format'))}</td>"
                             . "\n    </tr>";
 
                     $first = false;
@@ -399,7 +399,7 @@ class MclQuickPost
                 continue;
             }
 
-            $cats_html .= "\n\n<div class=\"anchor\" id=\"mediastatus-{$category->slug}\"></div><h3>{$category->name}</h3><hr />"
+            $cats_html .= "\n\n<div class=\"anchor\" id=\"mediastatus-" . esc_attr($category->slug) . "\"></div><h3>" . esc_html($category->name) . "</h3><hr />"
                     . "\n<table class=\"form-table\">"
                     . "\n  <tr>"
                     . "\n    <th scope=\"row\">" . __('Title', 'media-consumption-log') . " *</th>"
@@ -495,14 +495,14 @@ class MclQuickPost
                 $title_to_urlencode = urlencode($title_text . ' ' . $title_to_number);
 
                 if (empty($links)) {
-                    $links .= $title_text . " ";
+                    $links .= esc_html($title_text) . " ";
                 } else {
                     $links .= " ❚ ";
                 }
 
-                $links .= "<a class=\"mcl_css_quick_post\" headline=\"{$title_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>{$title_number}</strong></a> ❘ "
-                        . "<a class=\"mcl_css_quick_post\" headline=\"{$title_and_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>{$title_and_number}</strong></a> ❘ "
-                        . "<a href=\"post-new.php?post_title={$title_to_urlencode}&tag={$tag->tag_term_id}&category={$category->term_id}\"><strong>{$title_to_number}X</strong></a>";
+                $links .= "<a class=\"mcl_css_quick_post\" headline=\"{$title_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>" . esc_html($title_number) . "</strong></a> ❘ "
+                        . "<a class=\"mcl_css_quick_post\" headline=\"{$title_and_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>" . esc_html($title_and_number) . "</strong></a> ❘ "
+                        . "<a href=\"post-new.php?post_title={$title_to_urlencode}&tag={$tag->tag_term_id}&category={$category->term_id}\"><strong>" . esc_html($title_to_number) . "X</strong></a>";
             }
 
             return $links;
@@ -519,9 +519,9 @@ class MclQuickPost
                 $title_and_number = $title_number . MclSettings::get_other_and() . ($title_number + 1);
                 $title_and_urlencode = urlencode($title_text . ' ' . $title_and_number);
 
-                $links = $title_text . " <a class=\"mcl_css_quick_post\" headline=\"{$title_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>{$title_number}</strong></a> ❘ "
-                        . "<a class=\"mcl_css_quick_post\" headline=\"{$title_and_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>{$title_and_number}</strong></a> ❘ "
-                        . "<a href=\"post-new.php?post_title={$title_to_urlencode}&tag={$tag->tag_term_id}&category={$category->term_id}\"><strong>{$title_to_number} X</strong></a>";
+                $links = esc_html($title_text) . " <a class=\"mcl_css_quick_post\" headline=\"{$title_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>" . esc_html($title_number) . "</strong></a> ❘ "
+                        . "<a class=\"mcl_css_quick_post\" headline=\"{$title_and_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>" . esc_html($title_and_number) . "</strong></a> ❘ "
+                        . "<a href=\"post-new.php?post_title={$title_to_urlencode}&tag={$tag->tag_term_id}&category={$category->term_id}\"><strong>" . esc_html($title_to_number) . " X</strong></a>";
 
                 $title05_number = intval($last_post_data[2]) + 0.5;
 
@@ -533,18 +533,18 @@ class MclQuickPost
                 $title05_and_number = $title05_number . MclSettings::get_other_and() . ($title05_number + 0.5);
                 $title05_and_urlencode = urlencode($title_text . ' ' . $title05_and_number);
 
-                $links .= " ❚ <a class=\"mcl_css_quick_post\" headline=\"{$title05_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>{$title05_number}</strong></a> ❘ "
-                        . "<a class=\"mcl_css_quick_post\" headline=\"{$title05_and_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>{$title05_and_number}</strong></a> ❘ "
-                        . "<a href=\"post-new.php?post_title={$title05_to_urlencode}&tag={$tag->tag_term_id}&category={$category->term_id}\"><strong>{$title05_to_number} X</strong></a>";
+                $links .= " ❚ <a class=\"mcl_css_quick_post\" headline=\"{$title05_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>" . esc_html($title05_number) . "</strong></a> ❘ "
+                        . "<a class=\"mcl_css_quick_post\" headline=\"{$title05_and_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>" . esc_html($title05_and_number) . "</strong></a> ❘ "
+                        . "<a href=\"post-new.php?post_title={$title05_to_urlencode}&tag={$tag->tag_term_id}&category={$category->term_id}\"><strong>" . esc_html($title05_to_number) . " X</strong></a>";
 
                 return $links;
             } else {
                 $title_and_number = $title_number . MclSettings::get_other_and() . ($title_number + 0.5);
                 $title_and_urlencode = urlencode($title_text . ' ' . $title_and_number);
 
-                return $title_text . " <a class=\"mcl_css_quick_post\" headline=\"{$title_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>{$title_number}</strong></a> ❘ "
-                        . "<a class=\"mcl_css_quick_post\" headline=\"{$title_and_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>{$title_and_number}</strong></a> ❘ "
-                        . "<a href=\"post-new.php?post_title={$title_to_urlencode}&tag={$tag->tag_term_id}&category={$category->term_id}\"><strong>{$title_to_number} X</strong></a>";
+                return esc_html($title_text) . " <a class=\"mcl_css_quick_post\" headline=\"{$title_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>" . esc_html($title_number) . "</strong></a> ❘ "
+                        . "<a class=\"mcl_css_quick_post\" headline=\"{$title_and_urlencode}\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"0\"><strong>" . esc_html($title_and_number) . "</strong></a> ❘ "
+                        . "<a href=\"post-new.php?post_title={$title_to_urlencode}&tag={$tag->tag_term_id}&category={$category->term_id}\"><strong>" . esc_html($title_to_number) . " X</strong></a>";
             }
         }
     }
