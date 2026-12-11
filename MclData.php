@@ -1,7 +1,7 @@
 <?php
 
 /*
-  Copyright (C) 2014-2025 Andreas Giemza <andreas@giemza.net>
+  Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
 
   This program is free software; you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -18,8 +18,10 @@
   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+
 defined('ABSPATH') || exit;
 
+// Statistics and lists of all pages, built from the posts and saved in the option mcl_data
 class MclData
 {
 
@@ -29,19 +31,19 @@ class MclData
     {
         $data = get_option(self::option_name);
 
-        // Check if plugin was updated, when yes update data
-        if ($data === false || $data->plugin_version != PLUGIN_VERSION) {
+        // Rebuild after an update of the plugin
+        if ($data === false || $data->plugin_version != MCL_VERSION) {
             return self::update_data();
         }
 
         return $data;
     }
 
+    // The statistics depend on the current date, so rebuild once a day
     public static function get_data_up_to_date()
     {
         $data = self::get_data();
 
-        // Check if mcl_data is up to date
         if ($data->creation_date != current_time('Y-m-d')) {
             return self::update_data();
         }
@@ -53,22 +55,16 @@ class MclData
     {
         $data = self::build_data();
 
-        // Check if option already exists
-        if (get_option(self::option_name) !== false) {
-            update_option(self::option_name, $data);
-        } else {
-            add_option(self::option_name, $data, null, 'no');
-        }
+        // Not autoloaded, the data is only needed on the plugin pages
+        update_option(self::option_name, $data, false);
 
         return $data;
     }
 
     /**
-     * Get all published posts of the monitored categories with mcl_number,
-     * category, tag and status of the tag in the category.
-     *
-     * One row per post (a post has one category and one tag), sorted by date.
-     * Only the columns needed for the statistics and get_permalink() are selected.
+     * All published posts of the monitored categories with mcl_number, category, tag and status of the tag in the
+     * category. One row per post (a post has one category and one tag), sorted by date. Only the columns needed for
+     * the statistics and get_permalink() are selected.
      */
     private static function get_posts_with_data($categories)
     {
@@ -118,355 +114,181 @@ class MclData
         ");
     }
 
-    /**
-     * Last number in a post title ("Name - S01E05" => "0105", "Name - 12" => "12")
-     */
-    private static function get_number_from_title($title)
-    {
-        $title_exploded = explode(" ", trim($title));
-        $number = end($title_exploded);
-
-        if (!is_numeric($number) && preg_match('/[SEVCP]/', $number)) {
-            $number = preg_replace('/[SEVCP]/', '', $number);
-        }
-
-        return $number;
-    }
-
-    /**
-     * Only keep the fields of the latest post of a tag, which are used by the pages
-     */
-    private static function reduce_status_entries($letters, $with_links)
-    {
-        foreach ($letters as &$letter) {
-            foreach ($letter as &$entry) {
-                $small_entry = new stdClass();
-                $small_entry->tag_term_id = $entry->tag_term_id;
-                $small_entry->post_title = $entry->post_title;
-                $small_entry->post_date = $entry->post_date;
-
-                if ($with_links) {
-                    $small_entry->post_link = get_permalink($entry);
-                    $small_entry->post_link_edit = get_admin_url() . "post.php?post=" . $entry->ID . "&action=edit";
-                }
-
-                $entry = $small_entry;
-            }
-        }
-
-        return $letters;
-    }
-
     public static function build_data()
     {
-        // Create the data field
         $data = new stdClass;
-
-        // Save the plugin version
-        $data->plugin_version = PLUGIN_VERSION;
-
-        // Save the creation date of data for get_data_up_to_date()
+        $data->plugin_version = MCL_VERSION;
         $data->creation_date = current_time('Y-m-d');
-        $creation_month = current_time('Y-m');
-        $creation_year = current_time('Y');
-
-        // Get the categories
         $data->categories = MclSettings::get_all_monitored_categories();
-
         $data->cat_serial_ongoing = false;
         $data->cat_serial_complete = false;
         $data->cat_serial_abandoned = false;
         $data->cat_recurring = false;
         $data->cat_non_serial = false;
 
-        if (empty($data->categories)) {
-            return $data;
-        }
-
-        // Get all posts of the monitored categories with category, tag, mcl_number and tag status
-        $posts = self::get_posts_with_data($data->categories);
+        $posts = empty($data->categories) ? [] : self::get_posts_with_data($data->categories);
 
         if (empty($posts)) {
             return $data;
         }
 
-        // Get first post date (with mcl number)
         $data->first_post_date = new DateTime(substr($posts[0]->post_date, 0, 10));
-
-        // Get the number of days since first post
         $data->number_of_days = (new DateTime($data->creation_date))->diff($data->first_post_date)->format("%a") + 1;
-
-        // mcl_number count of categories
+        // mcl_number sum per category
         $data->total_consumption = [];
-
-        // List of all tags, with mcl_number count (mcl_total) and categories in which they are used (cats)
+        // All tags with mcl_number sum (mcl_total, mcl_total_in_cats) and their categories (cats)
         $data->tags = [];
-
         $data->milestones = [];
+        // Latest post per category, status, first letter and tag
         $status = [];
-        $hourly_consumption = [];
-        $monthly_consumption = [];
-        $yearly_consumption = [];
-        $daily_consumption = [];
+        // mcl_number sums per category and hour, month, year and day
+        $hourly = $monthly = $yearly = $daily = [];
 
-        // Variables for milestones
-        $current_mcl_count = 0;
-        $current_post_count = 0;
-        $milestone = 0;
-        $milestone_post = 0;
-        $milestone_year_int = 1;
-        $milestone_year = new DateTime($posts[0]->post_date);
-        $milestone_year->modify("+1 years");
-        $milestone_year_string = $milestone_year->format('Y-m-d H:i:s');
+        $mcl_count = 0;
+        $post_count = 0;
+        $next_mcl_milestone = 0;
+        $next_post_milestone = 0;
+        $years = 1;
+        $next_year = new DateTime($posts[0]->post_date);
+        $next_year->modify("+1 years");
 
         foreach ($posts as $post) {
             $cat_id = $post->cat_id;
             $tag_id = $post->tag_term_id;
 
-            // When post_mcl exists, but it is empty, set it to to prevent errors
+            // An empty mcl_number counts as 1
             if (empty($post->post_mcl)) {
                 $post->post_mcl = 1;
             }
 
             $mcl = $post->post_mcl;
-
-            // Count mcl_number of categories
-            if (isset($data->total_consumption[$cat_id])) {
-                $data->total_consumption[$cat_id] += $mcl;
-            } else {
-                $data->total_consumption[$cat_id] = $mcl;
-            }
+            self::add($data->total_consumption, $cat_id, $mcl);
 
             // Posts without tag only count for the totals, graphs and milestones
             if ($tag_id !== null) {
-                // Get tags, mcl_number of tag and cats in which they are used
                 if (isset($data->tags[$tag_id])) {
                     $tag = $data->tags[$tag_id];
                     $tag->mcl_total += $mcl;
 
-                    if (isset($tag->mcl_total_in_cats[$cat_id])) {
-                        $tag->mcl_total_in_cats[$cat_id] += $mcl;
-                    } else {
-                        $tag->mcl_total_in_cats[$cat_id] = $mcl;
+                    if (!isset($tag->mcl_total_in_cats[$cat_id])) {
                         $tag->cats[] = $cat_id;
                     }
+
+                    self::add($tag->mcl_total_in_cats, $cat_id, $mcl);
                 } else {
-                    // To get link without query
-                    $term = new stdClass();
-                    $term->term_id = $tag_id;
-                    $term->name = $post->tag_name;
-                    $term->slug = $post->tag_slug;
-                    $term->term_taxonomy_id = $post->tag_term_taxonomy_id;
-                    $term->taxonomy = 'post_tag';
+                    // Term with the fields get_tag_link() needs, so no query is necessary
+                    $term = (object) ['term_id' => $tag_id, 'name' => $post->tag_name, 'slug' => $post->tag_slug, 'term_taxonomy_id' => $post->tag_term_taxonomy_id, 'taxonomy' => 'post_tag'];
 
-                    $tag = new stdClass();
-                    $tag->tag_term_id = $tag_id;
-                    $tag->tag_slug = $post->tag_slug;
-                    $tag->tag_name = MclCommaInTags::replace($post->tag_name);
-                    $tag->tag_link = get_tag_link($term);
-                    $tag->cats = [$cat_id];
-                    $tag->mcl_total = $mcl;
-                    $tag->mcl_total_in_cats = [$cat_id => $mcl];
-
-                    $data->tags[$tag_id] = $tag;
+                    $data->tags[$tag_id] = (object) [
+                                'tag_term_id' => $tag_id,
+                                'tag_slug' => $post->tag_slug,
+                                'tag_name' => MclCommaInTags::replace($post->tag_name),
+                                'tag_link' => get_tag_link($term),
+                                'cats' => [$cat_id],
+                                'mcl_total' => $mcl,
+                                'mcl_total_in_cats' => [$cat_id => $mcl],
+                    ];
                 }
 
-                // Sort tags by category, status and letter (keep the post with the highest number)
+                // Keep the post with the highest number in the title
                 $first_char = substr($post->tag_name, 0, 1);
-                $firstletter = preg_match('/^[a-z]/i', $first_char) ? strtoupper($first_char) : '#';
+                $letter = preg_match('/^[a-z]/i', $first_char) ? strtoupper($first_char) : '#';
                 $tag_status = $post->tag_in_cat_status;
+                $latest = $status[$cat_id][$tag_status][$letter][$tag_id] ?? null;
 
-                if (!isset($status[$cat_id][$tag_status][$firstletter][$tag_id])) {
-                    $status[$cat_id][$tag_status][$firstletter][$tag_id] = $post;
-                } else {
-                    $old_number = self::get_number_from_title($status[$cat_id][$tag_status][$firstletter][$tag_id]->post_title);
-                    $new_number = self::get_number_from_title($post->post_title);
-
-                    if (!is_numeric($new_number) || !is_numeric($old_number) || $new_number >= $old_number) {
-                        $status[$cat_id][$tag_status][$firstletter][$tag_id] = $post;
-                    }
+                if ($latest === null || self::is_newer($post->post_title, $latest->post_title)) {
+                    $status[$cat_id][$tag_status][$letter][$tag_id] = $post;
                 }
             }
 
-            // Get milestones
-            $current_mcl_count += $mcl;
-            $current_post_count++;
+            // Milestones: every 2500 mcl_number, every year and every 2500 posts
+            $mcl_count += $mcl;
+            $post_count++;
+            $milestone = [];
+            $mcl_milestone = $next_mcl_milestone <= $mcl_count;
 
-            $milstone_mcl_indicator = "";
-            $milstone_date_indicator = "";
-            $milstone_post_indicator = "";
-
-            if ($milestone <= $current_mcl_count) {
-                $milstone_mcl_indicator = ($milestone == 0 ? 1 : $milestone);
-                $milestone += 2500;
+            if ($mcl_milestone) {
+                $milestone[] = $next_mcl_milestone == 0 ? 1 : $next_mcl_milestone;
+                $next_mcl_milestone += 2500;
             }
 
             // post_date has the format "Y-m-d H:i:s", so a string compare is enough
-            if ($post->post_date >= $milestone_year_string) {
-                $milstone_date_indicator = sprintf(_n('%s year', '%s years', $milestone_year_int, 'media-consumption-log'), $milestone_year_int);
-                $milestone_year_int++;
-                $milestone_year->modify("+1 years");
-                $milestone_year_string = $milestone_year->format('Y-m-d H:i:s');
+            if ($post->post_date >= $next_year->format('Y-m-d H:i:s')) {
+                $milestone[] = sprintf(_n('%s year', '%s years', $years, 'media-consumption-log'), $years);
+                $years++;
+                $next_year->modify("+1 years");
             }
 
-            if ($milestone_post <= $current_post_count) {
-                $milstone_post_indicator = sprintf(_n('%s post', '%s posts', $current_post_count, 'media-consumption-log'), $current_post_count);
-                $milestone_post += 2500;
+            if ($next_post_milestone <= $post_count) {
+                $milestone[] = sprintf(_n('%s post', '%s posts', $post_count, 'media-consumption-log'), $post_count);
+                $next_post_milestone += 2500;
             }
 
-            if (!empty($milstone_mcl_indicator) || !empty($milstone_date_indicator) || !empty($milstone_post_indicator)) {
-                $milestone_entry = new stdClass();
-                $milestone_entry->post_date = $post->post_date;
-                $milestone_entry->post_title = $post->post_title;
-                $milestone_entry->post_link = get_permalink($post);
-                $milestone_entry->milestone = implode("<br />", array_filter([$milstone_mcl_indicator, $milstone_date_indicator, $milstone_post_indicator]));
-
-                if (empty($milstone_mcl_indicator)) {
-                    $milestone_entry->milestone .= "<br />(" . $current_mcl_count . ")";
+            if (!empty($milestone)) {
+                // Without mcl_number milestone the current count is added
+                if (!$mcl_milestone) {
+                    $milestone[] = "(" . $mcl_count . ")";
                 }
 
-                $data->milestones[] = $milestone_entry;
+                $data->milestones[] = (object) [
+                            'post_date' => $post->post_date,
+                            'post_title' => $post->post_title,
+                            'post_link' => get_permalink($post),
+                            'milestone' => implode("<br />", $milestone),
+                ];
             }
 
-            // Build graph data ("Y-m-d H:i:s" => hour, month, year, day)
-            $hour = (int) substr($post->post_date, 11, 2);
-            $month = substr($post->post_date, 0, 7);
-            $year = substr($post->post_date, 0, 4);
-            $day = substr($post->post_date, 0, 10);
-
-            if (isset($hourly_consumption[$cat_id][$hour])) {
-                $hourly_consumption[$cat_id][$hour] += $mcl;
-            } else {
-                $hourly_consumption[$cat_id][$hour] = $mcl;
-            }
-
-            if (isset($monthly_consumption[$cat_id][$month])) {
-                $monthly_consumption[$cat_id][$month] += $mcl;
-            } else {
-                $monthly_consumption[$cat_id][$month] = $mcl;
-            }
-
-            if (isset($yearly_consumption[$cat_id][$year])) {
-                $yearly_consumption[$cat_id][$year] += $mcl;
-            } else {
-                $yearly_consumption[$cat_id][$year] = $mcl;
-            }
-
-            if (isset($daily_consumption[$cat_id][$day])) {
-                $daily_consumption[$cat_id][$day] += $mcl;
-            } else {
-                $daily_consumption[$cat_id][$day] = $mcl;
-            }
+            // Graphs, post_date has the format "Y-m-d H:i:s"
+            self::add($hourly[$cat_id], (int) substr($post->post_date, 11, 2), $mcl);
+            self::add($monthly[$cat_id], substr($post->post_date, 0, 7), $mcl);
+            self::add($yearly[$cat_id], substr($post->post_date, 0, 4), $mcl);
+            self::add($daily[$cat_id], substr($post->post_date, 0, 10), $mcl);
         }
 
-        // Free the rows, only the referenced ones in $status are kept
         unset($posts, $post);
 
-        // Sort status array
-        foreach ($status as &$category) {
-            ksort($category, SORT_NATURAL);
+        // Sort status by status, letters and tag names
+        foreach ($status as &$category_status) {
+            ksort($category_status, SORT_NATURAL);
 
-            foreach ($category as &$stati) {
-                ksort($stati, SORT_NATURAL);
+            foreach ($category_status as &$letters) {
+                ksort($letters, SORT_NATURAL);
 
-                foreach ($stati as &$letter) {
-                    usort($letter, fn($a, $b) => strcmp($a->tag_name, $b->tag_name));
+                foreach ($letters as &$tags) {
+                    usort($tags, fn($a, $b) => strcmp($a->tag_name, $b->tag_name));
                 }
             }
         }
 
-        unset($category, $stati, $letter);
+        unset($category_status, $letters, $tags);
+
+        // Dates of the graphs, the newest first (0 = since the first post)
+        $yearly_count = MclSettings::get_statistics_yearly_count();
+        $monthly_count = MclSettings::get_statistics_monthly_count();
+        $daily_count = MclSettings::get_statistics_daily_count();
+        $creation_year = current_time('Y');
+        $creation_month = current_time('Y-m');
+        $year_dates = self::dates_back($creation_year, $yearly_count != 0 ? date('Y', strtotime($creation_year . " -" . ($yearly_count - 1) . " year")) : $data->first_post_date->format('Y'), 'year', 'Y');
+        $month_dates = self::dates_back($creation_month, $monthly_count != 0 ? date('Y-m', strtotime($creation_month . " -" . ($monthly_count - 1) . " month")) : $data->first_post_date->format('Y-m'), 'month', 'Y-m');
+        $day_dates = self::dates_back($data->creation_date, $data->first_post_date->format('Y-m-d'), 'day', 'Y-m-d');
 
         $data->tags_count_ongoing = 0;
         $data->tags_count_complete = 0;
         $data->tags_count_abandoned = 0;
         $data->tags_count_total = 0;
-
-        $statistics_yearly_count = MclSettings::get_statistics_yearly_count();
-        $statistics_monthly_count = MclSettings::get_statistics_monthly_count();
-        $statistics_daily_count = MclSettings::get_statistics_daily_count();
-
-        // Graphs variables
-        // Yearly
-        if ($statistics_yearly_count != 0) {
-            $first_year = date('Y', strtotime($creation_year . " -" . ($statistics_yearly_count - 1) . " year"));
-        } else {
-            $first_year = $data->first_post_date->format('Y');
-        }
-
-        $yearly_dates = [];
-
-        $i = 0;
-
-        while (true) {
-            $year = date('Y', strtotime($creation_year . " -" . $i . " year"));
-
-            $yearly_dates[] = $year;
-
-            if ($year == $first_year) {
-                break;
-            }
-
-            $i++;
-        }
-
-        // Monthly
-        if ($statistics_monthly_count != 0) {
-            $first_month = date('Y-m', strtotime($creation_month . " -" . ($statistics_monthly_count - 1) . " month"));
-        } else {
-            $first_month = $data->first_post_date->format('Y-m');
-        }
-
-        $monthly_dates = [];
-
-        $i = 0;
-
-        while (true) {
-            $month = date('Y-m', strtotime($creation_month . " -" . $i . " month"));
-
-            $monthly_dates[] = $month;
-
-            if ($month == $first_month) {
-                break;
-            }
-
-            $i++;
-        }
-
-        $first_day = $data->first_post_date->format('Y-m-d');
-
-        $daily_dates = [];
-
-        $i = 0;
-
-        while (true) {
-            $day = date('Y-m-d', strtotime($data->creation_date . " -" . $i . " day"));
-
-            $daily_dates[] = $day;
-
-            if ($day == $first_day) {
-                break;
-            }
-
-            $i++;
-        }
+        $all_days = [];
 
         foreach ($data->categories as &$category) {
-            $small_category = new stdClass();
-            $small_category->term_id = $category->term_id;
-            $small_category->name = $category->name;
-            $small_category->slug = $category->slug;
-            $category = $small_category;
-
-            $category_status = $status[$category->term_id] ?? [];
+            $id = $category->term_id;
+            $category = (object) ['term_id' => $id, 'name' => $category->name, 'slug' => $category->slug];
+            $category_status = $status[$id] ?? [];
 
             $category->mcl_tags_ongoing = self::reduce_status_entries($category_status[MclSerialsStatus::RUNNING] ?? [], true);
             $category->mcl_tags_complete = self::reduce_status_entries($category_status[MclSerialsStatus::COMPLETE] ?? [], false);
             $category->mcl_tags_abandoned = self::reduce_status_entries($category_status[MclSerialsStatus::ABANDONED] ?? [], false);
-
-            $category->mcl_tags_count_ongoing = self::count_tags_in_status($category->mcl_tags_ongoing);
-            $category->mcl_tags_count_complete = self::count_tags_in_status($category->mcl_tags_complete);
-            $category->mcl_tags_count_abandoned = self::count_tags_in_status($category->mcl_tags_abandoned);
+            $category->mcl_tags_count_ongoing = array_sum(array_map('count', $category->mcl_tags_ongoing));
+            $category->mcl_tags_count_complete = array_sum(array_map('count', $category->mcl_tags_complete));
+            $category->mcl_tags_count_abandoned = array_sum(array_map('count', $category->mcl_tags_abandoned));
             $category->mcl_tags_count = $category->mcl_tags_count_ongoing + $category->mcl_tags_count_complete + $category->mcl_tags_count_abandoned;
 
             $data->tags_count_ongoing += $category->mcl_tags_count_ongoing;
@@ -474,179 +296,132 @@ class MclData
             $data->tags_count_abandoned += $category->mcl_tags_count_abandoned;
             $data->tags_count_total += $category->mcl_tags_count;
 
-            if (MclHelpers::is_monitored_serial_category($category->term_id) && $category->mcl_tags_count_ongoing > 0) {
-                $data->cat_serial_ongoing = true;
-            }
+            $serial = MclHelpers::is_monitored_serial_category($id);
+            $data->cat_serial_ongoing = $data->cat_serial_ongoing || ($serial && $category->mcl_tags_count_ongoing > 0);
+            $data->cat_serial_complete = $data->cat_serial_complete || ($serial && $category->mcl_tags_count_complete > 0);
+            $data->cat_serial_abandoned = $data->cat_serial_abandoned || ($serial && $category->mcl_tags_count_abandoned > 0);
+            $data->cat_recurring = $data->cat_recurring || (MclHelpers::is_monitored_recurring_category($id) && $category->mcl_tags_count_ongoing > 0);
+            $data->cat_non_serial = $data->cat_non_serial || (MclHelpers::is_monitored_non_serial_category($id) && $category->mcl_tags_count_ongoing > 0);
 
-            if (MclHelpers::is_monitored_serial_category($category->term_id) && $category->mcl_tags_count_complete > 0) {
-                $data->cat_serial_complete = true;
-            }
-
-            if (MclHelpers::is_monitored_serial_category($category->term_id) && $category->mcl_tags_count_abandoned > 0) {
-                $data->cat_serial_abandoned = true;
-            }
-
-            if (MclHelpers::is_monitored_recurring_category($category->term_id) && $category->mcl_tags_count_ongoing > 0) {
-                $data->cat_recurring = true;
-            }
-
-            if (MclHelpers::is_monitored_non_serial_category($category->term_id) && $category->mcl_tags_count_ongoing > 0) {
-                $data->cat_non_serial = true;
-            }
-
-            // Hourly graph
-            if (!array_key_exists($category->term_id, $hourly_consumption)) {
-                $hourly_consumption[$category->term_id] = [];
-            }
-
-            // Add missing hours
-            for ($i = 0; $i < 24; $i++) {
-                if (!array_key_exists($i, $hourly_consumption[$category->term_id])) {
-                    $hourly_consumption[$category->term_id][$i] = 0;
-                }
-            }
-
-            // Sort hours
-            ksort($hourly_consumption[$category->term_id]);
-
-            $category->mcl_hourly_data = $hourly_consumption[$category->term_id];
-
-            // Monthly graph
-            if (!array_key_exists($category->term_id, $monthly_consumption)) {
-                $monthly_consumption[$category->term_id] = [];
-            }
-
-            foreach ($monthly_dates as $monthly_date) {
-                if (!array_key_exists($monthly_date, $monthly_consumption[$category->term_id])) {
-                    $monthly_consumption[$category->term_id][$monthly_date] = 0;
-                }
-            }
-
-            krsort($monthly_consumption[$category->term_id]);
-
-            if ($statistics_monthly_count != 0) {
-                $category->mcl_monthly_data = array_slice($monthly_consumption[$category->term_id], 0, $statistics_monthly_count);
-            } else {
-                $category->mcl_monthly_data = $monthly_consumption[$category->term_id];
-            }
-
-            // Yearly graph
-            // Add categorie when not already added
-            if (!array_key_exists($category->term_id, $yearly_consumption)) {
-                $yearly_consumption[$category->term_id] = [];
-            }
-
-            // Add missing dates in category
-            foreach ($yearly_dates as $yearly_date) {
-                if (!array_key_exists($yearly_date, $yearly_consumption[$category->term_id])) {
-                    $yearly_consumption[$category->term_id][$yearly_date] = 0;
-                }
-            }
-
-            // Sort dates
-            ksort($yearly_consumption[$category->term_id]);
-
-            if ($statistics_yearly_count != 0) {
-                $category->mcl_yearly_data = array_slice($yearly_consumption[$category->term_id], - $statistics_yearly_count, $statistics_yearly_count, true);
-                krsort($category->mcl_yearly_data);
-            } else {
-                $category->mcl_yearly_data = $yearly_consumption[$category->term_id];
-                krsort($category->mcl_yearly_data);
-            }
-
-            // Daily cgraph
-            if (!array_key_exists($category->term_id, $daily_consumption)) {
-                $daily_consumption[$category->term_id] = [];
-            }
-
-            foreach ($daily_dates as $daily_date) {
-                if (!array_key_exists($daily_date, $daily_consumption[$category->term_id])) {
-                    $daily_consumption[$category->term_id][$daily_date] = 0;
-                }
-            }
-
-            ksort($daily_consumption[$category->term_id]);
-
-            if ($statistics_daily_count != 0) {
-                $category->mcl_daily_data = array_slice($daily_consumption[$category->term_id], - $statistics_daily_count, $statistics_daily_count);
-                krsort($category->mcl_daily_data);
-            } else {
-                $category->mcl_daily_data = $daily_consumption[$category->term_id];
-                krsort($category->mcl_daily_data);
-            }
+            // Graphs, hours are sorted from 0 to 23, the dates from the newest to the oldest
+            $category->mcl_hourly_data = self::graph_data($hourly[$id] ?? [], range(0, 23), 0, false);
+            $category->mcl_monthly_data = self::graph_data($monthly[$id] ?? [], $month_dates, $monthly_count);
+            $category->mcl_yearly_data = self::graph_data($yearly[$id] ?? [], $year_dates, $yearly_count);
+            $all_days[$id] = self::graph_data($daily[$id] ?? [], $day_dates, 0, false);
+            $category->mcl_daily_data = self::graph_data($all_days[$id], $day_dates, $daily_count);
         }
 
         unset($category);
 
-        $data->average_consumption_development = self::get_average_consumption_development($data, $daily_consumption);
+        $data->average_consumption_development = self::get_average_consumption_development($data, $all_days);
 
-        // Most consumed
+        // Most consumed tags
         uasort($data->tags, fn($a, $b) => $b->mcl_total <=> $a->mcl_total);
 
-        // Get only the needed data
         $data->most_consumed = array_slice($data->tags, 0, MclSettings::get_statistics_most_consumed_count(), true);
 
         return $data;
     }
 
-    private static function count_tags_in_status(&$letters)
+    private static function add(&$array, $key, $value)
     {
-        $i = 0;
-
-        foreach ($letters as &$letter) {
-            $i += count($letter);
+        if (isset($array[$key])) {
+            $array[$key] += $value;
+        } else {
+            $array[$key] = $value;
         }
-
-        return $i;
     }
 
-    private static function get_average_consumption_development(&$data, &$daily_consumption)
+    // Compares the last number of the titles ("Name - S01E05" => 0105), titles without number count as newer
+    private static function is_newer($new_title, $old_title)
     {
-        // Data array
-        $acd = [];
+        $numbers = [];
 
-        // Legend
-        $legend_array = [];
-        $legend_array[] = "Date";
-        foreach ($data->categories as &$category) {
-            $legend_array[] = $category->name;
+        foreach ([$new_title, $old_title] as $title) {
+            $title_exploded = explode(" ", trim($title));
+            $number = end($title_exploded);
+            $numbers[] = !is_numeric($number) && preg_match('/[SEVCP]/', $number) ? preg_replace('/[SEVCP]/', '', $number) : $number;
         }
-        $legend_array[] = __('Total', 'media-consumption-log');
-        $acd[] = $legend_array;
 
-        // Add dates
+        return !is_numeric($numbers[0]) || !is_numeric($numbers[1]) || $numbers[0] >= $numbers[1];
+    }
+
+    // Only keep the fields of the latest post of a tag, which are used by the pages
+    private static function reduce_status_entries($letters, $with_links)
+    {
+        foreach ($letters as &$tags) {
+            foreach ($tags as &$tag) {
+                $entry = (object) ['tag_term_id' => $tag->tag_term_id, 'post_title' => $tag->post_title, 'post_date' => $tag->post_date];
+
+                if ($with_links) {
+                    $entry->post_link = get_permalink($tag);
+                    $entry->post_link_edit = get_admin_url() . "post.php?post=" . $tag->ID . "&action=edit";
+                }
+
+                $tag = $entry;
+            }
+        }
+
+        return $letters;
+    }
+
+    // Dates from $start back to $end: ("2026-12", "2026-10", "month", "Y-m") => array("2026-12", "2026-11", "2026-10")
+    private static function dates_back($start, $end, $unit, $format)
+    {
+        $dates = [];
+        $i = 0;
+
+        do {
+            $date = date($format, strtotime("{$start} -" . $i++ . " {$unit}"));
+            $dates[] = $date;
+        } while ($date != $end);
+
+        return $dates;
+    }
+
+    // Missing keys get 0, sorted and only the last $count entries (0 = all)
+    private static function graph_data($values, $keys, $count, $newest_first = true)
+    {
+        $values += array_fill_keys($keys, 0);
+        ksort($values);
+
+        if ($count != 0) {
+            $values = array_slice($values, -$count, $count, true);
+        }
+
+        if ($newest_first) {
+            krsort($values);
+        }
+
+        return $values;
+    }
+
+    // Average consumption per day since the first post, for every category and in total
+    private static function get_average_consumption_development($data, $all_days)
+    {
         $date_format = MclSettings::get_statistics_daily_date_format();
+        $acd = [array_merge(["Date"], wp_list_pluck($data->categories, 'name'), [__('Total', 'media-consumption-log')])];
 
-        foreach (reset($daily_consumption) as $key => $value) {
-            $dates_array = [];
-            $date = DateTime::createFromFormat('Y-m-d', $key);
-            $dates_array[] = $date->format($date_format);
-            $acd[] = $dates_array;
+        foreach (array_keys(reset($all_days)) as $day) {
+            $acd[] = [DateTime::createFromFormat('Y-m-d', $day)->format($date_format)];
         }
 
-        // Sum array
-        $sum = [];
+        $sum = array_fill(0, $data->number_of_days, 0);
 
-        for ($i = 0; $i < $data->number_of_days; $i++) {
-            $sum[] = 0;
-        }
-
-        foreach ($data->categories as &$category) {
+        foreach ($data->categories as $category) {
             $cat_sum = 0;
-
             $i = 0;
 
-            foreach ($daily_consumption[$category->term_id] as &$day) {
+            foreach ($all_days[$category->term_id] as $day) {
                 $cat_sum += $day;
                 $sum[$i] += $cat_sum;
                 $acd[$i + 1][] = number_format($cat_sum / ($i + 1), 2);
-
                 $i++;
             }
         }
 
-        for ($i = 0; $i < count($sum); $i++) {
-            $acd[$i + 1][] = number_format($sum[$i] / ($i + 1), 2);
+        foreach ($sum as $i => $value) {
+            $acd[$i + 1][] = number_format($value / ($i + 1), 2);
         }
 
         return $acd;

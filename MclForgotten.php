@@ -1,6 +1,6 @@
 <?php
 /*
-  Copyright (C) 2014-2025 Andreas Giemza <andreas@giemza.net>
+  Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
 
   This program is free software; you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -17,139 +17,93 @@
   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+
 defined('ABSPATH') || exit;
 
+// Running serials without a new post for some days
 class MclForgotten
 {
 
     public static function create_page()
     {
-        if (!current_user_can('manage_options')) {
-            wp_die(__('You do not have sufficient permissions to access this page.', 'media-consumption-log'));
-        }
+        MclHelpers::check_page_permission();
 
-        // Get the data
         $data = MclData::get_data_up_to_date();
-
-        // Current date
         $date_current = new DateTime(current_time("Y-m-d H:i:s"));
-
-        if (!$data->cat_serial_ongoing && !$data->cat_serial_complete && !$data->cat_serial_abandoned) {
-            ?>
-            <div class="wrap">
-                <h2>Media Consumption Log - <?php _e('Forgotten', 'media-consumption-log'); ?></h2>
-
-                <p><strong><?php _e('Nothing here yet!', 'media-consumption-log'); ?></strong></p>
-            </div>
-            <?php
-            return;
-        }
-
-        $empty = true;
+        $min_days = MclSettings::get_forgotten_min_days();
+        $nav = [];
+        $html = "";
 
         foreach ($data->categories as $category) {
-            $category->forgotten = [];
-
             if (!MclHelpers::is_monitored_serial_category($category->term_id) || $category->mcl_tags_count_ongoing < 1) {
                 continue;
             }
 
-            foreach ($category->mcl_tags_ongoing as $letter) {
-                foreach ($letter as $tag) {
-                    $date = DateTime::createFromFormat("Y-m-d H:i:s", $tag->post_date);
-                    $number_of_days = $date_current->diff($date)->format("%a") + 1;
+            $forgotten = [];
 
-                    if ($number_of_days >= MclSettings::get_forgotten_min_days()) {
-                        $tag->forgotten = $number_of_days;
-                        $category->forgotten[] = $tag;
+            foreach ($category->mcl_tags_ongoing as $tags) {
+                foreach ($tags as $tag) {
+                    $days = $date_current->diff(DateTime::createFromFormat("Y-m-d H:i:s", $tag->post_date))->format("%a") + 1;
 
-                        $empty = false;
+                    if ($days >= $min_days) {
+                        $forgotten[] = [$days, $tag];
                     }
                 }
             }
 
-            usort($category->forgotten, fn($a, $b) => $a->forgotten < $b->forgotten ? 1 : -1);
-        }
-
-        if ($empty) {
-            ?><div class="wrap">
-                <h2>Media Consumption Log - <?php _e('Forgotten', 'media-consumption-log'); ?></h2>
-                <p><strong><?php _e('Nothing here yet!', 'media-consumption-log'); ?></strong></p>
-            </div><?php
-            return;
-        }
-
-        $nav = "";
-
-        $nav_first = true;
-
-        $html = "";
-
-        foreach ($data->categories as $category) {
-            if (count($category->forgotten) < 1) {
+            if (empty($forgotten)) {
                 continue;
             }
 
-            if (!$nav_first) {
-                $nav .= " | ";
-            } else {
-                $nav_first = false;
-            }
+            // Longest forgotten first
+            usort($forgotten, fn($a, $b) => $a[0] < $b[0] ? 1 : -1);
 
-            $nav .= "<a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a>";
+            $anchor = "mediastatus-" . esc_attr($category->slug);
+            $name = esc_html($category->name);
+            $nav[] = "<a href=\"#{$anchor}\">{$name}</a>";
 
-            $html .= "\n\n<div class=\"anchor\" id=\"mediastatus-" . esc_attr($category->slug) . "\"></div><h3>" . esc_html($category->name) . " (" . count($category->forgotten) . " " . __('of', 'media-consumption-log') . " " . $category->mcl_tags_count_ongoing . ")</h3><hr />"
+            $html .= "\n\n<div class=\"anchor\" id=\"{$anchor}\"></div><h3>{$name} (" . count($forgotten) . " " . esc_html__('of', 'media-consumption-log') . " {$category->mcl_tags_count_ongoing})</h3><hr />"
                     . "\n<table class=\"widefat\">"
-                    . "\n  <colgroup>"
-                    . "\n    <col width=\"98%\">"
-                    . "\n    <col width=\"1%\">"
-                    . "\n    <col width=\"1%\">"
-                    . "\n  </colgroup>"
-                    . "\n  <thead>"
-                    . "\n    <tr>"
-                    . "\n      <th nowrap><strong>" . __('Name', 'media-consumption-log') . "</strong></th>"
-                    . "\n      <th nowrap><strong>" . __('Last', 'media-consumption-log') . "</strong></th>"
-                    . "\n      <th nowrap><strong>" . __('Days ago', 'media-consumption-log') . "</strong></th>"
-                    . "\n    </tr>"
-                    . "\n  </thead>"
+                    . "\n  <colgroup><col width=\"98%\"><col width=\"1%\"><col width=\"1%\"></colgroup>"
+                    . "\n  <thead><tr><th nowrap><strong>" . esc_html__('Name', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Last', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Days ago', 'media-consumption-log') . "</strong></th></tr></thead>"
                     . "\n  <tbody>";
 
-            $alternate = false;
+            foreach ($forgotten as $i => $entry) {
+                [$days, $tag] = $entry;
+                $tag_data = $data->tags[$tag->tag_term_id];
+                $tag_name = esc_html($tag_data->tag_name);
 
-            foreach ($category->forgotten as $tag) {
-                $tag_title = esc_html($data->tags[$tag->tag_term_id]->tag_name);
-                $status = MclHelpers::get_last_consumed($tag->post_title);
-                $post_title = htmlspecialchars($tag->post_title);
-
-                $html .= "\n    <tr" . ($alternate ? " class=\"alternate\"" : "") . ">"
-                        . "\n      <td><a href=\"" . esc_url($data->tags[$tag->tag_term_id]->tag_link) . "\" title=\"{$tag_title}\">{$tag_title}</a></td>"
-                        . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"{$post_title}\">" . esc_html($status) . "</a></td>"
-                        . "\n      <td nowrap>{$tag->forgotten}</td>"
+                $html .= "\n    <tr" . ($i % 2 ? " class=\"alternate\"" : "") . ">"
+                        . "\n      <td><a href=\"" . esc_url($tag_data->tag_link) . "\" title=\"{$tag_name}\">{$tag_name}</a></td>"
+                        . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html(MclHelpers::get_last_consumed($tag->post_title)) . "</a></td>"
+                        . "\n      <td nowrap>{$days}</td>"
                         . "\n    </tr>";
-
-                $alternate = !$alternate;
             }
 
             $html .= "\n  </tbody>"
                     . "\n</table>";
         }
-        ?><div class="wrap">
-            <h2>Media Consumption Log - <?php _e('Forgotten', 'media-consumption-log'); ?></h2><br />
 
+        if (empty($nav)) {
+            MclHelpers::nothing_here(__('Forgotten', 'media-consumption-log'));
+            return;
+        }
+        ?>
+        <div class="wrap">
+            <h2>Media Consumption Log - <?php esc_html_e('Forgotten', 'media-consumption-log'); ?></h2><br />
             <table class="widefat">
                 <colgroup>
                     <col width="1%">
                     <col width="99%">
                 </colgroup>
                 <tr>
-                    <th nowrap valign="top"><strong><?php _e('Quick Navigation', 'media-consumption-log'); ?></strong></th>
-                    <td><?php echo $nav; ?></td>
+                    <th nowrap valign="top"><strong><?php esc_html_e('Quick Navigation', 'media-consumption-log'); ?></strong></th>
+                    <td><?php echo implode(" | ", $nav); ?></td>
                 </tr>
             </table>
-
-            <?php echo $html; ?> 
-
+            <?php echo $html; ?>
             <div class="mcl_css_back_to_top">^</div>
-        </div><?php
+        </div>
+        <?php
     }
 }

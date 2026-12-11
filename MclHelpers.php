@@ -59,15 +59,13 @@ class MclHelpers
 
     public static function build_all_categories_string($categories, $with_id = false)
     {
-        return self::build_list_from_array(array_map(function ($category) use ($with_id) {
-                            return $category->name . ($with_id ? " ({$category->term_id})" : '');
-                        }, $categories));
+        return self::build_list_from_array(array_map(fn($category) => $category->name . ($with_id ? " ({$category->term_id})" : ''), $categories));
     }
 
     // Links to the letter anchors of a status list: "A | B | C"
     public static function letter_nav($letters, $anchor_prefix, $separator = ' | ')
     {
-        $links = array();
+        $links = [];
 
         foreach (array_keys($letters) as $letter) {
             $links[] = '<a href="#' . esc_attr($anchor_prefix . strtolower($letter)) . '">' . esc_html($letter) . '</a>';
@@ -93,10 +91,10 @@ class MclHelpers
         $first_part = str_replace($status, "", $title);
 
         if (count($status_exploded) < 2) {
-            return array($first_part, $status);
+            return [$first_part, $status];
         }
 
-        return array($first_part, $status_exploded[0], end($status_exploded));
+        return [$first_part, $status_exploded[0], end($status_exploded)];
     }
 
     // Admin pages are only for administrators

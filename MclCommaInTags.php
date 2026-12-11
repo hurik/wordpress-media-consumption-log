@@ -1,7 +1,7 @@
 <?php
 
 /*
-  Copyright (C) 2014-2025 Andreas Giemza <andreas@giemza.net>
+  Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
 
   This program is free software; you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -18,36 +18,28 @@
   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+
 defined('ABSPATH') || exit;
 
+// Tags can't contain commas, so "--" is used in the tag name and shown as ", "
 class MclCommaInTags
 {
 
-    public static function comma_tag_filter($tag_arr)
+    public static function comma_tag_filter($tag)
     {
-        $tag_arr_new = $tag_arr;
-
-        if (is_a($tag_arr, 'WP_Term') &&
-                property_exists($tag_arr, "taxonomy") &&
-                $tag_arr->taxonomy == 'post_tag' &&
-                str_contains($tag_arr->name, '--')) {
-            $tag_arr_new->name = str_replace('--', ', ', $tag_arr->name);
+        if ($tag instanceof WP_Term && $tag->taxonomy == 'post_tag') {
+            $tag->name = self::replace($tag->name);
         }
 
-        return $tag_arr_new;
+        return $tag;
     }
 
-    public static function comma_tags_filter($tags_arr)
+    public static function comma_tags_filter($tags)
     {
-        // get_terms can also return a count or arrays with keys (e.g. "id=>name")
-        if (!is_array($tags_arr)) {
-            return $tags_arr;
-        }
-
-        return array_map([self::class, 'comma_tag_filter'], $tags_arr);
+        return is_array($tags) ? array_map([self::class, 'comma_tag_filter'], $tags) : $tags;
     }
 
-    public static function replace(&$string)
+    public static function replace($string)
     {
         return str_replace('--', ', ', $string);
     }

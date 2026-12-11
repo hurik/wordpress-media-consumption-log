@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2014-2025 Andreas Giemza <andreas@giemza.net>
+ Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
  
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -20,21 +20,35 @@ google.load('visualization', '1.0', {
     'packages': ['corechart']
 });
 
-google.setOnLoadCallback(drawDailyChart);
-google.setOnLoadCallback(drawMonthlyChart);
-google.setOnLoadCallback(drawYearlyChart);
-google.setOnLoadCallback(drawHourlyChart);
-google.setOnLoadCallback(drawAverrageDevelopmentChart);
+google.setOnLoadCallback(drawCharts);
 
-function drawDailyChart() {
-    var daily_data_array = JSON.parse(js_params.daily);
-    daily_data_array[0][daily_data_array[0].length - 2] = {role: 'annotation'};
-    for (var i = 1; i < daily_data_array.length; i++) {
-        daily_data_array[i][0] = daily_data_array[i][0] + "";
+// Labels in the first column are always strings
+function parseChartData(json) {
+    var array = JSON.parse(json);
+
+    for (var i = 1; i < array.length; i++) {
+        array[i][0] = array[i][0] + "";
     }
-    var data = google.visualization.arrayToDataTable(daily_data_array);
 
-    var options = {
+    return array;
+}
+
+// Stacked bar chart, the transparent bar shows the total as annotation
+function drawBarChart(json, element) {
+    var array = parseChartData(json);
+    array[0][array[0].length - 2] = {role: 'annotation'};
+
+    var data = google.visualization.arrayToDataTable(array);
+    var series = {};
+
+    series[data.getNumberOfColumns() - 3] = {
+        color: 'transparent',
+        type: "bar",
+        targetAxisIndex: 1,
+        visibleInLegend: false
+    };
+
+    new google.visualization.BarChart(document.getElementById(element)).draw(data, {
         annotations: {
             textStyle: {
                 color: '#000000',
@@ -63,194 +77,22 @@ function drawDailyChart() {
             maxLines: 4,
             alignment: 'center'
         },
-        width: '100%'
-    };
-
-    var series = {};
-    series[data.getNumberOfColumns() - 3] = {
-        color: 'transparent',
-        type: "bar",
-        targetAxisIndex: 1,
-        visibleInLegend: false
-    };
-
-    options["series"] = series;
-
-    var chart = new google.visualization.BarChart(document.getElementById('daily_chart_div'));
-    chart.draw(data, options);
+        width: '100%',
+        series: series
+    });
 }
 
-function drawMonthlyChart() {
-    var monthly_data_array = JSON.parse(js_params.monthly);
-    monthly_data_array[0][monthly_data_array[0].length - 2] = {role: 'annotation'};
-    for (var i = 1; i < monthly_data_array.length; i++) {
-        monthly_data_array[i][0] = monthly_data_array[i][0] + "";
-    }
-    var data = google.visualization.arrayToDataTable(monthly_data_array);
-
-    var options = {
-        annotations: {
-            textStyle: {
-                color: '#000000',
-                fontSize: 9,
-                bold: true
-            },
-            highContrast: true,
-            alwaysOutside: true,
-            stemColor: 'transparent',
-            stemLength: 3
-        },
-        bar: {
-            groupWidth: '70%'
-        },
-        chartArea: {
-            left: 70,
-            top: 80,
-            width: '100%',
-            height: data.getNumberOfRows() * 15
-        },
-        height: data.getNumberOfRows() * 15 + 100,
-        isStacked: true,
-        focusTarget: 'category',
-        legend: {
-            position: 'top',
-            maxLines: 4,
-            alignment: 'center'
-        },
-        width: '100%'
-    };
-
+function drawAverageDevelopmentChart() {
+    var array = parseChartData(js_params.average);
+    var data = google.visualization.arrayToDataTable(array);
     var series = {};
-    series[data.getNumberOfColumns() - 3] = {
+
+    series[data.getNumberOfColumns() - 2] = {
         color: 'transparent',
-        type: "bar",
         targetAxisIndex: 1,
+        pointsVisible: false,
         visibleInLegend: false
     };
-
-    options["series"] = series;
-
-
-    var chart = new google.visualization.BarChart(document.getElementById('monthly_chart_div'));
-    chart.draw(data, options);
-}
-
-function drawYearlyChart() {
-    var yearly_data_array = JSON.parse(js_params.yearly);
-    yearly_data_array[0][yearly_data_array[0].length - 2] = {role: 'annotation'};
-    for (var i = 1; i < yearly_data_array.length; i++) {
-        yearly_data_array[i][0] = yearly_data_array[i][0] + "";
-    }
-    var data = google.visualization.arrayToDataTable(yearly_data_array);
-
-    var options = {
-        annotations: {
-            textStyle: {
-                color: '#000000',
-                fontSize: 9,
-                bold: true
-            },
-            highContrast: true,
-            alwaysOutside: true,
-            stemColor: 'transparent',
-            stemLength: 3
-        },
-        bar: {
-            groupWidth: '70%'
-        },
-        chartArea: {
-            left: 70,
-            top: 80,
-            width: '100%',
-            height: data.getNumberOfRows() * 15
-        },
-        height: data.getNumberOfRows() * 15 + 100,
-        isStacked: true,
-        focusTarget: 'category',
-        legend: {
-            position: 'top',
-            maxLines: 4,
-            alignment: 'center'
-        },
-        width: '100%'
-    };
-
-    var series = {};
-    series[data.getNumberOfColumns() - 3] = {
-        color: 'transparent',
-        type: "bar",
-        targetAxisIndex: 1,
-        visibleInLegend: false
-    };
-
-    options["series"] = series;
-
-
-    var chart = new google.visualization.BarChart(document.getElementById('yearly_chart_div'));
-    chart.draw(data, options);
-}
-
-function drawHourlyChart() {
-    var hourly_data_array = JSON.parse(js_params.hourly);
-    hourly_data_array[0][hourly_data_array[0].length - 2] = {role: 'annotation'};
-    for (var i = 1; i < hourly_data_array.length; i++) {
-        hourly_data_array[i][0] = hourly_data_array[i][0] + "";
-    }
-    var data = google.visualization.arrayToDataTable(hourly_data_array);
-
-    var options = {
-        annotations: {
-            textStyle: {
-                color: '#000000',
-                fontSize: 9,
-                bold: true
-            },
-            highContrast: true,
-            alwaysOutside: true,
-            stemColor: 'transparent',
-            stemLength: 3
-        },
-        bar: {
-            groupWidth: '70%'
-        },
-        chartArea: {
-            left: 70,
-            top: 80,
-            width: '100%',
-            height: data.getNumberOfRows() * 15
-        },
-        height: data.getNumberOfRows() * 15 + 100,
-        isStacked: true,
-        focusTarget: 'category',
-        legend: {
-            position: 'top',
-            maxLines: 4,
-            alignment: 'center'
-        },
-        width: '100%'
-    };
-
-    var series = {};
-    series[data.getNumberOfColumns() - 3] = {
-        color: 'transparent',
-        type: "bar",
-        targetAxisIndex: 1,
-        visibleInLegend: false
-    };
-
-    options["series"] = series;
-
-
-    var chart = new google.visualization.BarChart(document.getElementById('hourly_chart_div'));
-    chart.draw(data, options);
-}
-
-function drawAverrageDevelopmentChart() {
-    var averrage_data_array = JSON.parse(js_params.average);
-    for (var i = 1; i < averrage_data_array.length; i++) {
-        averrage_data_array[i][0] = averrage_data_array[i][0] + "";
-    }
-    var data = google.visualization.arrayToDataTable(averrage_data_array);
 
     var options = {
         height: 400,
@@ -275,39 +117,32 @@ function drawAverrageDevelopmentChart() {
             slantedTextAngle: 45
         },
         lineWidth: 0.1,
-        areaOpacity: 1
+        areaOpacity: 1,
+        series: series
     };
 
+    // Limit the y-axis to the last total + max delta
     if (parseFloat(js_params.average_max_delta) > 0) {
-        var average_max_delta = {
-            viewWindow: {
-                max: averrage_data_array[averrage_data_array.length - 1][averrage_data_array[averrage_data_array.length - 1].length - 1] + parseFloat(js_params.average_max_delta)
-            }
-        }
+        var last_row = array[array.length - 1];
 
-        options["vAxis"] = average_max_delta;
+        options.vAxis = {
+            viewWindow: {
+                max: last_row[last_row.length - 1] + parseFloat(js_params.average_max_delta)
+            }
+        };
     }
 
-    var series = {};
-    series[data.getNumberOfColumns() - 2] = {
-        color: 'transparent',
-        targetAxisIndex: 1,
-        pointsVisible: false,
-        visibleInLegend: false
-    };
+    new google.visualization.AreaChart(document.getElementById('average_consumption_development_chart_div')).draw(data, options);
+}
 
-    options["series"] = series;
-
-    var chart = new google.visualization.AreaChart(document.getElementById('average_consumption_development_chart_div'));
-    chart.draw(data, options);
+function drawCharts() {
+    drawBarChart(js_params.daily, 'daily_chart_div');
+    drawBarChart(js_params.monthly, 'monthly_chart_div');
+    drawBarChart(js_params.yearly, 'yearly_chart_div');
+    drawBarChart(js_params.hourly, 'hourly_chart_div');
+    drawAverageDevelopmentChart();
 }
 
 jQuery(function ($) {
-    $(window).on("resize", function () {
-        drawDailyChart();
-        drawMonthlyChart();
-        drawYearlyChart();
-        drawHourlyChart();
-        drawAverrageDevelopmentChart();
-    });
+    $(window).on("resize", drawCharts);
 });

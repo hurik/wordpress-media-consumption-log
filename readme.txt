@@ -5,7 +5,7 @@ Tags: media consumption log, track, tv shows, movies, books, comics, games, seri
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.8.11
+Stable tag: 2.9.0
 License: GPLv2 or later
 
 This plugin helps you to keep track of the tv shows, movies, books, comics, games and other things you are consuming.
@@ -130,6 +130,9 @@ No questions at the moment.
 
 
 == Changelog ==
+
+= 2.9.0 =
+* Cleaned-up and shorter code, no changes of the functions
 
 = 2.8.11 =
 * Requires WordPress 7.2 and PHP 7.4, tested with PHP 8

@@ -1,7 +1,7 @@
 <?php
 
 /*
-  Copyright (C) 2014-2025 Andreas Giemza <andreas@giemza.net>
+  Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
 
   This program is free software; you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -18,6 +18,7 @@
   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+
 defined('ABSPATH') || exit;
 
 MclHooks::on_start();
@@ -27,58 +28,41 @@ class MclHooks
 
     public static function on_start()
     {
+        add_action('admin_bar_menu', [self::class, 'admin_bar_menu'], 75);
+
         if (!is_admin()) {
             add_filter('get_post_tag', ['MclCommaInTags', 'comma_tag_filter']);
             add_filter('get_terms', ['MclCommaInTags', 'comma_tags_filter']);
             add_filter('get_the_terms', ['MclCommaInTags', 'comma_tags_filter']);
-
             add_filter('the_posts', [self::class, 'conditionally_add_style']);
         }
-
-        add_action('admin_bar_menu', [self::class, 'admin_bar_menu'], 75);
     }
 
     public static function admin_bar_menu($wp_admin_bar)
     {
-        if (!current_user_can('manage_options')) {
-            return;
+        if (current_user_can('manage_options')) {
+            $wp_admin_bar->add_menu([
+                'parent' => 'new-content',
+                'id' => 'mcl_admin_bar_button',
+                'title' => __('Quick Post', 'media-consumption-log'),
+                'href' => admin_url("admin.php?page=mcl-quick-post"),
+            ]);
         }
-
-        $wp_admin_bar->add_menu([
-            'parent' => 'new-content',
-            'id' => 'mcl_admin_bar_button',
-            'title' => __('Quick Post', 'media-consumption-log'),
-            'href' => admin_url("admin.php?page=mcl-quick-post"),
-        ]);
     }
 
+    // Only load the styles and scripts on pages with the shortcodes
     public static function conditionally_add_style($posts)
     {
-        if (empty($posts)) {
-            return $posts;
-        }
-
-        $shortcode_mcl = false;
-        $shortcode_mcl_stats = false;
-
-        foreach ($posts as $post) {
-            if (!$shortcode_mcl && stripos($post->post_content, '[mcl]') !== false) {
-                $shortcode_mcl = true;
+        foreach ((array) $posts as $post) {
+            if (stripos($post->post_content, '[mcl]') !== false) {
+                wp_enqueue_script('mcl-back-to-top', plugin_dir_url(__FILE__) . 'js/mcl_back_to_top.js', ['jquery'], MCL_VERSION);
+                wp_enqueue_style('mcl-back-to-top', plugin_dir_url(__FILE__) . 'css/mcl_back_to_top.css', [], MCL_VERSION);
+                wp_enqueue_style('mcl-table', plugin_dir_url(__FILE__) . 'css/mcl_table.css', [], MCL_VERSION);
             }
 
-            if (!$shortcode_mcl_stats && stripos($post->post_content, '[mcl-stats]') !== false) {
-                $shortcode_mcl_stats = true;
+            if (stripos($post->post_content, '[mcl-stats]') !== false) {
+                wp_enqueue_style('mcl-table', plugin_dir_url(__FILE__) . 'css/mcl_table.css', [], MCL_VERSION);
             }
-        }
-
-        if ($shortcode_mcl) {
-            wp_enqueue_script('mcl-back-to-top', plugin_dir_url(__FILE__) . 'js/mcl_back_to_top.js', ['jquery']);
-            wp_enqueue_style('mcl-back-to-top', plugin_dir_url(__FILE__) . 'css/mcl_back_to_top.css');
-            wp_enqueue_style('mcl-table', plugin_dir_url(__FILE__) . 'css/mcl_table.css');
-        }
-
-        if ($shortcode_mcl_stats) {
-            wp_enqueue_style('mcl-table', plugin_dir_url(__FILE__) . 'css/mcl_table.css');
         }
 
         return $posts;
