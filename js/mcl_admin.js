@@ -16,7 +16,7 @@
  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-jQuery(document).ready(function ($) {
+jQuery(function ($) {
     $(this).scrollTop(0);
 
     // Every AJAX request of the plugin sends the nonce
@@ -32,7 +32,7 @@ jQuery(document).ready(function ($) {
         $("#mcl_loading").removeClass("mcl_css_loading");
     });
 
-    $(".mcl_css_quick_post").click(function () {
+    $(".mcl_css_quick_post").on("click", function () {
         $("#mcl_loading").addClass("mcl_css_loading");
 
         var data = {
@@ -47,7 +47,7 @@ jQuery(document).ready(function ($) {
         });
     });
 
-    $(".mcl_quick_post_new_entry").click(function (e) {
+    $(".mcl_quick_post_new_entry").on("click", function (e) {
         if (!$("#" + e.currentTarget.id + "-titel").val()) {
             alert(mcl_js_strings.title_empty_error);
             return;
@@ -71,7 +71,7 @@ jQuery(document).ready(function ($) {
         });
     });
 
-    $(".mcl_css_complete").click(function () {
+    $(".mcl_css_complete").on("click", function () {
         $("#mcl_loading").addClass("mcl_css_loading");
 
         var data = {
@@ -86,7 +86,7 @@ jQuery(document).ready(function ($) {
         });
     });
 
-    $(".mcl_css_rebuild_data").click(function () {
+    $(".mcl_css_rebuild_data").on("click", function () {
         $("#mcl_loading").addClass("mcl_css_loading");
 
         var data = {
@@ -99,7 +99,7 @@ jQuery(document).ready(function ($) {
         });
     });
 
-    $(".mcl_css_rename_serial").click(function () {
+    $(".mcl_css_rename_serial").on("click", function () {
         $("#mcl_loading").addClass("mcl_css_loading");
 
         var data = {

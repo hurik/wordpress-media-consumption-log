@@ -32,12 +32,12 @@ class MclSerialsStatus
 
         MclHelpers::check_ajax_permission();
 
-        if (isset($_POST["tag_id"]) && isset($_POST["cat_id"]) && isset($_POST["complete"])) {
-            $ids = array('tag_id' => absint($_POST["tag_id"]), 'cat_id' => absint($_POST["cat_id"]));
+        if (isset($_POST["tag_id"], $_POST["cat_id"], $_POST["complete"])) {
+            $ids = ['tag_id' => absint($_POST["tag_id"]), 'cat_id' => absint($_POST["cat_id"])];
             $status = absint($_POST["complete"]);
 
             if ($status == self::COMPLETE || $status == self::ABANDONED) {
-                $wpdb->replace("{$wpdb->prefix}mcl_status", $ids + array('status' => $status), '%d');
+                $wpdb->replace("{$wpdb->prefix}mcl_status", $ids + ['status' => $status], '%d');
             } else {
                 $wpdb->delete("{$wpdb->prefix}mcl_status", $ids, '%d');
             }

@@ -26,13 +26,13 @@ class MclQuickPost
     {
         MclHelpers::check_ajax_permission();
 
-        if (isset($_POST["title"]) && isset($_POST["tag_id"]) && isset($_POST["cat_id"]) && ($tag = get_tag(absint($_POST["tag_id"])))) {
-            $my_post = array(
+        if (isset($_POST["title"], $_POST["tag_id"], $_POST["cat_id"]) && ($tag = get_tag(absint($_POST["tag_id"])))) {
+            $my_post = [
                 'post_title' => urldecode($_POST["title"]),
                 'post_status' => 'publish',
                 'tags_input' => $tag->name,
-                'post_category' => array(absint($_POST["cat_id"]))
-            );
+                'post_category' => [absint($_POST["cat_id"])]
+            ];
 
             wp_insert_post($my_post);
         }
@@ -44,7 +44,7 @@ class MclQuickPost
     {
         MclHelpers::check_ajax_permission();
 
-        if (isset($_POST["title"]) && isset($_POST["text"]) && isset($_POST["tag"]) && isset($_POST["cat_id"])) {
+        if (isset($_POST["title"], $_POST["text"], $_POST["tag"], $_POST["cat_id"])) {
             $title = urldecode($_POST["title"]);
 
             $tag = urldecode($_POST["tag"]);
@@ -60,13 +60,13 @@ class MclQuickPost
                 $tag = str_replace(", ", "--", $tag);
             }
 
-            $my_post = array(
+            $my_post = [
                 'post_title' => $title,
                 'post_content' => urldecode($_POST["text"]),
                 'post_status' => 'publish',
                 'tags_input' => $tag,
-                'post_category' => array(absint($_POST["cat_id"]))
-            );
+                'post_category' => [absint($_POST["cat_id"])]
+            ];
 
             wp_insert_post($my_post);
         }
@@ -208,12 +208,12 @@ class MclQuickPost
         $recently_published = "";
         $alternate = true;
 
-        $latest_posts = get_posts(array(
+        $latest_posts = get_posts([
             'numberposts' => 5, // Number of posts to retrieve
             'post_type' => 'post', // Default post type
             'orderby' => 'date', // Sort by date
             'order' => 'DESC'  // Newest first
-        ));
+        ]);
 
         foreach ($latest_posts as $post) {
             $title = $post->post_title;
@@ -458,14 +458,14 @@ class MclQuickPost
 
     private static function build_next_post_titles($tag, $category)
     {
-        $prefix = array();
-        $numbers = array();
+        $prefix = [];
+        $numbers = [];
 
         $last_post_data = MclHelpers::parse_last_post_title($tag->post_title);
 
         // Title without unit ("Name - 5"): "Name -" and "" as unit
         if (count($last_post_data) == 2) {
-            $last_post_data = array(rtrim($last_post_data[0]), '', $last_post_data[1]);
+            $last_post_data = [rtrim($last_post_data[0]), '', $last_post_data[1]];
         }
 
         preg_match_all("/[a-zA-Z]+/", $last_post_data[2], $prefix);

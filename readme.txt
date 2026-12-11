@@ -2,9 +2,10 @@
 Contributors: hurik
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=W3KL56CXEGRTN
 Tags: media consumption log, track, tv shows, movies, books, comics, games, serials, media
-Requires at least: 4.4
-Tested up to: 6.8
-Stable tag: 2.8.10
+Requires at least: 7.2
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 2.8.11
 License: GPLv2 or later
 
 This plugin helps you to keep track of the tv shows, movies, books, comics, games and other things you are consuming.
@@ -129,6 +130,11 @@ No questions at the moment.
 
 
 == Changelog ==
+
+= 2.8.11 =
+* Requires WordPress 7.2 and PHP 7.4, tested with PHP 8
+* Code uses PHP 7.4 syntax (short arrays, ??, arrow functions)
+* JavaScript prepared for jQuery 4 (.on() instead of event shorthands)
 
 = 2.8.10 =
 * Fixed: Years were shown as 0, 1, 2, ... when the yearly statistics size is set

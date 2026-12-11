@@ -20,7 +20,7 @@
 
 defined('ABSPATH') || exit;
 
-add_shortcode('mcl-stats', array('MclStatistics', 'build_statistics'));
+add_shortcode('mcl-stats', ['MclStatistics', 'build_statistics']);
 
 class MclStatistics
 {
@@ -35,10 +35,10 @@ class MclStatistics
 
         // Daily graph
         // Daily data array
-        $daily_data = array();
+        $daily_data = [];
 
         for ($i = 0; $i < count(reset($data->categories)->mcl_daily_data) + 1; $i++) {
-            $daily_data[] = array();
+            $daily_data[] = [];
         }
 
         // Monthly array header
@@ -89,10 +89,10 @@ class MclStatistics
 
         // Monthly graph
         // Monthly data array
-        $monthly_data = array();
+        $monthly_data = [];
 
         for ($i = 0; $i < count(reset($data->categories)->mcl_monthly_data) + 1; $i++) {
-            $monthly_data[] = array();
+            $monthly_data[] = [];
         }
 
         // Monthly array header
@@ -143,10 +143,10 @@ class MclStatistics
 
         // Yearly graph
         // Yearly data array
-        $yearly_data = array();
+        $yearly_data = [];
 
         for ($i = 0; $i < count(reset($data->categories)->mcl_yearly_data) + 1; $i++) {
-            $yearly_data[] = array();
+            $yearly_data[] = [];
         }
 
         // Monthly array header
@@ -195,7 +195,7 @@ class MclStatistics
 
         // Hourly graph
         // Hourly data array
-        $hourly_data = array();
+        $hourly_data = [];
 
         // Hourly array header
         $hourly_data[0][] = "Date";
@@ -222,14 +222,14 @@ class MclStatistics
             $hourly_data[$i + 1][] = $total;
         }
 
-        $js_params = array(
+        $js_params = [
             'daily' => json_encode($daily_data, JSON_NUMERIC_CHECK),
             'monthly' => json_encode($monthly_data, JSON_NUMERIC_CHECK),
             'yearly' => json_encode($yearly_data, JSON_NUMERIC_CHECK),
             'hourly' => json_encode($hourly_data, JSON_NUMERIC_CHECK),
             'average' => json_encode($data->average_consumption_development, JSON_NUMERIC_CHECK),
             'average_max_delta' => json_encode(MclSettings::get_statistics_average_consumption_development_max_delta(), JSON_NUMERIC_CHECK)
-        );
+        ];
 
         // Output js
         wp_enqueue_script("google-charts", "https://www.google.com/jsapi");
@@ -452,7 +452,7 @@ class MclStatistics
         foreach ($data->most_consumed as $tag) {
             $href_tag_title = htmlspecialchars(htmlspecialchars_decode($data->tags[$tag->tag_term_id]->tag_name));
 
-            $units = array();
+            $units = [];
 
             foreach ($tag->cats as $cat) {
                 $units[] = MclSettings::get_unit_of_category(get_category($cat));

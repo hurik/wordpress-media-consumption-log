@@ -4,12 +4,13 @@
   Plugin Name: Media Consumption Log
   Plugin URI: https://github.com/hurik/wordpress-media-consumption-log
   Description: This plugin helps you to keep track of the tv shows, movies, books, comics, games and other things you are consuming.
-  Version: 2.8.10
+  Version: 2.8.11
+  Requires at least: 7.2
+  Requires PHP: 7.4
   Author: Andreas Giemza
   Author URI: http://www.andreasgiemza.de
   License: MIT
   Text Domain: media-consumption-log
-  Domain Path: /languages
  */
 
 /*
@@ -32,7 +33,7 @@
 
 defined('ABSPATH') || exit;
 
-define('PLUGIN_VERSION', '2.8.10');
+define('PLUGIN_VERSION', '2.8.11');
 
 require_once dirname(__FILE__) . '/MclAdminHooks.php';
 require_once dirname(__FILE__) . '/MclCommaInTags.php';
@@ -47,4 +48,4 @@ require_once dirname(__FILE__) . '/MclSettings.php';
 require_once dirname(__FILE__) . '/MclStatistics.php';
 require_once dirname(__FILE__) . '/MclStatus.php';
 
-register_activation_hook(__FILE__, array('MclAdminHooks', 'register_activation_hook'));
+register_activation_hook(__FILE__, ['MclAdminHooks', 'register_activation_hook']);

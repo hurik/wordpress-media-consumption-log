@@ -96,7 +96,7 @@ class MclSettings
         if (!empty($monitored_categories_serials) || !empty($monitored_categories_non_serials) || !empty($monitored_categories_recurring)) {
             return get_categories("hide_empty=0&include=" . $monitored_categories_serials . "," . $monitored_categories_recurring . "," . $monitored_categories_non_serials);
         } else {
-            return array();
+            return [];
         }
     }
 
@@ -258,17 +258,17 @@ class MclSettings
 
     public static function register_settings()
     {
-        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_SERIAL, array(__CLASS__, 'sanitize_ids'));
-        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_RECURRING, array(__CLASS__, 'sanitize_ids'));
-        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_NON_SERIAL, array(__CLASS__, 'sanitize_ids'));
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_DAILY_COUNT, array(__CLASS__, 'sanitize_count'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_SERIAL, [__CLASS__, 'sanitize_ids']);
+        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_RECURRING, [__CLASS__, 'sanitize_ids']);
+        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_NON_SERIAL, [__CLASS__, 'sanitize_ids']);
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_DAILY_COUNT, [__CLASS__, 'sanitize_count']);
         register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_DAILY_DATE_FORMAT, 'sanitize_text_field');
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_MONTHLY_COUNT, array(__CLASS__, 'sanitize_count'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_MONTHLY_COUNT, [__CLASS__, 'sanitize_count']);
         register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_MONTHLY_DATE_FORMAT, 'sanitize_text_field');
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_YEARLY_COUNT, array(__CLASS__, 'sanitize_count'));
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA, array(__CLASS__, 'sanitize_number'));
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_MOST_CONSUMED_COUNT, array(__CLASS__, 'sanitize_count'));
-        register_setting(self::SETTINGS_GROUP, self::SETTING_FORGOTTEN_MIN_DAYS, array(__CLASS__, 'sanitize_count'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_YEARLY_COUNT, [__CLASS__, 'sanitize_count']);
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA, [__CLASS__, 'sanitize_number']);
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_MOST_CONSUMED_COUNT, [__CLASS__, 'sanitize_count']);
+        register_setting(self::SETTINGS_GROUP, self::SETTING_FORGOTTEN_MIN_DAYS, [__CLASS__, 'sanitize_count']);
         register_setting(self::SETTINGS_GROUP, self::SETTING_OTHER_SEPARATOR, 'sanitize_text_field');
         register_setting(self::SETTINGS_GROUP, self::SETTING_OTHER_AND, 'sanitize_text_field');
         register_setting(self::SETTINGS_GROUP, self::SETTING_OTHER_TO, 'sanitize_text_field');
@@ -312,8 +312,8 @@ class MclSettings
 
         MclHelpers::check_ajax_permission();
 
-        $old_name = trim(isset($_POST['current_name']) ? $_POST['current_name'] : '');
-        $new_name = trim(isset($_POST['new_name']) ? $_POST['new_name'] : '');
+        $old_name = trim($_POST['current_name'] ?? '');
+        $new_name = trim($_POST['new_name'] ?? '');
 
         if (empty($old_name) || empty($new_name)) {
             echo __("\"Current serial name\" and/or \"New serial name\" can't be empty!", 'media-consumption-log');
@@ -340,33 +340,33 @@ class MclSettings
         $old_title = wp_specialchars_decode($tag->name) . MclSettings::get_other_separator();
         $new_title = $new_name . MclSettings::get_other_separator();
 
-        $args = array(
+        $args = [
             'tag__in' => $tag->term_id,
-            'posts_per_page' => -1);
+            'posts_per_page' => -1];
 
         $posts = get_posts($args);
 
         // Remove the rebuild of MclData after post was changed
-        remove_action('save_post', array('MclAdminHooks', 'save_post'));
+        remove_action('save_post', ['MclAdminHooks', 'save_post']);
 
         foreach ($posts as $post) {
-            $updated_post = array(
+            $updated_post = [
                 'ID' => $post->ID,
                 'post_title' => str_replace($old_title, $new_title, $post->post_title),
                 'post_name' => '',
-            );
+            ];
 
             wp_update_post($updated_post);
         }
 
         // Readd the rebuild of MclData after post was changed
-        add_action('save_post', array('MclAdminHooks', 'save_post'));
+        add_action('save_post', ['MclAdminHooks', 'save_post']);
 
         // Rename the tag and also update the slug
-        wp_update_term($tag->term_id, 'post_tag', array(
+        wp_update_term($tag->term_id, 'post_tag', [
             'name' => $new_name,
             'slug' => ''
-        ));
+        ]);
 
         // Update data
         MclData::update_data();
@@ -417,7 +417,7 @@ class MclSettings
      */
     private static function convert_bytes_to_hr($bytes)
     {
-        $units = array(0 => 'B', 1 => 'kB', 2 => 'MB', 3 => 'GB');
+        $units = [0 => 'B', 1 => 'kB', 2 => 'MB', 3 => 'GB'];
         $log = log($bytes, 1024);
         $power = (int) $log;
         $size = pow(1024, $log - $power);
@@ -659,7 +659,7 @@ class MclSettings
             $monitored_categories = self::sanitize_ids($monitored_categories_serials . "," . $monitored_categories_recurring . "," . $monitored_categories_non_serials);
 
             if (empty($monitored_categories)) {
-                return array();
+                return [];
             }
 
             $posts_without_mcl_number = $wpdb->get_results("
@@ -679,7 +679,7 @@ class MclSettings
 
             return $posts_without_mcl_number;
         } else {
-            return array();
+            return [];
         }
     }
 }

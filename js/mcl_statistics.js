@@ -302,8 +302,8 @@ function drawAverrageDevelopmentChart() {
     chart.draw(data, options);
 }
 
-jQuery(document).ready(function ($) {
-    $(window).resize(function () {
+jQuery(function ($) {
+    $(window).on("resize", function () {
         drawDailyChart();
         drawMonthlyChart();
         drawYearlyChart();

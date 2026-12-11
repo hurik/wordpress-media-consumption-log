@@ -16,10 +16,10 @@
  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-jQuery(document).ready(function ($) {
+jQuery(function ($) {
     var offset = 200;
 
-    $(window).scroll(function () {
+    $(window).on("scroll", function () {
         var position = $(window).scrollTop();
 
         if (position > offset) {
@@ -29,7 +29,7 @@ jQuery(document).ready(function ($) {
         }
     });
 
-    $(".mcl_css_back_to_top").click(function () {
+    $(".mcl_css_back_to_top").on("click", function () {
         $(window).scrollTop(0);
         $(this).fadeOut();
     });

@@ -20,7 +20,7 @@
 
 defined('ABSPATH') || exit;
 
-add_shortcode('mcl', array('MclStatus', 'build_status'));
+add_shortcode('mcl', ['MclStatus', 'build_status']);
 
 class MclStatus
 {

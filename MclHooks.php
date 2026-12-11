@@ -27,22 +27,15 @@ class MclHooks
 
     public static function on_start()
     {
-        add_action('init', array(get_called_class(), 'init'));
-
         if (!is_admin()) {
-            add_filter('get_post_tag', array('MclCommaInTags', 'comma_tag_filter'));
-            add_filter('get_terms', array('MclCommaInTags', 'comma_tags_filter'));
-            add_filter('get_the_terms', array('MclCommaInTags', 'comma_tags_filter'));
+            add_filter('get_post_tag', ['MclCommaInTags', 'comma_tag_filter']);
+            add_filter('get_terms', ['MclCommaInTags', 'comma_tags_filter']);
+            add_filter('get_the_terms', ['MclCommaInTags', 'comma_tags_filter']);
 
-            add_filter('the_posts', array(get_called_class(), 'conditionally_add_style'));
+            add_filter('the_posts', [self::class, 'conditionally_add_style']);
         }
 
-        add_action('admin_bar_menu', array(get_called_class(), 'admin_bar_menu'), 75);
-    }
-
-    public static function init()
-    {
-        load_plugin_textdomain('media-consumption-log', false, basename(dirname(__FILE__)) . '/languages');
+        add_action('admin_bar_menu', [self::class, 'admin_bar_menu'], 75);
     }
 
     public static function admin_bar_menu($wp_admin_bar)
@@ -51,12 +44,12 @@ class MclHooks
             return;
         }
 
-        $wp_admin_bar->add_menu(array(
+        $wp_admin_bar->add_menu([
             'parent' => 'new-content',
             'id' => 'mcl_admin_bar_button',
             'title' => __('Quick Post', 'media-consumption-log'),
             'href' => admin_url("admin.php?page=mcl-quick-post"),
-        ));
+        ]);
     }
 
     public static function conditionally_add_style($posts)
@@ -79,7 +72,7 @@ class MclHooks
         }
 
         if ($shortcode_mcl) {
-            wp_enqueue_script('mcl-back-to-top', plugin_dir_url(__FILE__) . 'js/mcl_back_to_top.js', array('jquery'));
+            wp_enqueue_script('mcl-back-to-top', plugin_dir_url(__FILE__) . 'js/mcl_back_to_top.js', ['jquery']);
             wp_enqueue_style('mcl-back-to-top', plugin_dir_url(__FILE__) . 'css/mcl_back_to_top.css');
             wp_enqueue_style('mcl-table', plugin_dir_url(__FILE__) . 'css/mcl_table.css');
         }

@@ -29,34 +29,34 @@ class MclAdminHooks
 
     public static function on_start()
     {
-        add_action('plugins_loaded', array(get_called_class(), 'update_db_check'));
+        add_action('plugins_loaded', [self::class, 'update_db_check']);
 
-        add_action('admin_init', array(get_called_class(), 'admin_init'));
-        add_action('admin_menu', array(get_called_class(), 'admin_menu'));
+        add_action('admin_init', [self::class, 'admin_init']);
+        add_action('admin_menu', [self::class, 'admin_menu']);
 
-        add_action('save_post', array(get_called_class(), 'save_post'));
-        add_action('transition_post_status', array(get_called_class(), 'transition_post_status'), 10, 3);
-        add_action('before_delete_post', array(get_called_class(), 'before_delete_post'));
+        add_action('save_post', [self::class, 'save_post']);
+        add_action('transition_post_status', [self::class, 'transition_post_status'], 10, 3);
+        add_action('before_delete_post', [self::class, 'before_delete_post']);
 
-        add_action('edit_term', array(get_called_class(), 'edit_term'), 10, 3);
+        add_action('edit_term', [self::class, 'edit_term'], 10, 3);
 
-        add_filter('load-post-new.php', array(get_called_class(), 'load_post_new_php'));
-        add_action('load-post.php', array(get_called_class(), 'load_post_php'));
+        add_filter('load-post-new.php', [self::class, 'load_post_new_php']);
+        add_action('load-post.php', [self::class, 'load_post_php']);
 
-        add_action('wp_ajax_mcl_complete', array('MclSerialsStatus', 'change_complete_status'));
-        add_action('wp_ajax_mcl_quick_post_next', array('MclQuickPost', 'post_next'));
-        add_action('wp_ajax_mcl_quick_post_new', array('MclQuickPost', 'post_new'));
-        add_action('wp_ajax_mcl_rebuild_data', array('MclSettings', 'rebuild_data'));
-        add_action('wp_ajax_mcl_rename_serial', array('MclSettings', 'rename_serial'));
+        add_action('wp_ajax_mcl_complete', ['MclSerialsStatus', 'change_complete_status']);
+        add_action('wp_ajax_mcl_quick_post_next', ['MclQuickPost', 'post_next']);
+        add_action('wp_ajax_mcl_quick_post_new', ['MclQuickPost', 'post_new']);
+        add_action('wp_ajax_mcl_rebuild_data', ['MclSettings', 'rebuild_data']);
+        add_action('wp_ajax_mcl_rename_serial', ['MclSettings', 'rename_serial']);
 
-        add_filter('manage_posts_columns', array(get_called_class(), 'manage_posts_columns'));
-        add_action('manage_posts_custom_column', array(get_called_class(), 'manage_posts_custom_column'), 10, 2);
-        add_action('admin_head', array(get_called_class(), 'admin_head'));
+        add_filter('manage_posts_columns', [self::class, 'manage_posts_columns']);
+        add_action('manage_posts_custom_column', [self::class, 'manage_posts_custom_column'], 10, 2);
+        add_action('admin_head', [self::class, 'admin_head']);
     }
 
     public static function manage_posts_columns($defaults)
     {
-        $test = array_slice($defaults, 0, 2, true) + array("mcl_number" => "mcl_number") + array_slice($defaults, 2, NULL, true);
+        $test = array_slice($defaults, 0, 2, true) + ["mcl_number" => "mcl_number"] + array_slice($defaults, 2, NULL, true);
         return $test;
     }
 
@@ -95,29 +95,29 @@ class MclAdminHooks
     {
         // Add menu
         add_menu_page('MCL', 'MCL', 'manage_options', 'mcl-quick-post');
-        $page_hook_quick_post = add_submenu_page('mcl-quick-post', 'MCL - ' . __('Quick Post', 'media-consumption-log'), __('Quick Post', 'media-consumption-log'), 'manage_options', 'mcl-quick-post', array('MclQuickPost', 'create_page'));
-        $page_hook_serial_status = add_submenu_page('mcl-quick-post', 'MCL - ' . __('Serials Status', 'media-consumption-log'), __('Serials Status', 'media-consumption-log'), 'manage_options', 'mcl-serials-status', array('MclSerialsStatus', 'create_page'));
-        $page_hook_forgotten = add_submenu_page('mcl-quick-post', 'MCL - ' . __('Forgotten', 'media-consumption-log'), __('Forgotten', 'media-consumption-log'), 'manage_options', 'mcl-forgotten', array('MclForgotten', 'create_page'));
-        $page_hook_settings = add_submenu_page('mcl-quick-post', 'MCL - ' . __('Settings', 'media-consumption-log'), __('Settings', 'media-consumption-log'), 'manage_options', 'mcl-settings', array('MclSettings', 'create_page'));
+        $page_hook_quick_post = add_submenu_page('mcl-quick-post', 'MCL - ' . __('Quick Post', 'media-consumption-log'), __('Quick Post', 'media-consumption-log'), 'manage_options', 'mcl-quick-post', ['MclQuickPost', 'create_page']);
+        $page_hook_serial_status = add_submenu_page('mcl-quick-post', 'MCL - ' . __('Serials Status', 'media-consumption-log'), __('Serials Status', 'media-consumption-log'), 'manage_options', 'mcl-serials-status', ['MclSerialsStatus', 'create_page']);
+        $page_hook_forgotten = add_submenu_page('mcl-quick-post', 'MCL - ' . __('Forgotten', 'media-consumption-log'), __('Forgotten', 'media-consumption-log'), 'manage_options', 'mcl-forgotten', ['MclForgotten', 'create_page']);
+        $page_hook_settings = add_submenu_page('mcl-quick-post', 'MCL - ' . __('Settings', 'media-consumption-log'), __('Settings', 'media-consumption-log'), 'manage_options', 'mcl-settings', ['MclSettings', 'create_page']);
 
-        add_action('admin_print_scripts-' . $page_hook_quick_post, array(get_called_class(), 'enqueue_scripts_and_styles'));
-        add_action('admin_print_scripts-' . $page_hook_serial_status, array(get_called_class(), 'enqueue_scripts_and_styles'));
-        add_action('admin_print_scripts-' . $page_hook_forgotten, array(get_called_class(), 'enqueue_scripts_and_styles'));
-        add_action('admin_print_scripts-' . $page_hook_settings, array(get_called_class(), 'enqueue_scripts_and_styles'));
+        add_action('admin_print_scripts-' . $page_hook_quick_post, [self::class, 'enqueue_scripts_and_styles']);
+        add_action('admin_print_scripts-' . $page_hook_serial_status, [self::class, 'enqueue_scripts_and_styles']);
+        add_action('admin_print_scripts-' . $page_hook_forgotten, [self::class, 'enqueue_scripts_and_styles']);
+        add_action('admin_print_scripts-' . $page_hook_settings, [self::class, 'enqueue_scripts_and_styles']);
     }
 
     public static function enqueue_scripts_and_styles()
     {
         // Version in the URL, so the browser loads the new script with the nonce
-        wp_enqueue_script('mcl_admin_js', plugin_dir_url(__FILE__) . 'js/mcl_admin.js', array('jquery'), PLUGIN_VERSION);
-        wp_localize_script('mcl_admin_js', 'mcl_js_strings', array(
+        wp_enqueue_script('mcl_admin_js', plugin_dir_url(__FILE__) . 'js/mcl_admin.js', ['jquery'], PLUGIN_VERSION);
+        wp_localize_script('mcl_admin_js', 'mcl_js_strings', [
             'title_empty_error' => __('Title can\'t be empty!', 'media-consumption-log'),
             'nonce' => wp_create_nonce('mcl_admin'),
-        ));
+        ]);
 
         wp_enqueue_style('mcl_admin_css', plugin_dir_url(__FILE__) . 'css/mcl_admin.css');
 
-        wp_enqueue_script('mcl-back-to-top', plugin_dir_url(__FILE__) . 'js/mcl_back_to_top.js', array('jquery'));
+        wp_enqueue_script('mcl-back-to-top', plugin_dir_url(__FILE__) . 'js/mcl_back_to_top.js', ['jquery']);
         wp_enqueue_style('mcl-back-to-top', plugin_dir_url(__FILE__) . 'css/mcl_back_to_top.css');
     }
 
@@ -157,7 +157,7 @@ class MclAdminHooks
 
         if (count($cats) != 0) {
             if (MclHelpers::is_monitored_category($cats[0]->term_id)) {
-                add_action('delete_post', array(get_called_class(), 'delete_post'));
+                add_action('delete_post', [self::class, 'delete_post']);
             }
         }
     }
@@ -178,14 +178,14 @@ class MclAdminHooks
 
     public static function load_post_new_php($post_id)
     {
-        add_action('wp_insert_post', array(get_called_class(), 'load_post_new_php_to_wp_insert_post'));
+        add_action('wp_insert_post', [self::class, 'load_post_new_php_to_wp_insert_post']);
     }
 
     public static function load_post_new_php_to_wp_insert_post($post_id)
     {
         // Set category and tag in new post with link
         if (isset($_REQUEST['category'])) {
-            wp_set_post_categories($post_id, array(absint($_REQUEST['category'])));
+            wp_set_post_categories($post_id, [absint($_REQUEST['category'])]);
         }
 
         if (isset($_REQUEST['tag']) && ($tag = get_tag(absint($_REQUEST['tag'])))) {
@@ -198,7 +198,7 @@ class MclAdminHooks
 
     public static function load_post_php()
     {
-        $post_id = isset($_GET['post']) ? absint($_GET['post']) : 0;
+        $post_id = absint($_GET['post'] ?? 0);
 
         if (!empty($post_id)) {
 

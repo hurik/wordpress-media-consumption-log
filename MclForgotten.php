@@ -48,7 +48,7 @@ class MclForgotten
         $empty = true;
 
         foreach ($data->categories as $category) {
-            $category->forgotten = array();
+            $category->forgotten = [];
 
             if (!MclHelpers::is_monitored_serial_category($category->term_id) || $category->mcl_tags_count_ongoing < 1) {
                 continue;
@@ -68,9 +68,7 @@ class MclForgotten
                 }
             }
 
-            usort($category->forgotten, function ($a, $b) {
-                return $a->forgotten < $b->forgotten ? 1 : -1;
-            });
+            usort($category->forgotten, fn($a, $b) => $a->forgotten < $b->forgotten ? 1 : -1);
         }
 
         if ($empty) {
