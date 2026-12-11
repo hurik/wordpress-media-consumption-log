@@ -17,17 +17,21 @@
   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+defined('ABSPATH') || exit;
+
 class MclQuickPost
 {
 
     public static function post_next()
     {
-        if (isset($_POST["title"]) && isset($_POST["tag_id"]) && isset($_POST["cat_id"])) {
+        MclHelpers::check_ajax_permission();
+
+        if (isset($_POST["title"]) && isset($_POST["tag_id"]) && isset($_POST["cat_id"]) && ($tag = get_tag(absint($_POST["tag_id"])))) {
             $my_post = array(
                 'post_title' => urldecode($_POST["title"]),
                 'post_status' => 'publish',
-                'tags_input' => get_tag($_POST["tag_id"])->name,
-                'post_category' => array($_POST["cat_id"])
+                'tags_input' => $tag->name,
+                'post_category' => array(absint($_POST["cat_id"]))
             );
 
             wp_insert_post($my_post);
@@ -38,6 +42,8 @@ class MclQuickPost
 
     public static function post_new()
     {
+        MclHelpers::check_ajax_permission();
+
         if (isset($_POST["title"]) && isset($_POST["text"]) && isset($_POST["tag"]) && isset($_POST["cat_id"])) {
             $title = urldecode($_POST["title"]);
 
@@ -59,7 +65,7 @@ class MclQuickPost
                 'post_content' => urldecode($_POST["text"]),
                 'post_status' => 'publish',
                 'tags_input' => $tag,
-                'post_category' => array($_POST["cat_id"])
+                'post_category' => array(absint($_POST["cat_id"]))
             );
 
             wp_insert_post($my_post);

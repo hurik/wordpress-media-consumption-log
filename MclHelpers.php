@@ -18,8 +18,18 @@
   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+defined('ABSPATH') || exit;
+
 class MclHelpers
 {
+
+    // All AJAX requests need a valid nonce and an administrator
+    public static function check_ajax_permission()
+    {
+        if (!check_ajax_referer('mcl_admin', 'nonce', false) || !current_user_can('manage_options')) {
+            wp_die(__('You do not have sufficient permissions to access this page.', 'media-consumption-log'), 403);
+        }
+    }
 
     public static function build_all_categories_string($categories, $with_id = false)
     {

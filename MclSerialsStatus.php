@@ -17,6 +17,8 @@
   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+defined('ABSPATH') || exit;
+
 class MclSerialsStatus
 {
 
@@ -28,21 +30,16 @@ class MclSerialsStatus
     {
         global $wpdb;
 
+        MclHelpers::check_ajax_permission();
+
         if (isset($_POST["tag_id"]) && isset($_POST["cat_id"]) && isset($_POST["complete"])) {
-            if (!empty($_POST["complete"])) {
-                $wpdb->get_results("
-                    REPLACE INTO {$wpdb->prefix}mcl_status
-                    SET tag_id = '{$_POST["tag_id"]}',
-                        cat_id = '{$_POST["cat_id"]}',
-                        status = '{$_POST["complete"]}'
-                ");
+            $ids = array('tag_id' => absint($_POST["tag_id"]), 'cat_id' => absint($_POST["cat_id"]));
+            $status = absint($_POST["complete"]);
+
+            if ($status == self::COMPLETE || $status == self::ABANDONED) {
+                $wpdb->replace("{$wpdb->prefix}mcl_status", $ids + array('status' => $status), '%d');
             } else {
-                $wpdb->get_results("
-                    DELETE
-                    FROM {$wpdb->prefix}mcl_status
-                    WHERE tag_id = '{$_POST["tag_id"]}'
-                      AND cat_id = '{$_POST["cat_id"]}'
-                ");
+                $wpdb->delete("{$wpdb->prefix}mcl_status", $ids, '%d');
             }
 
             MclData::update_data();

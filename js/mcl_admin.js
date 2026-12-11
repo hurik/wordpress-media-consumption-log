@@ -19,6 +19,19 @@
 jQuery(document).ready(function ($) {
     $(this).scrollTop(0);
 
+    // Every AJAX request of the plugin sends the nonce
+    $.ajaxPrefilter(function (options) {
+        if (options.url === ajaxurl) {
+            options.data = (options.data ? options.data + "&" : "") + "nonce=" + encodeURIComponent(mcl_js_strings.nonce);
+        }
+    });
+
+    // Show the error (e.g. expired nonce) and remove the loading overlay
+    $(document).ajaxError(function (event, xhr) {
+        alert(xhr.responseText);
+        $("#mcl_loading").removeClass("mcl_css_loading");
+    });
+
     $(".mcl_css_quick_post").click(function () {
         $("#mcl_loading").addClass("mcl_css_loading");
 

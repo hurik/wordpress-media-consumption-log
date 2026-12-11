@@ -17,6 +17,8 @@
   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+defined('ABSPATH') || exit;
+
 class MclSettings
 {
 
@@ -232,22 +234,44 @@ class MclSettings
     }
 
     // Setting page
+    // "2, 4,abc,43" => "2,4,43"
+    public static function sanitize_ids($value)
+    {
+        return implode(',', array_filter(array_map('intval', explode(',', (string) $value))));
+    }
+
+    // Whole number >= 0, otherwise empty (the default is used)
+    public static function sanitize_count($value)
+    {
+        $value = trim((string) $value);
+
+        return ctype_digit($value) ? (string) (int) $value : '';
+    }
+
+    // Number >= 0, otherwise empty (the default is used)
+    public static function sanitize_number($value)
+    {
+        $value = trim((string) $value);
+
+        return (is_numeric($value) && $value >= 0) ? $value : '';
+    }
+
     public static function register_settings()
     {
-        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_SERIAL);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_RECURRING);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_NON_SERIAL);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_DAILY_COUNT);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_DAILY_DATE_FORMAT);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_MONTHLY_COUNT);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_MONTHLY_DATE_FORMAT);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_YEARLY_COUNT);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_MOST_CONSUMED_COUNT);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_FORGOTTEN_MIN_DAYS);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_OTHER_SEPARATOR);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_OTHER_AND);
-        register_setting(self::SETTINGS_GROUP, self::SETTING_OTHER_TO);
+        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_SERIAL, array(__CLASS__, 'sanitize_ids'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_RECURRING, array(__CLASS__, 'sanitize_ids'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_MONITORED_CATEGORIES_NON_SERIAL, array(__CLASS__, 'sanitize_ids'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_DAILY_COUNT, array(__CLASS__, 'sanitize_count'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_DAILY_DATE_FORMAT, 'sanitize_text_field');
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_MONTHLY_COUNT, array(__CLASS__, 'sanitize_count'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_MONTHLY_DATE_FORMAT, 'sanitize_text_field');
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_YEARLY_COUNT, array(__CLASS__, 'sanitize_count'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA, array(__CLASS__, 'sanitize_number'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_STATISTICS_MOST_CONSUMED_COUNT, array(__CLASS__, 'sanitize_count'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_FORGOTTEN_MIN_DAYS, array(__CLASS__, 'sanitize_count'));
+        register_setting(self::SETTINGS_GROUP, self::SETTING_OTHER_SEPARATOR, 'sanitize_text_field');
+        register_setting(self::SETTINGS_GROUP, self::SETTING_OTHER_AND, 'sanitize_text_field');
+        register_setting(self::SETTINGS_GROUP, self::SETTING_OTHER_TO, 'sanitize_text_field');
 
         // Register units
         $get_monitored_categories_serials = MclSettings::get_monitored_categories_serials();
@@ -257,13 +281,15 @@ class MclSettings
             $categories = get_categories("hide_empty=0&include=" . $get_monitored_categories_serials . "," . $get_monitored_categories_recurring);
 
             foreach ($categories as $category) {
-                register_setting(self::SETTINGS_UNITS_GROUP, self::SETTING_UNIT_PREFIX . "{$category->term_id}");
+                register_setting(self::SETTINGS_UNITS_GROUP, self::SETTING_UNIT_PREFIX . "{$category->term_id}", 'sanitize_text_field');
             }
         }
     }
 
     public static function rebuild_data()
     {
+        MclHelpers::check_ajax_permission();
+
         MclData::update_data();
 
         // From WP Page Load Stats by Mike Jolley
@@ -275,7 +301,7 @@ class MclSettings
         $memory_limit = self::let_to_num(WP_MEMORY_LIMIT);
 
         $text = sprintf(__("Rebuilding data done!\n\n%s queries in %s seconds.\n%s out of %s (%s%%) memory used.\nPeak memory usage %s.", 'media-consumption-log'), $query_count, $timer_stop, self::convert_bytes_to_hr($memory_usage), self::convert_bytes_to_hr($memory_limit), (round(($memory_usage / $memory_limit), 2) * 100), self::convert_bytes_to_hr($memory_peak_usage));
-        
+
         echo $text;
         wp_die();
     }
@@ -284,8 +310,10 @@ class MclSettings
     {
         global $wpdb;
 
-        $old_name = trim($_POST['current_name']);
-        $new_name = trim($_POST['new_name']);
+        MclHelpers::check_ajax_permission();
+
+        $old_name = trim(isset($_POST['current_name']) ? $_POST['current_name'] : '');
+        $new_name = trim(isset($_POST['new_name']) ? $_POST['new_name'] : '');
 
         if (empty($old_name) || empty($new_name)) {
             echo __("\"Current serial name\" and/or \"New serial name\" can't be empty!", 'media-consumption-log');
@@ -450,7 +478,7 @@ class MclSettings
                     </tr>
                     <tr>
                         <th scope="row"><?php _e('IDs of the categories:', 'media-consumption-log'); ?></th>
-                        <td><?php echo $cats_text; ?></td>
+                        <td><?php echo esc_html($cats_text); ?></td>
                     </tr>
                 </table>
 
@@ -552,7 +580,7 @@ class MclSettings
                         foreach ($categories as $category) {
                             ?>
                             <tr>
-                                <th scope="row"><?php echo $category->name; ?></th>
+                                <th scope="row"><?php echo esc_html($category->name); ?></th>
                                 <td><input type="text" name="<?php echo self::SETTING_UNIT_PREFIX . "{$category->term_id}"; ?>" value="<?php echo esc_attr(self::get_unit_of_category($category)); ?>" style="width:100%;" />
                             </tr>
                             <?php
@@ -628,7 +656,11 @@ class MclSettings
         $monitored_categories_non_serials = MclSettings::get_monitored_categories_non_serials();
 
         if (!empty($monitored_categories_serials) || !empty($monitored_categories_non_serials) || !empty($monitored_categories_recurring)) {
-            $monitored_categories = $monitored_categories_serials . "," . $monitored_categories_recurring . "," . $monitored_categories_non_serials;
+            $monitored_categories = self::sanitize_ids($monitored_categories_serials . "," . $monitored_categories_recurring . "," . $monitored_categories_non_serials);
+
+            if (empty($monitored_categories)) {
+                return array();
+            }
 
             $posts_without_mcl_number = $wpdb->get_results("
 				SELECT *

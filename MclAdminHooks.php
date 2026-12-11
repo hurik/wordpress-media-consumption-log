@@ -18,6 +18,8 @@
   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+defined('ABSPATH') || exit;
+
 if (is_admin()) {
     MclAdminHooks::on_start();
 }
@@ -61,7 +63,7 @@ class MclAdminHooks
     public static function manage_posts_custom_column($column_name, $post_id)
     {
         if ($column_name == 'mcl_number') {
-            echo get_post_meta($post_id, 'mcl_number', true);
+            echo esc_html(get_post_meta($post_id, 'mcl_number', true));
         }
     }
 
@@ -106,8 +108,12 @@ class MclAdminHooks
 
     public static function enqueue_scripts_and_styles()
     {
-        wp_enqueue_script('mcl_admin_js', plugin_dir_url(__FILE__) . 'js/mcl_admin.js', array('jquery'));
-        wp_localize_script('mcl_admin_js', 'mcl_js_strings', array('title_empty_error' => __('Title can\'t be empty!', 'media-consumption-log')));
+        // Version in the URL, so the browser loads the new script with the nonce
+        wp_enqueue_script('mcl_admin_js', plugin_dir_url(__FILE__) . 'js/mcl_admin.js', array('jquery'), PLUGIN_VERSION);
+        wp_localize_script('mcl_admin_js', 'mcl_js_strings', array(
+            'title_empty_error' => __('Title can\'t be empty!', 'media-consumption-log'),
+            'nonce' => wp_create_nonce('mcl_admin'),
+        ));
 
         wp_enqueue_style('mcl_admin_css', plugin_dir_url(__FILE__) . 'css/mcl_admin.css');
 
@@ -179,11 +185,11 @@ class MclAdminHooks
     {
         // Set category and tag in new post with link
         if (isset($_REQUEST['category'])) {
-            wp_set_post_categories($post_id, array($_REQUEST['category']));
+            wp_set_post_categories($post_id, array(absint($_REQUEST['category'])));
         }
 
-        if (isset($_REQUEST['tag'])) {
-            wp_set_post_tags($post_id, get_tag($_REQUEST['tag'])->name);
+        if (isset($_REQUEST['tag']) && ($tag = get_tag(absint($_REQUEST['tag'])))) {
+            wp_set_post_tags($post_id, $tag->name);
         }
 
         // Add default custom fields
@@ -192,11 +198,13 @@ class MclAdminHooks
 
     public static function load_post_php()
     {
-        if (!empty($_GET['post'])) {
+        $post_id = isset($_GET['post']) ? absint($_GET['post']) : 0;
 
-            $result = get_post_meta($_GET['post'], 'mcl_number');
+        if (!empty($post_id)) {
+
+            $result = get_post_meta($post_id, 'mcl_number');
             if (empty($result)) {
-                $categories = get_the_category($_GET['post']);
+                $categories = get_the_category($post_id);
 
                 $monitored_cat = false;
                 foreach ($categories as $cat) {
@@ -207,7 +215,7 @@ class MclAdminHooks
                 }
 
                 if ($monitored_cat) {
-                    MclNumber::add_default_custom_field($_GET['post']);
+                    MclNumber::add_default_custom_field($post_id);
                 }
             }
         }

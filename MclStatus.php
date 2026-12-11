@@ -18,6 +18,8 @@
   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+defined('ABSPATH') || exit;
+
 add_shortcode('mcl', array('MclStatus', 'build_status'));
 
 class MclStatus
