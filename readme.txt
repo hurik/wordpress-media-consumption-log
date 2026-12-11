@@ -5,8 +5,9 @@ Tags: media consumption log, track, tv shows, movies, books, comics, games, seri
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.9.0
+Stable tag: 3.0.0
 License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 This plugin helps you to keep track of the tv shows, movies, books, comics, games and other things you are consuming.
 
@@ -100,6 +101,9 @@ The plugin also support comma in tags. When you create a new tag with a comma, r
 = Support =
 If you have a problem, question or suggestion please post it on the [plugins github page](https://github.com/hurik/wordpress-media-consumption-log) or write me an [email](mailto:andreas@giemza.net).
 
+= Third-party libraries =
+This plugin includes [Chart.js](https://www.chartjs.org/) 4.6.3 (MIT License, see js/vendor/chart.js-LICENSE.md) for the statistics charts.
+
 
 == Installation ==
 
@@ -130,6 +134,12 @@ No questions at the moment.
 
 
 == Changelog ==
+
+= 3.0.0 =
+* Charts with Chart.js 4.6.3 (MIT, included in the plugin) instead of Google Charts, no external requests anymore
+* Charts: legend entries can be hidden, the totals follow; tooltips with total
+* Fixed: Monthly labels like "12.2020" were shown as "12.202"
+* License in the plugin header corrected to GPLv2 or later (like readme and source files)
 
 = 2.9.0 =
 * Cleaned-up and shorter code, no changes of the functions

@@ -47,9 +47,10 @@ class MclStatistics
             'average_max_delta' => MclSettings::get_statistics_average_consumption_development_max_delta(),
         ];
 
-        wp_enqueue_script("google-charts", "https://www.google.com/jsapi");
-        wp_enqueue_script("mcl-statistics", plugins_url("js/mcl_statistics.js", __FILE__), ['google-charts', 'jquery'], MCL_VERSION);
-        wp_localize_script("mcl-statistics", 'js_params', array_map(fn($value) => json_encode($value, JSON_NUMERIC_CHECK), $js_params));
+        // Chart.js is part of the plugin, so no external requests
+        wp_enqueue_script("chartjs", plugins_url("js/vendor/chart.umd.min.js", __FILE__), [], '4.6.3', true);
+        wp_enqueue_script("mcl-statistics", plugins_url("js/mcl_statistics.js", __FILE__), ['chartjs'], MCL_VERSION, true);
+        wp_localize_script("mcl-statistics", 'js_params', array_map('wp_json_encode', $js_params));
 
         $sections = [
             'daily-consumption-chart' => __('Daily consumption', 'media-consumption-log'),

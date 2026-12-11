@@ -18,17 +18,15 @@
 
 jQuery(function ($) {
     $(this).scrollTop(0);
-
     function stopLoading(response) {
         alert(response);
         $("#mcl_loading").removeClass("mcl_css_loading");
     }
 
-    // AJAX request with nonce, reloads the page when no callback is given
+// AJAX request with nonce, reloads the page when no callback is given
     function request(data, done) {
         $("#mcl_loading").addClass("mcl_css_loading");
         data.nonce = mcl_js_strings.nonce;
-
         $.post(ajaxurl, data, done || function () {
             location.reload();
         }).fail(function (xhr) {
@@ -44,10 +42,8 @@ jQuery(function ($) {
             'cat_id': $(this).attr("cat-id")
         });
     });
-
     $(".mcl_quick_post_new_entry").on("click", function () {
         var title = $("#" + this.id + "-titel"), text = $("#" + this.id + "-text"), tag = $("#" + this.id + "-tag");
-
         if (!title.val()) {
             alert(mcl_js_strings.title_empty_error);
             return;
@@ -64,7 +60,6 @@ jQuery(function ($) {
             location.reload();
         });
     });
-
     $(".mcl_css_complete").on("click", function () {
         request({
             'action': 'mcl_complete',
@@ -73,13 +68,11 @@ jQuery(function ($) {
             'complete': $(this).attr("set-to")
         });
     });
-
     $(".mcl_css_rebuild_data").on("click", function () {
         request({
             'action': 'mcl_rebuild_data'
         }, stopLoading);
     });
-
     $(".mcl_css_rename_serial").on("click", function () {
         request({
             'action': 'mcl_rename_serial',

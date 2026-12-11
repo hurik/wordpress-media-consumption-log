@@ -411,15 +411,15 @@ class MclSettings
                 <tr>
                     <th scope="row"><?php esc_html_e('Posts', 'media-consumption-log'); ?></th>
                     <td><?php
-        if (empty($posts_without_mcl_number)) {
-            esc_html_e('Nothing found!', 'media-consumption-log');
-        }
+                        if (empty($posts_without_mcl_number)) {
+                            esc_html_e('Nothing found!', 'media-consumption-log');
+                        }
 
-        foreach ($posts_without_mcl_number as $i => $post) {
-            echo $i > 0 ? "<br />" : "";
-            edit_post_link(esc_html($post->post_title), "", "", $post->ID);
-        }
-                ?></td>
+                        foreach ($posts_without_mcl_number as $i => $post) {
+                            echo $i > 0 ? "<br />" : "";
+                            edit_post_link(esc_html($post->post_title), "", "", $post->ID);
+                        }
+                        ?></td>
                 </tr>
             </table>
 
