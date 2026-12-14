@@ -21,8 +21,6 @@
 
 defined('ABSPATH') || exit;
 
-add_shortcode('mcl-stats', ['MclStatistics', 'build_statistics']);
-
 // Shortcode [mcl-stats]: statistics with graphs and tables
 class MclStatistics
 {

@@ -21,33 +21,9 @@
 
 defined('ABSPATH') || exit;
 
-if (is_admin()) {
-    MclAdminHooks::on_start();
-}
-
+// Callbacks of the admin hooks, registered in MclHooks::register()
 class MclAdminHooks
 {
-
-    public static function on_start()
-    {
-        add_action('plugins_loaded', [self::class, 'update_db_check']);
-        add_action('admin_init', ['MclSettings', 'register_settings']);
-        add_action('admin_menu', [self::class, 'admin_menu']);
-        add_action('save_post', [self::class, 'save_post']);
-        add_action('transition_post_status', [self::class, 'transition_post_status'], 10, 3);
-        add_action('before_delete_post', [self::class, 'before_delete_post']);
-        add_action('edit_term', [self::class, 'edit_term'], 10, 3);
-        add_action('load-post-new.php', [self::class, 'load_post_new_php']);
-        add_action('load-post.php', [self::class, 'load_post_php']);
-        add_action('wp_ajax_mcl_complete', ['MclSerialsStatus', 'change_complete_status']);
-        add_action('wp_ajax_mcl_quick_post_next', ['MclQuickPost', 'post_next']);
-        add_action('wp_ajax_mcl_quick_post_new', ['MclQuickPost', 'post_new']);
-        add_action('wp_ajax_mcl_rebuild_data', ['MclSettings', 'rebuild_data']);
-        add_action('wp_ajax_mcl_rename_serial', ['MclSettings', 'rename_serial']);
-        add_filter('manage_posts_columns', [self::class, 'manage_posts_columns']);
-        add_action('manage_posts_custom_column', [self::class, 'manage_posts_custom_column'], 10, 2);
-        add_action('admin_head', [self::class, 'admin_head']);
-    }
 
     // Add the mcl_number column after the title
     public static function manage_posts_columns($columns)

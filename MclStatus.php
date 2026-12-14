@@ -21,8 +21,6 @@
 
 defined('ABSPATH') || exit;
 
-add_shortcode('mcl', ['MclStatus', 'build_status']);
-
 // Shortcode [mcl]: list of all serials, recurring and non serials
 class MclStatus
 {
