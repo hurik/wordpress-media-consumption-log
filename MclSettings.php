@@ -298,7 +298,6 @@ class MclSettings
             MclData::update_data();
         }
 
-        $posts_without_mcl_number = self::get_posts_without_mcl_number();
         $unit_categories = self::get_unit_categories();
         ?>
         <div class="wrap">
@@ -323,11 +322,7 @@ class MclSettings
                 <h3><?php esc_html_e('Monitored categories', 'media-consumption-log'); ?></h3>
                 <table class="form-table">
                     <?php
-                    self::input_rows([
-                        [self::SETTING_MONITORED_CATEGORIES_SERIAL, __('Serials', 'media-consumption-log'), self::get_monitored_categories_serials(), __('IDs of the categories which have epoisodes or chapters. This categories will be visible in the Statistics, Status, Quick Post and Serials Status. Example: 2,4,43,50,187,204,548,727', 'media-consumption-log')],
-                        [self::SETTING_MONITORED_CATEGORIES_RECURRING, __('Recurring', 'media-consumption-log'), self::get_monitored_categories_recurring(), __('IDs of the categories which have reacurring things but have no numbering. This categories will be visible in the Statistics, Status and Quick Post, but not in Serials Status. Example: 1012', 'media-consumption-log')],
-                        [self::SETTING_MONITORED_CATEGORIES_NON_SERIAL, __('Non serials', 'media-consumption-log'), self::get_monitored_categories_non_serials(), __('IDs of the categories which are visible in Statistics and Status, but not in Quick Post and Serials Status. Example: 45,75,284,873', 'media-consumption-log')],
-                    ]);
+                    self::input_rows(self::monitored_category_fields());
                     ?>
                     <tr>
                         <th scope="row"><?php esc_html_e('IDs of the categories:', 'media-consumption-log'); ?></th>
@@ -338,24 +333,14 @@ class MclSettings
                 <h3><?php esc_html_e('Statistics', 'media-consumption-log'); ?></h3>
                 <table class="form-table">
                     <?php
-                    self::input_rows([
-                        [self::SETTING_STATISTICS_DAILY_COUNT, __('Daily statistics size', 'media-consumption-log'), self::get_statistics_daily_count(), __('Please insert number of days the daily statistic should cover. If you insert 0 the days since the first post will be covered. <strong>Attention:</strong> The graph can get really big! Default:', 'media-consumption-log') . ' ' . self::default_statistics_daily_count],
-                        [self::SETTING_STATISTICS_DAILY_DATE_FORMAT, __('Daily date format', 'media-consumption-log'), self::get_statistics_daily_date_format(), __('Format for dates on the daily statistics page. Default:', 'media-consumption-log') . ' ' . __('Y-m-d', 'media-consumption-log')],
-                        [self::SETTING_STATISTICS_MONTHLY_COUNT, __('Monthly statistics size', 'media-consumption-log'), self::get_statistics_monthly_count(), __('Please insert number of months the statistic should cover. If you insert 0 the months since the first post will be covered. Default:', 'media-consumption-log') . ' ' . self::default_statistics_monthly_count],
-                        [self::SETTING_STATISTICS_MONTHLY_DATE_FORMAT, __('Monthly date format', 'media-consumption-log'), self::get_statistics_monthly_date_format(), __('Format for dates on the monthly statistics page. Default:', 'media-consumption-log') . ' ' . __('Y-m', 'media-consumption-log')],
-                        [self::SETTING_STATISTICS_YEARLY_COUNT, __('Yearly statistics size', 'media-consumption-log'), self::get_statistics_yearly_count(), __('Please insert number of years the statistic should cover. If you insert 0 the years since the first post will be covered. Default:', 'media-consumption-log') . ' ' . self::default_statistics_yearly_count],
-                        [self::SETTING_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA, __('Average consumption development max delta', 'media-consumption-log'), self::get_statistics_average_consumption_development_max_delta(), __('When you start to track your consumption, there could be big fluctuation of the average consumption development. So with this option you can restrict the max y-value, the max delta is added to the last value. When you enter 0 Google Chart API automatically show all data. Default:', 'media-consumption-log') . ' ' . self::default_statistics_average_consumption_development_max_delta],
-                        [self::SETTING_STATISTICS_MOST_CONSUMED_COUNT, __('Most consumed count', 'media-consumption-log'), self::get_statistics_most_consumed_count(), __('Number of entries in the most cunsumed statistic. Default:', 'media-consumption-log') . ' ' . self::default_statistics_most_consumed_count],
-                    ]);
+                    self::input_rows(self::statistics_fields());
                     ?>
                 </table>
 
                 <h3><?php esc_html_e('Forgotten', 'media-consumption-log'); ?></h3>
                 <table class="form-table">
                     <?php
-                    self::input_rows([
-                        [self::SETTING_FORGOTTEN_MIN_DAYS, __('Minimal count of days', 'media-consumption-log'), trim(self::get_forgotten_min_days()), __('Minimal number of days the last post of a serial must be old to be shown in forgotten. Default:', 'media-consumption-log') . ' ' . self::default_forgotten_min_days],
-                    ]);
+                    self::input_rows(self::forgotten_fields());
                     ?>
                 </table>
 
@@ -364,11 +349,7 @@ class MclSettings
 
                 <table class="form-table">
                     <?php
-                    self::input_rows([
-                        [self::SETTING_OTHER_SEPARATOR, __('Separator', 'media-consumption-log'), trim(self::get_other_separator()), __('Define a seperator which separates the title from the episode/chapter number. Spaces are added on both side. Default:', 'media-consumption-log') . ' ' . self::default_other_separator],
-                        [self::SETTING_OTHER_AND, __('mcl_number "and"', 'media-consumption-log'), trim(self::get_other_and()), __('When the keyword is in the episode/chapter number the mcl_number will be set to 2. Spaces are added on both side. Default:', 'media-consumption-log') . ' ' . __('and', 'media-consumption-log')],
-                        [self::SETTING_OTHER_TO, __('mcl_number "to"', 'media-consumption-log'), trim(self::get_other_to()), __('When the keyword is in the episode/chapter number the mcl_number will be set to last number - first number + 1. Spaces are added on both side. Default:', 'media-consumption-log') . ' ' . __('to', 'media-consumption-log')],
-                    ]);
+                    self::input_rows(self::other_fields());
                     ?>
                 </table>
 
@@ -410,16 +391,7 @@ class MclSettings
             <table class="form-table">
                 <tr>
                     <th scope="row"><?php esc_html_e('Posts', 'media-consumption-log'); ?></th>
-                    <td><?php
-                        if (empty($posts_without_mcl_number)) {
-                            esc_html_e('Nothing found!', 'media-consumption-log');
-                        }
-
-                        foreach ($posts_without_mcl_number as $i => $post) {
-                            echo $i > 0 ? "<br />" : "";
-                            edit_post_link(esc_html($post->post_title), "", "", $post->ID);
-                        }
-                        ?></td>
+                    <td><?php self::posts_without_mcl_number_links(); ?></td>
                 </tr>
             </table>
 
@@ -443,6 +415,59 @@ class MclSettings
             <div id="mcl_loading"></div>
         </div>
         <?php
+    }
+
+    private static function monitored_category_fields()
+    {
+        return [
+            [self::SETTING_MONITORED_CATEGORIES_SERIAL, __('Serials', 'media-consumption-log'), self::get_monitored_categories_serials(), __('IDs of the categories which have epoisodes or chapters. This categories will be visible in the Statistics, Status, Quick Post and Serials Status. Example: 2,4,43,50,187,204,548,727', 'media-consumption-log')],
+            [self::SETTING_MONITORED_CATEGORIES_RECURRING, __('Recurring', 'media-consumption-log'), self::get_monitored_categories_recurring(), __('IDs of the categories which have reacurring things but have no numbering. This categories will be visible in the Statistics, Status and Quick Post, but not in Serials Status. Example: 1012', 'media-consumption-log')],
+            [self::SETTING_MONITORED_CATEGORIES_NON_SERIAL, __('Non serials', 'media-consumption-log'), self::get_monitored_categories_non_serials(), __('IDs of the categories which are visible in Statistics and Status, but not in Quick Post and Serials Status. Example: 45,75,284,873', 'media-consumption-log')],
+        ];
+    }
+
+    private static function statistics_fields()
+    {
+        return [
+            [self::SETTING_STATISTICS_DAILY_COUNT, __('Daily statistics size', 'media-consumption-log'), self::get_statistics_daily_count(), __('Please insert number of days the daily statistic should cover. If you insert 0 the days since the first post will be covered. <strong>Attention:</strong> The graph can get really big! Default:', 'media-consumption-log') . ' ' . self::default_statistics_daily_count],
+            [self::SETTING_STATISTICS_DAILY_DATE_FORMAT, __('Daily date format', 'media-consumption-log'), self::get_statistics_daily_date_format(), __('Format for dates on the daily statistics page. Default:', 'media-consumption-log') . ' ' . __('Y-m-d', 'media-consumption-log')],
+            [self::SETTING_STATISTICS_MONTHLY_COUNT, __('Monthly statistics size', 'media-consumption-log'), self::get_statistics_monthly_count(), __('Please insert number of months the statistic should cover. If you insert 0 the months since the first post will be covered. Default:', 'media-consumption-log') . ' ' . self::default_statistics_monthly_count],
+            [self::SETTING_STATISTICS_MONTHLY_DATE_FORMAT, __('Monthly date format', 'media-consumption-log'), self::get_statistics_monthly_date_format(), __('Format for dates on the monthly statistics page. Default:', 'media-consumption-log') . ' ' . __('Y-m', 'media-consumption-log')],
+            [self::SETTING_STATISTICS_YEARLY_COUNT, __('Yearly statistics size', 'media-consumption-log'), self::get_statistics_yearly_count(), __('Please insert number of years the statistic should cover. If you insert 0 the years since the first post will be covered. Default:', 'media-consumption-log') . ' ' . self::default_statistics_yearly_count],
+            [self::SETTING_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA, __('Average consumption development max delta', 'media-consumption-log'), self::get_statistics_average_consumption_development_max_delta(), __('When you start to track your consumption, there could be big fluctuation of the average consumption development. So with this option you can restrict the max y-value, the max delta is added to the last value. When you enter 0 Google Chart API automatically show all data. Default:', 'media-consumption-log') . ' ' . self::default_statistics_average_consumption_development_max_delta],
+            [self::SETTING_STATISTICS_MOST_CONSUMED_COUNT, __('Most consumed count', 'media-consumption-log'), self::get_statistics_most_consumed_count(), __('Number of entries in the most cunsumed statistic. Default:', 'media-consumption-log') . ' ' . self::default_statistics_most_consumed_count],
+        ];
+    }
+
+    private static function forgotten_fields()
+    {
+        return [
+            [self::SETTING_FORGOTTEN_MIN_DAYS, __('Minimal count of days', 'media-consumption-log'), trim(self::get_forgotten_min_days()), __('Minimal number of days the last post of a serial must be old to be shown in forgotten. Default:', 'media-consumption-log') . ' ' . self::default_forgotten_min_days],
+        ];
+    }
+
+    private static function other_fields()
+    {
+        return [
+            [self::SETTING_OTHER_SEPARATOR, __('Separator', 'media-consumption-log'), trim(self::get_other_separator()), __('Define a seperator which separates the title from the episode/chapter number. Spaces are added on both side. Default:', 'media-consumption-log') . ' ' . self::default_other_separator],
+            [self::SETTING_OTHER_AND, __('mcl_number "and"', 'media-consumption-log'), trim(self::get_other_and()), __('When the keyword is in the episode/chapter number the mcl_number will be set to 2. Spaces are added on both side. Default:', 'media-consumption-log') . ' ' . __('and', 'media-consumption-log')],
+            [self::SETTING_OTHER_TO, __('mcl_number "to"', 'media-consumption-log'), trim(self::get_other_to()), __('When the keyword is in the episode/chapter number the mcl_number will be set to last number - first number + 1. Spaces are added on both side. Default:', 'media-consumption-log') . ' ' . __('to', 'media-consumption-log')],
+        ];
+    }
+
+    // Edit links of the posts without mcl_number, one per line
+    private static function posts_without_mcl_number_links()
+    {
+        $posts = self::get_posts_without_mcl_number();
+
+        if (empty($posts)) {
+            esc_html_e('Nothing found!', 'media-consumption-log');
+        }
+
+        foreach ($posts as $i => $post) {
+            echo $i > 0 ? "<br />" : "";
+            edit_post_link(esc_html($post->post_title), "", "", $post->ID);
+        }
     }
 
     private static function get_posts_without_mcl_number()

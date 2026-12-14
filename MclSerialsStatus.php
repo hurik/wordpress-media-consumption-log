@@ -73,7 +73,6 @@ class MclSerialsStatus
         }
 
         $states = self::get_states();
-        $date_format = MclSettings::get_statistics_daily_date_format();
         $nav_html = "";
         $cats_html = "";
         $nav_alternate = false;
@@ -108,40 +107,9 @@ class MclSerialsStatus
                 $first = false;
                 $nav_alternate = !$nav_alternate;
 
-                // Table with links to change the state
                 $cats_html .= "\n<div class=\"anchor\" id=\"{$anchor}-{$s['key']}\"></div><h4>" . esc_html($s['label']) . "</h4>"
                         . "\n<div>{$letter_nav}</div><br />"
-                        . "\n<table class=\"widefat\">"
-                        . "\n  <colgroup><col width=\"1%\"><col width=\"97%\"><col width=\"1%\"><col width=\"1%\"></colgroup>"
-                        . "\n  <thead><tr><th></th><th nowrap><strong>" . esc_html__('Name', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Last Post', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Change State', 'media-consumption-log') . "</strong></th></tr></thead>"
-                        . "\n  <tbody>";
-
-                $alternate = false;
-
-                foreach ($letters as $letter => $tags) {
-                    foreach (array_values($tags) as $i => $tag) {
-                        $tag_name = esc_html($data->tags[$tag->tag_term_id]->tag_name);
-                        $links = [];
-
-                        foreach ($states as $new_state => $n) {
-                            if ($new_state != $state) {
-                                $links[] = "<a class=\"mcl_css_complete\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"{$new_state}\">" . esc_html($n['label']) . "</a>";
-                            }
-                        }
-
-                        $cats_html .= "\n    <tr" . ($alternate ? " class=\"alternate\"" : "") . ">"
-                                . "\n      <th nowrap valign=\"top\">" . ($i == 0 ? "<div class=\"anchor\" id=\"{$anchor}-{$s['letter_prefix']}" . esc_attr(strtolower($letter)) . "\"></div><div>" . esc_html($letter) . "</div>" : "") . "</th>"
-                                . "\n      <td><a href=\"" . esc_url($data->tags[$tag->tag_term_id]->tag_link) . "\" title=\"{$tag_name}\">{$tag_name}</a></td>"
-                                . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html(MclHelpers::get_last_consumed($tag->post_title)) . "</a> (" . esc_html(mysql2date($date_format, $tag->post_date)) . ")</td>"
-                                . "\n      <td nowrap>" . implode(" - ", $links) . "</td>"
-                                . "\n    </tr>";
-
-                        $alternate = !$alternate;
-                    }
-                }
-
-                $cats_html .= "\n  </tbody>"
-                        . "\n</table>";
+                        . self::state_table($data, $category, $letters, $state, $anchor . "-" . $s['letter_prefix']);
             }
         }
         ?>
@@ -168,5 +136,50 @@ class MclSerialsStatus
             <div id="mcl_loading"></div><div class="mcl_css_back_to_top">^</div>
         </div>
         <?php
+    }
+
+    // Table of the serials of a category in a state, with links to change the state
+    private static function state_table($data, $category, $letters, $state, $letter_anchor)
+    {
+        $html = "\n<table class=\"widefat\">"
+                . "\n  <colgroup><col width=\"1%\"><col width=\"97%\"><col width=\"1%\"><col width=\"1%\"></colgroup>"
+                . "\n  <thead><tr><th></th><th nowrap><strong>" . esc_html__('Name', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Last Post', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Change State', 'media-consumption-log') . "</strong></th></tr></thead>"
+                . "\n  <tbody>";
+
+        $alternate = false;
+
+        foreach ($letters as $letter => $tags) {
+            foreach (array_values($tags) as $i => $tag) {
+                // Anchor of the letter in the first row of a letter
+                $letter_cell = $i == 0 ? "<div class=\"anchor\" id=\"{$letter_anchor}" . esc_attr(strtolower($letter)) . "\"></div><div>" . esc_html($letter) . "</div>" : "";
+
+                $html .= "\n    <tr" . ($alternate ? " class=\"alternate\"" : "") . ">"
+                        . "\n      <th nowrap valign=\"top\">{$letter_cell}</th>"
+                        . self::tag_cells($data->tags[$tag->tag_term_id], $tag, $category, $state)
+                        . "\n    </tr>";
+
+                $alternate = !$alternate;
+            }
+        }
+
+        return $html . "\n  </tbody>"
+                . "\n</table>";
+    }
+
+    // Name, last post with date and links to the other states
+    private static function tag_cells($tag_data, $tag, $category, $state)
+    {
+        $tag_name = esc_html($tag_data->tag_name);
+        $links = [];
+
+        foreach (self::get_states() as $new_state => $n) {
+            if ($new_state != $state) {
+                $links[] = "<a class=\"mcl_css_complete\" tag-id=\"{$tag->tag_term_id}\" cat-id=\"{$category->term_id}\" set-to=\"{$new_state}\">" . esc_html($n['label']) . "</a>";
+            }
+        }
+
+        return "\n      <td><a href=\"" . esc_url($tag_data->tag_link) . "\" title=\"{$tag_name}\">{$tag_name}</a></td>"
+                . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html(MclHelpers::get_last_consumed($tag->post_title)) . "</a> (" . esc_html(mysql2date(MclSettings::get_statistics_daily_date_format(), $tag->post_date)) . ")</td>"
+                . "\n      <td nowrap>" . implode(" - ", $links) . "</td>";
     }
 }

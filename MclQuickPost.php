@@ -95,70 +95,15 @@ class MclQuickPost
             $groups[$type] = array_filter($data->categories, fn($category) => call_user_func(['MclHelpers', "is_monitored_{$type}_category"], $category->term_id));
         }
 
-        // Navigation, the rows alternate (starting with "alternate" when there are serials)
-        $alternate = !empty($groups['serial']);
-        $row = function ($cells) use (&$alternate) {
-            $html = "\n  <tr" . ($alternate ? " class=\"alternate\"" : "") . ">{$cells}</tr>";
-            $alternate = !$alternate;
-
-            return $html;
-        };
-        $nav_html = "";
-
-        foreach (['serial' => __('Serials', 'media-consumption-log'), 'recurring' => __('Recurring', 'media-consumption-log')] as $type => $title) {
-            if (!empty($groups[$type])) {
-                $nav_html .= $row("<th colspan=\"2\"><strong>" . esc_html($title) . "</strong></th>");
-            }
-
-            foreach ($groups[$type] as $category) {
-                $nav_html .= $row("<th nowrap valign=\"top\"><a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a></th>"
-                        . "<td>" . ($category->mcl_tags_count_ongoing == 0 ? "-" : MclHelpers::letter_nav($category->mcl_tags_ongoing, "mediastatus-{$category->slug}-", " ❘ ")) . "</td>");
-            }
-        }
-
-        if (MclSettings::get_monitored_categories_non_serials()) {
-            $links = [];
-
-            foreach ($groups['non_serial'] as $category) {
-                $links[] = "<a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a>";
-            }
-
-            $nav_html .= $row("<th colspan=\"2\"><strong>" . esc_html__('Non serials', 'media-consumption-log') . "</strong></th>")
-                    . $row("<td colspan=\"2\">" . implode(" ❘ ", $links) . "</td>");
-        }
-
-        // Recently published
-        $recent_html = "";
-
-        foreach (get_posts(['numberposts' => 5, 'post_type' => 'post', 'orderby' => 'date', 'order' => 'DESC']) as $i => $post) {
-            $recent_html .= "\n  <tr" . ($i % 2 ? "" : " class=\"alternate\"") . "><td><a href=\"" . esc_url(get_permalink($post)) . "\">" . esc_html($post->post_title) . "</a> (<a href=\"" . esc_url(get_edit_post_link($post->ID)) . "\">" . esc_html__('Edit', 'media-consumption-log') . "</a>)</td></tr>";
-        }
-
-        // Forms and lists of the categories
-        $date_format = MclSettings::get_statistics_daily_date_format();
-        $time_format = get_option('time_format');
-        $date_time = function ($tag) use ($date_format, $time_format) {
-            $date = DateTime::createFromFormat("Y-m-d H:i:s", $tag->post_date);
-
-            return esc_html($date->format($date_format) . ", " . $date->format($time_format));
-        };
-        $edit_link = fn($tag) => "<a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">";
+        $nav_html = self::navigation($groups);
+        $recent_html = self::recently_published();
         $cats_html = "";
 
         foreach ($groups['serial'] as $category) {
             $cats_html .= self::form($category, false) . "<br />";
 
             if ($category->mcl_tags_count_ongoing > 0) {
-                $cats_html .= self::ongoing_table($category, ['1%', '', ''], true, function ($tag) use ($category, $date_time, $edit_link) {
-                    $last_post_data = MclHelpers::parse_last_post_title($tag->post_title);
-                    $separator = MclSettings::get_other_separator();
-                    $separator_position = strrpos($tag->post_title, $separator);
-                    $name = $separator_position !== false ? substr($tag->post_title, 0, $separator_position) : $tag->post_title;
-                    $post_title_short = str_replace($name . $separator . $last_post_data[1] . ' ', '', $tag->post_title);
-
-                    return "<td>" . self::build_next_post_titles($tag, $category) . "</td>"
-                            . "<td>" . $edit_link($tag) . esc_html($post_title_short) . "</a> (<a href=\"" . esc_url($tag->post_link_edit) . "\">" . esc_html__('Edit', 'media-consumption-log') . "</a>) (" . $date_time($tag) . ")</td>";
-                });
+                $cats_html .= self::ongoing_table($category, ['1%', '', ''], true, fn($tag) => self::serial_row($tag, $category));
             }
         }
 
@@ -166,12 +111,7 @@ class MclQuickPost
             $cats_html .= self::form($category, true) . "<br />";
 
             if ($category->mcl_tags_count_ongoing > 0) {
-                $cats_html .= self::ongoing_table($category, ['2%', '49%', '49%'], false, function ($tag) use ($category, $data, $date_time, $edit_link) {
-                    $title = $data->tags[$tag->tag_term_id]->tag_name;
-
-                    return "<td><a href=\"" . esc_url("post-new.php?post_title=" . urlencode($title) . "&tag={$tag->tag_term_id}&category={$category->term_id}") . "\">" . esc_html($title) . "</a></td>"
-                            . "<td>" . $edit_link($tag) . esc_html($tag->post_title) . "</a> (<a href=\"" . esc_url($tag->post_link_edit) . "\">" . esc_html__('Edit', 'media-consumption-log') . "</a>)<br>" . $date_time($tag) . "</td>";
-                });
+                $cats_html .= self::ongoing_table($category, ['2%', '49%', '49%'], false, fn($tag) => self::recurring_row($tag, $category, $data->tags[$tag->tag_term_id]->tag_name));
             }
         }
 
@@ -216,6 +156,83 @@ class MclQuickPost
             <div id="mcl_loading"></div><div class="mcl_css_back_to_top">^</div>
         </div>
         <?php
+    }
+
+    // Rows of the navigation alternate, starting with "alternate" when there are serials
+    private static function navigation($groups)
+    {
+        $alternate = !empty($groups['serial']);
+        $row = function ($cells) use (&$alternate) {
+            $html = "\n  <tr" . ($alternate ? " class=\"alternate\"" : "") . ">{$cells}</tr>";
+            $alternate = !$alternate;
+
+            return $html;
+        };
+        $html = "";
+
+        foreach (['serial' => __('Serials', 'media-consumption-log'), 'recurring' => __('Recurring', 'media-consumption-log')] as $type => $title) {
+            if (!empty($groups[$type])) {
+                $html .= $row("<th colspan=\"2\"><strong>" . esc_html($title) . "</strong></th>");
+            }
+
+            foreach ($groups[$type] as $category) {
+                $html .= $row("<th nowrap valign=\"top\"><a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a></th>"
+                        . "<td>" . ($category->mcl_tags_count_ongoing == 0 ? "-" : MclHelpers::letter_nav($category->mcl_tags_ongoing, "mediastatus-{$category->slug}-", " ❘ ")) . "</td>");
+            }
+        }
+
+        if (MclSettings::get_monitored_categories_non_serials()) {
+            $links = array_map(fn($category) => "<a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a>", $groups['non_serial']);
+
+            $html .= $row("<th colspan=\"2\"><strong>" . esc_html__('Non serials', 'media-consumption-log') . "</strong></th>")
+                    . $row("<td colspan=\"2\">" . implode(" ❘ ", $links) . "</td>");
+        }
+
+        return $html;
+    }
+
+    // The last five posts
+    private static function recently_published()
+    {
+        $html = "";
+
+        foreach (get_posts(['numberposts' => 5, 'post_type' => 'post', 'orderby' => 'date', 'order' => 'DESC']) as $i => $post) {
+            $html .= "\n  <tr" . ($i % 2 ? "" : " class=\"alternate\"") . "><td><a href=\"" . esc_url(get_permalink($post)) . "\">" . esc_html($post->post_title) . "</a> (<a href=\"" . esc_url(get_edit_post_link($post->ID)) . "\">" . esc_html__('Edit', 'media-consumption-log') . "</a>)</td></tr>";
+        }
+
+        return $html;
+    }
+
+    // Buttons for the next posts and the last post without the serial name
+    private static function serial_row($tag, $category)
+    {
+        $last_post_data = MclHelpers::parse_last_post_title($tag->post_title);
+        $separator = MclSettings::get_other_separator();
+        $separator_position = strrpos($tag->post_title, $separator);
+        $name = $separator_position !== false ? substr($tag->post_title, 0, $separator_position) : $tag->post_title;
+        $post_title_short = str_replace($name . $separator . $last_post_data[1] . ' ', '', $tag->post_title);
+
+        return "<td>" . self::build_next_post_titles($tag, $category) . "</td>"
+                . "<td>" . self::last_post_link($tag, $post_title_short) . " (" . self::post_date_time($tag) . ")</td>";
+    }
+
+    // Link to a new post with the same title and the last post
+    private static function recurring_row($tag, $category, $title)
+    {
+        return "<td><a href=\"" . esc_url("post-new.php?post_title=" . urlencode($title) . "&tag={$tag->tag_term_id}&category={$category->term_id}") . "\">" . esc_html($title) . "</a></td>"
+                . "<td>" . self::last_post_link($tag, $tag->post_title) . "<br>" . self::post_date_time($tag) . "</td>";
+    }
+
+    private static function last_post_link($tag, $text)
+    {
+        return "<a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html($text) . "</a> (<a href=\"" . esc_url($tag->post_link_edit) . "\">" . esc_html__('Edit', 'media-consumption-log') . "</a>)";
+    }
+
+    private static function post_date_time($tag)
+    {
+        $date = DateTime::createFromFormat("Y-m-d H:i:s", $tag->post_date);
+
+        return esc_html($date->format(MclSettings::get_statistics_daily_date_format()) . ", " . $date->format(get_option('time_format')));
     }
 
     // Form for a new post, serials get the tag from the title
