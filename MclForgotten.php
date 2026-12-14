@@ -32,6 +32,8 @@ class MclForgotten
         $data = MclData::get_data_up_to_date();
         $date_current = new DateTime(current_time("Y-m-d H:i:s"));
         $min_days = MclSettings::get_forgotten_min_days();
+        $date_format = MclSettings::get_statistics_daily_date_format();
+        $today = current_time('Y-m-d');
         $nav = [];
         $html = "";
 
@@ -65,19 +67,20 @@ class MclForgotten
 
             $html .= "\n\n<div class=\"anchor\" id=\"{$anchor}\"></div><h3>{$name} (" . count($forgotten) . " " . esc_html__('of', 'media-consumption-log') . " {$category->mcl_tags_count_ongoing})</h3><hr />"
                     . "\n<table class=\"widefat\">"
-                    . "\n  <colgroup><col width=\"98%\"><col width=\"1%\"><col width=\"1%\"></colgroup>"
-                    . "\n  <thead><tr><th nowrap><strong>" . esc_html__('Name', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Last', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Days ago', 'media-consumption-log') . "</strong></th></tr></thead>"
+                    . "\n  <colgroup><col width=\"97%\"><col width=\"1%\"><col width=\"1%\"><col width=\"1%\"></colgroup>"
+                    . "\n  <thead><tr><th nowrap><strong>" . esc_html__('Name', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Last Post', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Date', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Elapsed time', 'media-consumption-log') . "</strong></th></tr></thead>"
                     . "\n  <tbody>";
 
             foreach ($forgotten as $i => $entry) {
-                [$days, $tag] = $entry;
+                $tag = $entry[1];
                 $tag_data = $data->tags[$tag->tag_term_id];
                 $tag_name = esc_html($tag_data->tag_name);
 
                 $html .= "\n    <tr" . ($i % 2 ? " class=\"alternate\"" : "") . ">"
                         . "\n      <td><a href=\"" . esc_url($tag_data->tag_link) . "\" title=\"{$tag_name}\">{$tag_name}</a></td>"
                         . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html(MclTitle::last_consumed($tag->post_title)) . "</a></td>"
-                        . "\n      <td nowrap>{$days}</td>"
+                        . "\n      <td nowrap>" . esc_html(mysql2date($date_format, $tag->post_date)) . "</td>"
+                        . "\n      <td nowrap>" . esc_html(MclHelpers::elapsed_time($tag->post_date, $today)) . "</td>"
                         . "\n    </tr>";
             }
 
@@ -86,7 +89,7 @@ class MclForgotten
         }
 
         if (empty($nav)) {
-            MclHelpers::nothing_here(__('Forgotten', 'media-consumption-log'));
+            MclHelpers::nothing_here(__('Forgotten serials', 'media-consumption-log'));
             return;
         }
 

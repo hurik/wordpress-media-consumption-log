@@ -5,7 +5,7 @@ Tags: media consumption log, track, tv shows, movies, books, comics, games, seri
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.4.0
+Stable tag: 3.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,7 +54,7 @@ In Quick post you can easily create a new post for a running serial. Check the s
 = Serials Status =
 Here you can change the status of a serial to running, complete or abandoned. Complete and abandoned serials will not show up in Quick post and also will be separated on the status page.
 
-= Forgotten =
+= Forgotten serials =
 Shows running serials which haven't got a new post in the last 91 days (The number of days can be changed in the settings).
 
 = Settings =
@@ -129,11 +129,16 @@ No questions at the moment.
 3. Quick Post - Serials
 4. Quick Post - Non Serials
 5. Serials Status
-6. Forgotten
+6. Forgotten serials
 7. Settings
 
 
 == Changelog ==
+
+= 3.5.0 =
+* Forgotten renamed to Forgotten serials
+* Forgotten serials: columns last post, date and elapsed time (years, months, days) instead of days ago
+* Serials Status: last post and date in separate columns
 
 = 3.4.0 =
 * Removed: Rename serial in the settings. To rename a serial, rename its tag and repair the titles in "Errors in titles" (also works for upper/lower case, keeps the slugs)

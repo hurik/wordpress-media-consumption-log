@@ -313,7 +313,7 @@ class MclSettings
     private static function forgotten_fields()
     {
         return [
-            [self::SETTING_FORGOTTEN_MIN_DAYS, __('Minimal count of days', 'media-consumption-log'), trim(self::get_forgotten_min_days()), __('Minimal number of days the last post of a serial must be old to be shown in forgotten. Default:', 'media-consumption-log') . ' ' . self::DEFAULT_FORGOTTEN_MIN_DAYS],
+            [self::SETTING_FORGOTTEN_MIN_DAYS, __('Minimal count of days', 'media-consumption-log'), trim(self::get_forgotten_min_days()), __('Minimal number of days the last post of a serial must be old to be shown in Forgotten serials. Default:', 'media-consumption-log') . ' ' . self::DEFAULT_FORGOTTEN_MIN_DAYS],
         ];
     }
 

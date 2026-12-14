@@ -123,8 +123,8 @@ class MclSerialsStatus
     private static function state_table($data, $category, $letters, $state, $letter_anchor)
     {
         $html = "\n<table class=\"widefat\">"
-                . "\n  <colgroup><col width=\"1%\"><col width=\"97%\"><col width=\"1%\"><col width=\"1%\"></colgroup>"
-                . "\n  <thead><tr><th></th><th nowrap><strong>" . esc_html__('Name', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Last Post', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Change State', 'media-consumption-log') . "</strong></th></tr></thead>"
+                . "\n  <colgroup><col width=\"1%\"><col width=\"96%\"><col width=\"1%\"><col width=\"1%\"><col width=\"1%\"></colgroup>"
+                . "\n  <thead><tr><th></th><th nowrap><strong>" . esc_html__('Name', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Last Post', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Date', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Change State', 'media-consumption-log') . "</strong></th></tr></thead>"
                 . "\n  <tbody>";
 
         $alternate = false;
@@ -160,7 +160,8 @@ class MclSerialsStatus
         }
 
         return "\n      <td><a href=\"" . esc_url($tag_data->tag_link) . "\" title=\"{$tag_name}\">{$tag_name}</a></td>"
-                . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html(MclTitle::last_consumed($tag->post_title)) . "</a> (" . esc_html(mysql2date(MclSettings::get_statistics_daily_date_format(), $tag->post_date)) . ")</td>"
+                . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html(MclTitle::last_consumed($tag->post_title)) . "</a></td>"
+                . "\n      <td nowrap>" . esc_html(mysql2date(MclSettings::get_statistics_daily_date_format(), $tag->post_date)) . "</td>"
                 . "\n      <td nowrap>" . implode(" - ", $links) . "</td>";
     }
 }

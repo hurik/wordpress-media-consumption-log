@@ -27,7 +27,7 @@ defined('ABSPATH') || exit;
  */
 ?>
 <div class="wrap">
-    <h2>Media Consumption Log - <?php esc_html_e('Forgotten', 'media-consumption-log'); ?></h2><br />
+    <h2>Media Consumption Log - <?php esc_html_e('Forgotten serials', 'media-consumption-log'); ?></h2><br />
     <table class="widefat">
         <colgroup>
             <col width="1%">

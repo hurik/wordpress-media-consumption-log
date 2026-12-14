@@ -88,6 +88,33 @@ class MclHelpers
         return implode($separator, $links);
     }
 
+    /**
+     * Time between two days in years, months and days: ("2025-10-03", "2026-12-14") => "1 year, 2 months, 11 days"
+     *
+     * @param string $from "Y-m-d" or "Y-m-d H:i:s", only the day is used
+     * @param string $to   "Y-m-d" or "Y-m-d H:i:s", only the day is used
+     * @return string
+     */
+    public static function elapsed_time($from, $to)
+    {
+        $diff = (new DateTime(substr($from, 0, 10)))->diff(new DateTime(substr($to, 0, 10)));
+        $parts = [];
+
+        if ($diff->y > 0) {
+            $parts[] = sprintf(_n('%s year', '%s years', $diff->y, 'media-consumption-log'), $diff->y);
+        }
+
+        if ($diff->m > 0) {
+            $parts[] = sprintf(_n('%s month', '%s months', $diff->m, 'media-consumption-log'), $diff->m);
+        }
+
+        if ($diff->d > 0) {
+            $parts[] = sprintf(_n('%s day', '%s days', $diff->d, 'media-consumption-log'), $diff->d);
+        }
+
+        return empty($parts) ? __('today', 'media-consumption-log') : implode(", ", $parts);
+    }
+
     // Admin pages are only for administrators
     public static function check_page_permission()
     {

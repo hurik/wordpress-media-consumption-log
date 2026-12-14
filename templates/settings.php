@@ -62,7 +62,7 @@ defined('ABSPATH') || exit;
             <?php MclHelpers::template('settings-input-rows', ['rows' => $fields['statistics']]); ?>
         </table>
 
-        <h3><?php esc_html_e('Forgotten', 'media-consumption-log'); ?></h3>
+        <h3><?php esc_html_e('Forgotten serials', 'media-consumption-log'); ?></h3>
         <table class="form-table">
             <?php MclHelpers::template('settings-input-rows', ['rows' => $fields['forgotten']]); ?>
         </table>

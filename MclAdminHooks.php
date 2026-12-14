@@ -65,7 +65,7 @@ class MclAdminHooks
         $pages = [
             self::MENU_SLUG => [__('Quick Post', 'media-consumption-log'), ['MclQuickPost', 'create_page']],
             'mcl-serials-status' => [__('Serials Status', 'media-consumption-log'), ['MclSerialsStatus', 'create_page']],
-            'mcl-forgotten' => [__('Forgotten', 'media-consumption-log'), ['MclForgotten', 'create_page']],
+            'mcl-forgotten' => [__('Forgotten serials', 'media-consumption-log'), ['MclForgotten', 'create_page']],
             'mcl-settings' => [__('Settings', 'media-consumption-log'), ['MclSettings', 'create_page']],
         ];
 
