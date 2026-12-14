@@ -14,23 +14,28 @@ def chart():
     return s
 
 def quick_post():
-    # Letter only in the first row of a letter, like the Quick Post page
-    rows = [('A', 30, [14, 22, 18]), ('', 38, [16, 24, 14]), ('B', 26, [18, 26, 16]), ('C', 34, [14, 20, 18]),
-            ('', 24, [20, 26, 16]), ('', 36, [14, 22, 14]), ('D', 28, [18, 24, 18])]
-    top, h = 92, 18
-    s = '  <g filter="url(#shadow)"><rect x="24" y="92" width="160" height="126" rx="14" fill="#ffffff"/></g>\n'
-    s += '  <clipPath id="qpclip"><rect x="24" y="92" width="160" height="126" rx="14"/></clipPath>\n  <g clip-path="url(#qpclip)">\n'
+    # Letter only in the first row of a letter, like the Quick Post page.
+    # Same inner padding as the statistics card (about 12 px on every side).
+    rows = [('A', 30, [17, 25, 21]), ('', 38, [19, 27, 17]), ('B', 26, [21, 29, 19]), ('C', 34, [17, 23, 21]),
+            ('', 24, [23, 29, 19]), ('', 36, [17, 25, 17]), ('D', 28, [21, 27, 21])]
+    pad, h = 12, 16
+    card_x, card_y, card_w = 24, 92, 160
+    card_h = pad + len(rows) * h + pad
+    inner_x, inner_w = card_x + pad, card_w - 2 * pad
+    s = f'  <g filter="url(#shadow)"><rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" rx="14" fill="#ffffff"/></g>\n'
     for i, (letter, name_w, links) in enumerate(rows):
-        y = top + i * h
-        s += f'  <rect x="24" y="{y}" width="160" height="{h}" fill="{"#f6f7f7" if i % 2 == 0 else "#ffffff"}"/>\n'
+        y = card_y + pad + i * h
+        if i % 2 == 0:
+            s += f'  <rect x="{inner_x}" y="{y}" width="{inner_w}" height="{h}" rx="3" fill="#f3f4f5"/>\n'
         if letter:
-            s += f'  <text x="38" y="{y + 13.5}" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="12" fill="#1d2327" text-anchor="middle">{letter}</text>\n'
-        s += f'  <rect x="50" y="{y + 7}" width="{name_w}" height="4" rx="2" fill="#8c8f94"/>\n'
-        x = 50 + name_w + 5
+            s += f'  <text x="{inner_x + 7}" y="{y + 12}" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="11" fill="#1d2327" text-anchor="middle">{letter}</text>\n'
+        x = inner_x + 17
+        s += f'  <rect x="{x}" y="{y + 6}" width="{name_w}" height="4" rx="2" fill="#8c8f94"/>\n'
+        x += name_w + 5
         for w in links:
-            s += f'  <rect x="{x}" y="{y + 6}" width="{w}" height="6" rx="1.5" fill="#2271b1"/>\n'
+            s += f'  <rect x="{x}" y="{y + 5}" width="{w}" height="6" rx="1.5" fill="#2271b1"/>\n'
             x += w + 4
-    return s + '  </g>\n'
+    return s
 
 def defs(dy, sd):
     return f'''  <defs>
@@ -44,7 +49,7 @@ def defs(dy, sd):
   </defs>
 '''
 
-drawing = '<g transform="translate(0 10)">\n' + chart() + quick_post() + '</g>\n'
+drawing = '<g transform="translate(0 4)">\n' + chart() + quick_post() + '</g>\n'
 
 icon = ('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">\n' + defs(5, 7)
         + '  <rect width="256" height="256" fill="url(#bg)"/>\n' + drawing

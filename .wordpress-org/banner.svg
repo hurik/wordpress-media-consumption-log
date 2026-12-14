@@ -10,7 +10,7 @@
   </defs>
   <rect width="1544" height="500" fill="url(#bg)"/>
   <g transform="translate(90 6) scale(1.92)">
-<g transform="translate(0 10)">
+<g transform="translate(0 4)">
   <g filter="url(#shadow)"><rect x="104" y="24" width="128" height="128" rx="14" fill="#ffffff"/></g>
   <rect x="118" y="36.0" width="34" height="11" fill="#3366cc"/>
   <rect x="152" y="36.0" width="22" height="11" fill="#dc3912"/>
@@ -40,49 +40,43 @@
   <rect x="144" y="129.0" width="28" height="11" fill="#dc3912"/>
   <rect x="172" y="129.0" width="30" height="11" fill="#ff9900"/>
   <rect x="202" y="129.0" width="12" height="11" fill="#109618"/>
-  <g filter="url(#shadow)"><rect x="24" y="92" width="160" height="126" rx="14" fill="#ffffff"/></g>
-  <clipPath id="qpclip"><rect x="24" y="92" width="160" height="126" rx="14"/></clipPath>
-  <g clip-path="url(#qpclip)">
-  <rect x="24" y="92" width="160" height="18" fill="#f6f7f7"/>
-  <text x="38" y="105.5" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="12" fill="#1d2327" text-anchor="middle">A</text>
-  <rect x="50" y="99" width="30" height="4" rx="2" fill="#8c8f94"/>
-  <rect x="85" y="98" width="14" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="103" y="98" width="22" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="129" y="98" width="18" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="24" y="110" width="160" height="18" fill="#ffffff"/>
-  <rect x="50" y="117" width="38" height="4" rx="2" fill="#8c8f94"/>
-  <rect x="93" y="116" width="16" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="113" y="116" width="24" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="141" y="116" width="14" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="24" y="128" width="160" height="18" fill="#f6f7f7"/>
-  <text x="38" y="141.5" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="12" fill="#1d2327" text-anchor="middle">B</text>
-  <rect x="50" y="135" width="26" height="4" rx="2" fill="#8c8f94"/>
-  <rect x="81" y="134" width="18" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="103" y="134" width="26" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="133" y="134" width="16" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="24" y="146" width="160" height="18" fill="#ffffff"/>
-  <text x="38" y="159.5" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="12" fill="#1d2327" text-anchor="middle">C</text>
-  <rect x="50" y="153" width="34" height="4" rx="2" fill="#8c8f94"/>
-  <rect x="89" y="152" width="14" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="107" y="152" width="20" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="131" y="152" width="18" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="24" y="164" width="160" height="18" fill="#f6f7f7"/>
-  <rect x="50" y="171" width="24" height="4" rx="2" fill="#8c8f94"/>
-  <rect x="79" y="170" width="20" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="103" y="170" width="26" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="133" y="170" width="16" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="24" y="182" width="160" height="18" fill="#ffffff"/>
-  <rect x="50" y="189" width="36" height="4" rx="2" fill="#8c8f94"/>
-  <rect x="91" y="188" width="14" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="109" y="188" width="22" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="135" y="188" width="14" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="24" y="200" width="160" height="18" fill="#f6f7f7"/>
-  <text x="38" y="213.5" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="12" fill="#1d2327" text-anchor="middle">D</text>
-  <rect x="50" y="207" width="28" height="4" rx="2" fill="#8c8f94"/>
-  <rect x="83" y="206" width="18" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="105" y="206" width="24" height="6" rx="1.5" fill="#2271b1"/>
-  <rect x="133" y="206" width="18" height="6" rx="1.5" fill="#2271b1"/>
-  </g>
+  <g filter="url(#shadow)"><rect x="24" y="92" width="160" height="136" rx="14" fill="#ffffff"/></g>
+  <rect x="36" y="104" width="136" height="16" rx="3" fill="#f3f4f5"/>
+  <text x="43" y="116" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="11" fill="#1d2327" text-anchor="middle">A</text>
+  <rect x="53" y="110" width="30" height="4" rx="2" fill="#8c8f94"/>
+  <rect x="88" y="109" width="17" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="109" y="109" width="25" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="138" y="109" width="21" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="53" y="126" width="38" height="4" rx="2" fill="#8c8f94"/>
+  <rect x="96" y="125" width="19" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="119" y="125" width="27" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="150" y="125" width="17" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="36" y="136" width="136" height="16" rx="3" fill="#f3f4f5"/>
+  <text x="43" y="148" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="11" fill="#1d2327" text-anchor="middle">B</text>
+  <rect x="53" y="142" width="26" height="4" rx="2" fill="#8c8f94"/>
+  <rect x="84" y="141" width="21" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="109" y="141" width="29" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="142" y="141" width="19" height="6" rx="1.5" fill="#2271b1"/>
+  <text x="43" y="164" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="11" fill="#1d2327" text-anchor="middle">C</text>
+  <rect x="53" y="158" width="34" height="4" rx="2" fill="#8c8f94"/>
+  <rect x="92" y="157" width="17" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="113" y="157" width="23" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="140" y="157" width="21" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="36" y="168" width="136" height="16" rx="3" fill="#f3f4f5"/>
+  <rect x="53" y="174" width="24" height="4" rx="2" fill="#8c8f94"/>
+  <rect x="82" y="173" width="23" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="109" y="173" width="29" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="142" y="173" width="19" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="53" y="190" width="36" height="4" rx="2" fill="#8c8f94"/>
+  <rect x="94" y="189" width="17" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="115" y="189" width="25" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="144" y="189" width="17" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="36" y="200" width="136" height="16" rx="3" fill="#f3f4f5"/>
+  <text x="43" y="212" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="11" fill="#1d2327" text-anchor="middle">D</text>
+  <rect x="53" y="206" width="28" height="4" rx="2" fill="#8c8f94"/>
+  <rect x="86" y="205" width="21" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="111" y="205" width="27" height="6" rx="1.5" fill="#2271b1"/>
+  <rect x="142" y="205" width="21" height="6" rx="1.5" fill="#2271b1"/>
 </g>
   </g>
   <text x="590" y="230" font-family="DM Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="78" fill="#ffffff">Media Consumption Log</text>
