@@ -1,7 +1,7 @@
 === Media Consumption Log ===
 Contributors: hurik
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=W3KL56CXEGRTN
-Tags: media consumption log, track, tv shows, movies, books, comics, games, serials, media
+Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
