@@ -21,12 +21,66 @@
 
 defined('ABSPATH') || exit;
 
-// Statistics and lists of all pages, built from the posts and saved in the option mcl_data
+/**
+ * Statistics and lists of all pages, built from the posts and saved in the option mcl_data (not autoloaded).
+ * Rebuilt after every change of a post, after a plugin update and once a day for the statistics.
+ *
+ * Structure of the data (all objects are stdClass, IDs are strings like WordPress returns them):
+ *
+ * $data
+ * ├── plugin_version        string   Version which built the data, e.g. "3.1.3"
+ * ├── creation_date         string   "Y-m-d", day of the build
+ * ├── first_post_date       DateTime Day of the first post (only set when there are posts)
+ * ├── number_of_days        int      Days from the first post to today, both included
+ * │
+ * ├── cat_serial_ongoing    bool     A serial category has running serials
+ * ├── cat_serial_complete   bool     A serial category has complete serials
+ * ├── cat_serial_abandoned  bool     A serial category has abandoned serials
+ * ├── cat_recurring         bool     A recurring category has entries
+ * ├── cat_non_serial        bool     A non serial category has entries
+ * │
+ * ├── categories            object[] Monitored categories, in the order of the settings
+ * │   ├── term_id, name, slug
+ * │   ├── mcl_tags_ongoing      Latest post per tag, grouped by first letter ("A".."Z", "#"),
+ * │   ├── mcl_tags_complete     letters and tags sorted by name:
+ * │   ├── mcl_tags_abandoned    ["A" => [entry, ...], ...]
+ * │   │   └── entry: tag_term_id, post_title, post_date ("Y-m-d H:i:s"), post_link,
+ * │   │              post_link_edit (only in mcl_tags_ongoing, for Quick Post)
+ * │   ├── mcl_tags_count_ongoing, mcl_tags_count_complete, mcl_tags_count_abandoned, mcl_tags_count   int
+ * │   └── Consumption (sum of mcl_number) per time unit, missing units are 0:
+ * │       ├── mcl_hourly_data   [0 => 22, ..., 23 => 5]                    all hours, oldest first
+ * │       ├── mcl_daily_data    ["2026-12-09" => 3, "2026-12-08" => 0, ...] newest first, setting "daily count"
+ * │       ├── mcl_monthly_data  ["2026-12" => 40, ...]                     newest first, setting "monthly count"
+ * │       └── mcl_yearly_data   [2026 => 812, ...]                         newest first, setting "yearly count"
+ * │
+ * ├── tags                  object[] All tags with posts, key is the tag ID, sorted by mcl_total (highest first)
+ * │   ├── tag_term_id, tag_slug, tag_name (with "," instead of "--"), tag_link
+ * │   ├── cats              string[] IDs of the categories the tag has posts in
+ * │   ├── mcl_total         int      Sum of mcl_number of all posts
+ * │   └── mcl_total_in_cats int[]    Sum of mcl_number per category ID
+ * ├── most_consumed         object[] The first entries of tags (setting "most consumed count")
+ * │
+ * ├── total_consumption     int[]    Sum of mcl_number per category ID
+ * ├── tags_count_ongoing, tags_count_complete, tags_count_abandoned, tags_count_total   int   Sums over all categories
+ * ├── average_consumption_development   array[]  Rows for the chart, oldest day first:
+ * │                                       ["Date", category names..., "Total"],
+ * │                                       ["24.05.2014", "0.00", ..., "51.00"], ...
+ * └── milestones            object[] Every 2500 mcl_number, every year and every 2500 posts, oldest first
+ *     └── post_date, post_title, post_link, milestone (HTML, e.g. "2500<br />3 years")
+ *
+ * The latest post of a tag is the post with the highest number in the title (MclTitle::is_newer),
+ * not the newest post. Posts without tag only count for the consumption, graphs and milestones.
+ */
 class MclData
 {
 
     const option_name = 'mcl_data';
 
+    /**
+     * Saved data, rebuilt when missing or built by another plugin version.
+     *
+     * @return object See the structure above
+     */
     public static function get_data()
     {
         $data = get_option(self::option_name);
@@ -39,7 +93,11 @@ class MclData
         return $data;
     }
 
-    // The statistics depend on the current date, so rebuild once a day
+    /**
+     * Like get_data(), but rebuilt when it was not built today (the statistics count the days).
+     *
+     * @return object See the structure above
+     */
     public static function get_data_up_to_date()
     {
         $data = self::get_data();
@@ -51,6 +109,11 @@ class MclData
         return $data;
     }
 
+    /**
+     * Builds and saves the data.
+     *
+     * @return object See the structure above
+     */
     public static function update_data()
     {
         $data = self::build_data();
@@ -114,6 +177,9 @@ class MclData
         ");
     }
 
+    /**
+     * @return object See the structure above, without posts only the first fields until cat_non_serial
+     */
     public static function build_data()
     {
         $data = (object) [

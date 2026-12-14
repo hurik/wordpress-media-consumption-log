@@ -26,7 +26,12 @@ defined('ABSPATH') || exit;
 class MclTitle
 {
 
-    // "Name - Chapter 12" => ["Name - ", "Chapter", "12"], "Name - 12" => ["Name - ", "12"]
+    /**
+     * "Name - Chapter 12" => ["Name - ", "Chapter", "12"], "Name - 12" => ["Name - ", "12"]
+     *
+     * @param string $title
+     * @return string[] [name with separator, word, number] or [name with separator, number]
+     */
     public static function parse($title)
     {
         $title = trim($title);
@@ -42,7 +47,12 @@ class MclTitle
         return [$first_part, $status_exploded[0], end($status_exploded)];
     }
 
-    // "Name - Chapter 12" => "Chapter 12", "Name - 12" => "12"
+    /**
+     * "Name - Chapter 12" => "Chapter 12", "Name - 12" => "12"
+     *
+     * @param string $title
+     * @return string
+     */
     public static function last_consumed($title)
     {
         $parts = self::parse($title);
@@ -50,7 +60,12 @@ class MclTitle
         return count($parts) == 2 ? $parts[1] : $parts[1] . " " . $parts[2];
     }
 
-    // "Name - Chapter 12" => "12", titles without word before the number stay complete
+    /**
+     * "Name - Chapter 12" => "12", titles without word before the number stay complete
+     *
+     * @param string $title
+     * @return string
+     */
     public static function number_only($title)
     {
         $separator = MclSettings::get_other_separator();
@@ -60,7 +75,12 @@ class MclTitle
         return str_replace($name . $separator . self::parse($title)[1] . ' ', '', $title);
     }
 
-    // "Name - 12" => "Name", used as tag for new posts
+    /**
+     * "Name - 12" => "Name", used as tag for new posts
+     *
+     * @param string $title
+     * @return string
+     */
     public static function without_number($title)
     {
         $separator = MclSettings::get_other_separator();
@@ -69,7 +89,14 @@ class MclTitle
         return str_replace($separator . end($title_exploded), "", $title);
     }
 
-    // "Old - 12" => "New - 12"
+    /**
+     * "Old - 12" => "New - 12"
+     *
+     * @param string $title
+     * @param string $old_name
+     * @param string $new_name
+     * @return string
+     */
     public static function rename($title, $old_name, $new_name)
     {
         $separator = MclSettings::get_other_separator();
@@ -77,7 +104,13 @@ class MclTitle
         return str_replace($old_name . $separator, $new_name . $separator, $title);
     }
 
-    // Compares the last number of the titles ("Name - S01E05" => 0105), titles without number count as newer
+    /**
+     * Compares the last number of the titles ("Name - S01E05" => 0105), titles without number count as newer
+     *
+     * @param string $new_title
+     * @param string $old_title
+     * @return bool
+     */
     public static function is_newer($new_title, $old_title)
     {
         $numbers = [];
@@ -91,7 +124,12 @@ class MclTitle
         return !is_numeric($numbers[0]) || !is_numeric($numbers[1]) || $numbers[0] >= $numbers[1];
     }
 
-    // Consumed count: "Name - 5" = 1, "Name - 5 and 6" = 2, "Name - 5 to 8" = 4, "S01E05 to S01E08" = 4
+    /**
+     * Consumed count: "Name - 5" = 1, "Name - 5 and 6" = 2, "Name - 5 to 8" = 4, "S01E05 to S01E08" = 4
+     *
+     * @param string $title
+     * @return int|float Whole number, float only from ceil()
+     */
     public static function mcl_number($title)
     {
         $title_exploded = explode(MclSettings::get_other_separator(), $title);
