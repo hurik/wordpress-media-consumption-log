@@ -43,13 +43,13 @@ class MclSettings
     // Setting unit prefix
     const SETTING_UNIT_PREFIX = "mcl_unit_";
     // Default values
-    const default_statistics_daily_count = 31;
-    const default_statistics_monthly_count = 12;
-    const default_statistics_yearly_count = 0;
-    const default_statistics_average_consumption_development_max_delta = 5;
-    const default_statistics_most_consumed_count = 10;
-    const default_forgotten_min_days = 91;
-    const default_other_separator = "-";
+    const DEFAULT_STATISTICS_DAILY_COUNT = 31;
+    const DEFAULT_STATISTICS_MONTHLY_COUNT = 12;
+    const DEFAULT_STATISTICS_YEARLY_COUNT = 0;
+    const DEFAULT_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA = 5;
+    const DEFAULT_STATISTICS_MOST_CONSUMED_COUNT = 10;
+    const DEFAULT_FORGOTTEN_MIN_DAYS = 91;
+    const DEFAULT_OTHER_SEPARATOR = "-";
 
     // Option value when it is a whole number >= 0, otherwise the default
     private static function get_count($option, $default)
@@ -102,7 +102,7 @@ class MclSettings
 
     public static function get_statistics_daily_count()
     {
-        return self::get_count(self::SETTING_STATISTICS_DAILY_COUNT, self::default_statistics_daily_count);
+        return self::get_count(self::SETTING_STATISTICS_DAILY_COUNT, self::DEFAULT_STATISTICS_DAILY_COUNT);
     }
 
     public static function get_statistics_daily_date_format()
@@ -112,7 +112,7 @@ class MclSettings
 
     public static function get_statistics_monthly_count()
     {
-        return self::get_count(self::SETTING_STATISTICS_MONTHLY_COUNT, self::default_statistics_monthly_count);
+        return self::get_count(self::SETTING_STATISTICS_MONTHLY_COUNT, self::DEFAULT_STATISTICS_MONTHLY_COUNT);
     }
 
     public static function get_statistics_monthly_date_format()
@@ -122,29 +122,29 @@ class MclSettings
 
     public static function get_statistics_yearly_count()
     {
-        return self::get_count(self::SETTING_STATISTICS_YEARLY_COUNT, self::default_statistics_yearly_count);
+        return self::get_count(self::SETTING_STATISTICS_YEARLY_COUNT, self::DEFAULT_STATISTICS_YEARLY_COUNT);
     }
 
     public static function get_statistics_average_consumption_development_max_delta()
     {
         $value = get_option(self::SETTING_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA);
 
-        return (is_numeric($value) && $value >= 0) ? $value : self::default_statistics_average_consumption_development_max_delta;
+        return (is_numeric($value) && $value >= 0) ? $value : self::DEFAULT_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA;
     }
 
     public static function get_statistics_most_consumed_count()
     {
-        return self::get_count(self::SETTING_STATISTICS_MOST_CONSUMED_COUNT, self::default_statistics_most_consumed_count);
+        return self::get_count(self::SETTING_STATISTICS_MOST_CONSUMED_COUNT, self::DEFAULT_STATISTICS_MOST_CONSUMED_COUNT);
     }
 
     public static function get_forgotten_min_days()
     {
-        return self::get_count(self::SETTING_FORGOTTEN_MIN_DAYS, self::default_forgotten_min_days);
+        return self::get_count(self::SETTING_FORGOTTEN_MIN_DAYS, self::DEFAULT_FORGOTTEN_MIN_DAYS);
     }
 
     public static function get_other_separator()
     {
-        return self::get_keyword(self::SETTING_OTHER_SEPARATOR, self::default_other_separator);
+        return self::get_keyword(self::SETTING_OTHER_SEPARATOR, self::DEFAULT_OTHER_SEPARATOR);
     }
 
     public static function get_other_and()
@@ -429,27 +429,27 @@ class MclSettings
     private static function statistics_fields()
     {
         return [
-            [self::SETTING_STATISTICS_DAILY_COUNT, __('Daily statistics size', 'media-consumption-log'), self::get_statistics_daily_count(), __('Please insert number of days the daily statistic should cover. If you insert 0 the days since the first post will be covered. <strong>Attention:</strong> The graph can get really big! Default:', 'media-consumption-log') . ' ' . self::default_statistics_daily_count],
+            [self::SETTING_STATISTICS_DAILY_COUNT, __('Daily statistics size', 'media-consumption-log'), self::get_statistics_daily_count(), __('Please insert number of days the daily statistic should cover. If you insert 0 the days since the first post will be covered. <strong>Attention:</strong> The graph can get really big! Default:', 'media-consumption-log') . ' ' . self::DEFAULT_STATISTICS_DAILY_COUNT],
             [self::SETTING_STATISTICS_DAILY_DATE_FORMAT, __('Daily date format', 'media-consumption-log'), self::get_statistics_daily_date_format(), __('Format for dates on the daily statistics page. Default:', 'media-consumption-log') . ' ' . __('Y-m-d', 'media-consumption-log')],
-            [self::SETTING_STATISTICS_MONTHLY_COUNT, __('Monthly statistics size', 'media-consumption-log'), self::get_statistics_monthly_count(), __('Please insert number of months the statistic should cover. If you insert 0 the months since the first post will be covered. Default:', 'media-consumption-log') . ' ' . self::default_statistics_monthly_count],
+            [self::SETTING_STATISTICS_MONTHLY_COUNT, __('Monthly statistics size', 'media-consumption-log'), self::get_statistics_monthly_count(), __('Please insert number of months the statistic should cover. If you insert 0 the months since the first post will be covered. Default:', 'media-consumption-log') . ' ' . self::DEFAULT_STATISTICS_MONTHLY_COUNT],
             [self::SETTING_STATISTICS_MONTHLY_DATE_FORMAT, __('Monthly date format', 'media-consumption-log'), self::get_statistics_monthly_date_format(), __('Format for dates on the monthly statistics page. Default:', 'media-consumption-log') . ' ' . __('Y-m', 'media-consumption-log')],
-            [self::SETTING_STATISTICS_YEARLY_COUNT, __('Yearly statistics size', 'media-consumption-log'), self::get_statistics_yearly_count(), __('Please insert number of years the statistic should cover. If you insert 0 the years since the first post will be covered. Default:', 'media-consumption-log') . ' ' . self::default_statistics_yearly_count],
-            [self::SETTING_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA, __('Average consumption development max delta', 'media-consumption-log'), self::get_statistics_average_consumption_development_max_delta(), __('When you start to track your consumption, there could be big fluctuation of the average consumption development. So with this option you can restrict the max y-value, the max delta is added to the last value. When you enter 0 Google Chart API automatically show all data. Default:', 'media-consumption-log') . ' ' . self::default_statistics_average_consumption_development_max_delta],
-            [self::SETTING_STATISTICS_MOST_CONSUMED_COUNT, __('Most consumed count', 'media-consumption-log'), self::get_statistics_most_consumed_count(), __('Number of entries in the most cunsumed statistic. Default:', 'media-consumption-log') . ' ' . self::default_statistics_most_consumed_count],
+            [self::SETTING_STATISTICS_YEARLY_COUNT, __('Yearly statistics size', 'media-consumption-log'), self::get_statistics_yearly_count(), __('Please insert number of years the statistic should cover. If you insert 0 the years since the first post will be covered. Default:', 'media-consumption-log') . ' ' . self::DEFAULT_STATISTICS_YEARLY_COUNT],
+            [self::SETTING_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA, __('Average consumption development max delta', 'media-consumption-log'), self::get_statistics_average_consumption_development_max_delta(), __('When you start to track your consumption, there could be big fluctuation of the average consumption development. So with this option you can restrict the max y-value, the max delta is added to the last value. When you enter 0 Google Chart API automatically show all data. Default:', 'media-consumption-log') . ' ' . self::DEFAULT_STATISTICS_AVERAGE_CONSUMPTION_DEVELOPMENT_MAX_DELTA],
+            [self::SETTING_STATISTICS_MOST_CONSUMED_COUNT, __('Most consumed count', 'media-consumption-log'), self::get_statistics_most_consumed_count(), __('Number of entries in the most cunsumed statistic. Default:', 'media-consumption-log') . ' ' . self::DEFAULT_STATISTICS_MOST_CONSUMED_COUNT],
         ];
     }
 
     private static function forgotten_fields()
     {
         return [
-            [self::SETTING_FORGOTTEN_MIN_DAYS, __('Minimal count of days', 'media-consumption-log'), trim(self::get_forgotten_min_days()), __('Minimal number of days the last post of a serial must be old to be shown in forgotten. Default:', 'media-consumption-log') . ' ' . self::default_forgotten_min_days],
+            [self::SETTING_FORGOTTEN_MIN_DAYS, __('Minimal count of days', 'media-consumption-log'), trim(self::get_forgotten_min_days()), __('Minimal number of days the last post of a serial must be old to be shown in forgotten. Default:', 'media-consumption-log') . ' ' . self::DEFAULT_FORGOTTEN_MIN_DAYS],
         ];
     }
 
     private static function other_fields()
     {
         return [
-            [self::SETTING_OTHER_SEPARATOR, __('Separator', 'media-consumption-log'), trim(self::get_other_separator()), __('Define a seperator which separates the title from the episode/chapter number. Spaces are added on both side. Default:', 'media-consumption-log') . ' ' . self::default_other_separator],
+            [self::SETTING_OTHER_SEPARATOR, __('Separator', 'media-consumption-log'), trim(self::get_other_separator()), __('Define a seperator which separates the title from the episode/chapter number. Spaces are added on both side. Default:', 'media-consumption-log') . ' ' . self::DEFAULT_OTHER_SEPARATOR],
             [self::SETTING_OTHER_AND, __('mcl_number "and"', 'media-consumption-log'), trim(self::get_other_and()), __('When the keyword is in the episode/chapter number the mcl_number will be set to 2. Spaces are added on both side. Default:', 'media-consumption-log') . ' ' . __('and', 'media-consumption-log')],
             [self::SETTING_OTHER_TO, __('mcl_number "to"', 'media-consumption-log'), trim(self::get_other_to()), __('When the keyword is in the episode/chapter number the mcl_number will be set to last number - first number + 1. Spaces are added on both side. Default:', 'media-consumption-log') . ' ' . __('to', 'media-consumption-log')],
         ];
@@ -488,7 +488,7 @@ class MclSettings
                                                AND t.taxonomy = 'category'
                                                AND t.term_id IN (" . implode(',', $ids) . ")
             LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID
-                                         AND m.meta_key = 'mcl_number'
+                                         AND m.meta_key = '" . MclNumber::META_KEY . "'
             WHERE p.post_type = 'post'
               AND p.post_status = 'publish'
               AND (m.meta_value IS NULL OR TRIM(m.meta_value) = '')

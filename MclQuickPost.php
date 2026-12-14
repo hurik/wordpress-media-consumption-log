@@ -175,13 +175,13 @@ class MclQuickPost
             }
 
             foreach ($groups[$type] as $category) {
-                $html .= $row("<th nowrap valign=\"top\"><a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a></th>"
-                        . "<td>" . ($category->mcl_tags_count_ongoing == 0 ? "-" : MclHelpers::letter_nav($category->mcl_tags_ongoing, "mediastatus-{$category->slug}-", " ❘ ")) . "</td>");
+                $html .= $row("<th nowrap valign=\"top\"><a href=\"#" . esc_attr(MclHelpers::anchor($category->slug)) . "\">" . esc_html($category->name) . "</a></th>"
+                        . "<td>" . ($category->mcl_tags_count_ongoing == 0 ? "-" : MclHelpers::letter_nav($category->mcl_tags_ongoing, MclHelpers::anchor($category->slug) . "-", " ❘ ")) . "</td>");
             }
         }
 
         if (MclSettings::get_monitored_categories_non_serials()) {
-            $links = array_map(fn($category) => "<a href=\"#mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . "</a>", $groups['non_serial']);
+            $links = array_map(fn($category) => "<a href=\"#" . esc_attr(MclHelpers::anchor($category->slug)) . "\">" . esc_html($category->name) . "</a>", $groups['non_serial']);
 
             $html .= $row("<th colspan=\"2\"><strong>" . esc_html__('Non serials', 'media-consumption-log') . "</strong></th>")
                     . $row("<td colspan=\"2\">" . implode(" ❘ ", $links) . "</td>");
@@ -234,7 +234,7 @@ class MclQuickPost
         $id = (int) $category->term_id;
         $row = fn($label, $field) => "\n  <tr>\n    <th scope=\"row\">" . esc_html($label) . "</th>\n    <td>{$field}</td>\n  </tr>";
 
-        return "\n\n<div class=\"anchor\" id=\"mediastatus-" . esc_attr($category->slug) . "\"></div><h3>" . esc_html($category->name) . "</h3><hr />"
+        return "\n\n<div class=\"anchor\" id=\"" . esc_attr(MclHelpers::anchor($category->slug)) . "\"></div><h3>" . esc_html($category->name) . "</h3><hr />"
                 . "\n<table class=\"form-table\">"
                 . $row(__('Title', 'media-consumption-log') . " *", "<input type=\"text\" id=\"{$id}-titel\" style=\"width:100%;\" />")
                 . $row(__('Text', 'media-consumption-log'), "<textarea id=\"{$id}-text\" rows=\"4\" style=\"width:100%;\"></textarea>")
@@ -247,7 +247,7 @@ class MclQuickPost
     // Running tags of a category sorted by letter, $cells returns the "Next Post" and "Last Post" cells
     private static function ongoing_table($category, $widths, $alternate, $cells)
     {
-        $html = "\n<div>" . MclHelpers::letter_nav($category->mcl_tags_ongoing, "mediastatus-{$category->slug}-", " ❘ ") . "</div><br />"
+        $html = "\n<div>" . MclHelpers::letter_nav($category->mcl_tags_ongoing, MclHelpers::anchor($category->slug) . "-", " ❘ ") . "</div><br />"
                 . "\n<table class=\"widefat\">"
                 . "\n  <colgroup>";
 
@@ -262,7 +262,7 @@ class MclQuickPost
         foreach ($category->mcl_tags_ongoing as $letter => $tags) {
             foreach (array_values($tags) as $i => $tag) {
                 $html .= "\n    <tr" . ($alternate ? " class=\"alternate\"" : "") . ">"
-                        . "<th nowrap valign=\"top\">" . ($i == 0 ? "<div class=\"anchor\" id=\"mediastatus-" . esc_attr($category->slug . "-" . strtolower($letter)) . "\"></div><div>" . esc_html($letter) . "</div>" : "") . "</th>"
+                        . "<th nowrap valign=\"top\">" . ($i == 0 ? "<div class=\"anchor\" id=\"" . esc_attr(MclHelpers::anchor($category->slug) . "-" . strtolower($letter)) . "\"></div><div>" . esc_html($letter) . "</div>" : "") . "</th>"
                         . call_user_func($cells, $tag)
                         . "</tr>";
 

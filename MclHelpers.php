@@ -22,6 +22,19 @@ defined('ABSPATH') || exit;
 class MclHelpers
 {
 
+    // Capability for the admin pages and AJAX actions
+    const CAPABILITY = 'manage_options';
+    // Nonce action of the AJAX requests (js/mcl_admin.js sends it as "nonce")
+    const NONCE_ACTION = 'mcl_admin';
+    // Prefix of the HTML anchors of the categories
+    const ANCHOR_PREFIX = 'mediastatus-';
+
+    // "animes" => "mediastatus-animes"
+    public static function anchor($slug)
+    {
+        return self::ANCHOR_PREFIX . $slug;
+    }
+
     // "2, 4,abc,43" => array(2, 4, 43)
     public static function ids($string)
     {
@@ -77,7 +90,7 @@ class MclHelpers
     // Admin pages are only for administrators
     public static function check_page_permission()
     {
-        if (!current_user_can('manage_options')) {
+        if (!current_user_can(self::CAPABILITY)) {
             wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'media-consumption-log'));
         }
     }
@@ -85,7 +98,7 @@ class MclHelpers
     // All AJAX requests need a valid nonce and the capability manage_options (like the admin pages)
     public static function check_ajax_permission()
     {
-        if (!check_ajax_referer('mcl_admin', 'nonce', false) || !current_user_can('manage_options')) {
+        if (!check_ajax_referer(self::NONCE_ACTION, 'nonce', false) || !current_user_can(self::CAPABILITY)) {
             wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'media-consumption-log'), 403);
         }
     }

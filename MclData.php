@@ -74,7 +74,7 @@ defined('ABSPATH') || exit;
 class MclData
 {
 
-    const option_name = 'mcl_data';
+    const OPTION_NAME = 'mcl_data';
 
     /**
      * Saved data, rebuilt when missing or built by another plugin version.
@@ -83,7 +83,7 @@ class MclData
      */
     public static function get_data()
     {
-        $data = get_option(self::option_name);
+        $data = get_option(self::OPTION_NAME);
 
         // Rebuild after an update of the plugin
         if ($data === false || $data->plugin_version != MCL_VERSION) {
@@ -119,7 +119,7 @@ class MclData
         $data = self::build_data();
 
         // Not autoloaded, the data is only needed on the plugin pages
-        update_option(self::option_name, $data, false);
+        update_option(self::OPTION_NAME, $data, false);
 
         return $data;
     }
@@ -154,7 +154,7 @@ class MclData
             FROM {$wpdb->posts} p
             INNER JOIN {$wpdb->postmeta} pm
                     ON pm.post_id = p.ID
-                   AND pm.meta_key = 'mcl_number'
+                   AND pm.meta_key = '" . MclNumber::META_KEY . "'
             INNER JOIN {$wpdb->term_relationships} cat_tr
                     ON cat_tr.object_id = p.ID
             INNER JOIN {$wpdb->term_taxonomy} cat_tt
@@ -168,7 +168,7 @@ class MclData
                        INNER JOIN {$wpdb->terms} tag
                                ON tag.term_id = tag_tt.term_id)
                    ON tag_tr.object_id = p.ID
-            LEFT JOIN {$wpdb->prefix}mcl_status mcl_status
+            LEFT JOIN {$wpdb->prefix}" . MclSerialsStatus::TABLE . " mcl_status
                    ON mcl_status.tag_id = tag.term_id
                   AND mcl_status.cat_id = cat_tt.term_id
             WHERE p.post_type = 'post'

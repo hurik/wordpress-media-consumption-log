@@ -25,16 +25,21 @@ defined('ABSPATH') || exit;
 class MclAdminHooks
 {
 
+    // Main menu entry, its page is Quick Post
+    const MENU_SLUG = 'mcl-quick-post';
+    // Version of the table MclSerialsStatus::TABLE
+    const DB_VERSION_OPTION = 'mcl_db_version';
+
     // Add the mcl_number column after the title
     public static function manage_posts_columns($columns)
     {
-        return array_slice($columns, 0, 2, true) + ["mcl_number" => "mcl_number"] + array_slice($columns, 2, null, true);
+        return array_slice($columns, 0, 2, true) + [MclNumber::META_KEY => MclNumber::META_KEY] + array_slice($columns, 2, null, true);
     }
 
     public static function manage_posts_custom_column($column_name, $post_id)
     {
-        if ($column_name == 'mcl_number') {
-            echo esc_html(get_post_meta($post_id, 'mcl_number', true));
+        if ($column_name == MclNumber::META_KEY) {
+            echo esc_html(get_post_meta($post_id, MclNumber::META_KEY, true));
         }
     }
 
@@ -48,26 +53,26 @@ class MclAdminHooks
         global $wpdb;
 
         // Update DB from version 1 to 2
-        if (get_option('mcl_db_version') == 1) {
-            $wpdb->query("RENAME TABLE `{$wpdb->prefix}mcl_complete` TO `{$wpdb->prefix}mcl_status`");
-            $wpdb->query("ALTER TABLE `{$wpdb->prefix}mcl_status` CHANGE `complete` `status` TINYINT(1) NOT NULL");
-            update_option('mcl_db_version', 2);
+        if (get_option(self::DB_VERSION_OPTION) == 1) {
+            $wpdb->query("RENAME TABLE `{$wpdb->prefix}mcl_complete` TO `{$wpdb->prefix}" . MclSerialsStatus::TABLE . "`");
+            $wpdb->query("ALTER TABLE `{$wpdb->prefix}" . MclSerialsStatus::TABLE . "` CHANGE `complete` `status` TINYINT(1) NOT NULL");
+            update_option(self::DB_VERSION_OPTION, 2);
         }
     }
 
     public static function admin_menu()
     {
         $pages = [
-            'mcl-quick-post' => [__('Quick Post', 'media-consumption-log'), ['MclQuickPost', 'create_page']],
+            self::MENU_SLUG => [__('Quick Post', 'media-consumption-log'), ['MclQuickPost', 'create_page']],
             'mcl-serials-status' => [__('Serials Status', 'media-consumption-log'), ['MclSerialsStatus', 'create_page']],
             'mcl-forgotten' => [__('Forgotten', 'media-consumption-log'), ['MclForgotten', 'create_page']],
             'mcl-settings' => [__('Settings', 'media-consumption-log'), ['MclSettings', 'create_page']],
         ];
 
-        add_menu_page('MCL', 'MCL', 'manage_options', 'mcl-quick-post');
+        add_menu_page('MCL', 'MCL', MclHelpers::CAPABILITY, self::MENU_SLUG);
 
         foreach ($pages as $slug => $page) {
-            $page_hook = add_submenu_page('mcl-quick-post', 'MCL - ' . $page[0], $page[0], 'manage_options', $slug, $page[1]);
+            $page_hook = add_submenu_page(self::MENU_SLUG, 'MCL - ' . $page[0], $page[0], MclHelpers::CAPABILITY, $slug, $page[1]);
             add_action('admin_print_scripts-' . $page_hook, [self::class, 'enqueue_scripts_and_styles']);
         }
     }
@@ -77,7 +82,7 @@ class MclAdminHooks
         wp_enqueue_script('mcl_admin_js', plugin_dir_url(__FILE__) . 'js/mcl_admin.js', ['jquery'], MCL_VERSION);
         wp_localize_script('mcl_admin_js', 'mcl_js_strings', [
             'title_empty_error' => __('Title can\'t be empty!', 'media-consumption-log'),
-            'nonce' => wp_create_nonce('mcl_admin'),
+            'nonce' => wp_create_nonce(MclHelpers::NONCE_ACTION),
         ]);
         wp_enqueue_style('mcl_admin_css', plugin_dir_url(__FILE__) . 'css/mcl_admin.css', [], MCL_VERSION);
         wp_enqueue_script('mcl-back-to-top', plugin_dir_url(__FILE__) . 'js/mcl_back_to_top.js', ['jquery'], MCL_VERSION);
@@ -101,7 +106,7 @@ class MclAdminHooks
         }
 
         if (!MclHelpers::is_monitored_category($cats[0]->term_id)) {
-            delete_post_meta($post_id, "mcl_number");
+            delete_post_meta($post_id, MclNumber::META_KEY);
             return;
         }
 
@@ -160,7 +165,7 @@ class MclAdminHooks
     {
         $post_id = absint($_GET['post'] ?? 0);
 
-        if ($post_id && empty(get_post_meta($post_id, 'mcl_number'))) {
+        if ($post_id && empty(get_post_meta($post_id, MclNumber::META_KEY))) {
             foreach (get_the_category($post_id) as $category) {
                 if (MclHelpers::is_monitored_category($category->term_id)) {
                     MclNumber::add_default_custom_field($post_id);
@@ -176,13 +181,13 @@ class MclAdminHooks
 
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
-        dbDelta("CREATE TABLE {$wpdb->prefix}mcl_status (
+        dbDelta("CREATE TABLE {$wpdb->prefix}" . MclSerialsStatus::TABLE . " (
             tag_id bigint(20) unsigned NOT NULL,
             cat_id bigint(20) unsigned NOT NULL,
             status tinyint(1) NOT NULL,
             PRIMARY KEY  (tag_id,cat_id)
         ) {$wpdb->get_charset_collate()};");
 
-        add_option('mcl_db_version', 2);
+        add_option(self::DB_VERSION_OPTION, 2);
     }
 }

@@ -24,9 +24,12 @@ defined('ABSPATH') || exit;
 class MclNumber
 {
 
+    // Custom field with the consumed count of a post
+    const META_KEY = 'mcl_number';
+
     public static function add_default_custom_field($post_id)
     {
-        add_post_meta($post_id, 'mcl_number', '', true);
+        add_post_meta($post_id, self::META_KEY, '', true);
     }
 
     // Set mcl_number from the title, when it isn't set
@@ -36,7 +39,7 @@ class MclNumber
             return;
         }
 
-        $mcl_number = get_post_meta($post_id, 'mcl_number', true);
+        $mcl_number = get_post_meta($post_id, self::META_KEY, true);
 
         if (is_numeric($mcl_number) && $mcl_number >= 0) {
             return;
@@ -44,6 +47,6 @@ class MclNumber
 
         $mcl_number = MclTitle::mcl_number(get_post($post_id)->post_title);
 
-        update_post_meta($post_id, 'mcl_number', $mcl_number);
+        update_post_meta($post_id, self::META_KEY, $mcl_number);
     }
 }

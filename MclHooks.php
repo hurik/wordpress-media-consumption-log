@@ -82,12 +82,12 @@ class MclHooks
 
     public static function admin_bar_menu($wp_admin_bar)
     {
-        if (current_user_can('manage_options')) {
+        if (current_user_can(MclHelpers::CAPABILITY)) {
             $wp_admin_bar->add_menu([
                 'parent' => 'new-content',
                 'id' => 'mcl_admin_bar_button',
                 'title' => __('Quick Post', 'media-consumption-log'),
-                'href' => admin_url("admin.php?page=mcl-quick-post"),
+                'href' => admin_url("admin.php?page=" . MclAdminHooks::MENU_SLUG),
             ]);
         }
     }

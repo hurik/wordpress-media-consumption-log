@@ -57,11 +57,11 @@ class MclStatus
                     . "\n  <tbody>";
 
             foreach (self::get_categories($data, $g[2]) as $category) {
-                $anchor = "mediastatus-" . esc_attr($category->slug);
+                $anchor = esc_attr(MclHelpers::anchor($category->slug));
                 $category_link = "<strong><a href=\"#{$anchor}\">" . esc_html($category->name) . "</a></strong>";
 
                 if ($group != 'serials') {
-                    $html .= "\n    <tr><td nowrap>{$category_link}</td><td>" . MclHelpers::letter_nav($category->mcl_tags_ongoing, "mediastatus-{$category->slug}-") . "</td></tr>";
+                    $html .= "\n    <tr><td nowrap>{$category_link}</td><td>" . MclHelpers::letter_nav($category->mcl_tags_ongoing, MclHelpers::anchor($category->slug) . "-") . "</td></tr>";
                     continue;
                 }
 
@@ -72,7 +72,7 @@ class MclStatus
                     if (!empty($letters)) {
                         $html .= "\n    <tr><td nowrap>{$category_link}</td>"
                                 . "<td nowrap><a href=\"#{$anchor}-{$s['key']}\">" . esc_html($s['label']) . "</a></td>"
-                                . "<td>" . MclHelpers::letter_nav($letters, "mediastatus-{$category->slug}-{$s['key']}-") . "</td></tr>";
+                                . "<td>" . MclHelpers::letter_nav($letters, MclHelpers::anchor($category->slug) . "-{$s['key']}-") . "</td></tr>";
                         $category_link = "";
                     }
                 }
@@ -91,19 +91,19 @@ class MclStatus
             $html .= "\n\n" . ($group == 'non-serials' ? "<br />" : "") . "<h4 id=\"{$group}\">" . esc_html($g[1]) . "</h4><hr />";
 
             foreach (self::get_categories($data, $g[2]) as $category) {
-                $html .= "\n\n<h5 id=\"mediastatus-" . esc_attr($category->slug) . "\">" . esc_html($category->name) . " ({$category->mcl_tags_count})</h5><hr />";
+                $html .= "\n\n<h5 id=\"" . esc_attr(MclHelpers::anchor($category->slug)) . "\">" . esc_html($category->name) . " ({$category->mcl_tags_count})</h5><hr />";
 
                 if ($group == 'serials') {
                     foreach ($states as $s) {
                         $letters = $category->{'mcl_tags_' . $s['key']};
 
                         if (!empty($letters)) {
-                            $html .= "\n<h6 id=\"mediastatus-" . esc_attr($category->slug) . "-{$s['key']}\">" . esc_html($s['label']) . " (" . $category->{'mcl_tags_count_' . $s['key']} . ")</h6>"
-                                    . self::create_table($data, $category, $letters, "mediastatus-{$category->slug}-{$s['key']}-", $s['key'] == 'ongoing');
+                            $html .= "\n<h6 id=\"" . esc_attr(MclHelpers::anchor($category->slug)) . "-{$s['key']}\">" . esc_html($s['label']) . " (" . $category->{'mcl_tags_count_' . $s['key']} . ")</h6>"
+                                    . self::create_table($data, $category, $letters, MclHelpers::anchor($category->slug) . "-{$s['key']}-", $s['key'] == 'ongoing');
                         }
                     }
                 } else if (!empty($category->mcl_tags_ongoing)) {
-                    $html .= self::create_table($data, $category, $category->mcl_tags_ongoing, "mediastatus-{$category->slug}-", $group == 'recurring', $group == 'non-serials');
+                    $html .= self::create_table($data, $category, $category->mcl_tags_ongoing, MclHelpers::anchor($category->slug) . "-", $group == 'recurring', $group == 'non-serials');
                 }
             }
         }

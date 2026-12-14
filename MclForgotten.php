@@ -58,7 +58,7 @@ class MclForgotten
             // Longest forgotten first
             usort($forgotten, fn($a, $b) => $a[0] < $b[0] ? 1 : -1);
 
-            $anchor = "mediastatus-" . esc_attr($category->slug);
+            $anchor = esc_attr(MclHelpers::anchor($category->slug));
             $name = esc_html($category->name);
             $nav[] = "<a href=\"#{$anchor}\">{$name}</a>";
 

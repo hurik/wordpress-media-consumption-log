@@ -23,6 +23,8 @@ defined('ABSPATH') || exit;
 class MclSerialsStatus
 {
 
+    // Table with the status per tag and category, only complete and abandoned are saved
+    const TABLE = 'mcl_status';
     const RUNNING = 0;
     const COMPLETE = 1;
     const ABANDONED = 2;
@@ -51,9 +53,9 @@ class MclSerialsStatus
 
         // Running serials have no entry in the table
         if ($status == self::COMPLETE || $status == self::ABANDONED) {
-            $wpdb->replace("{$wpdb->prefix}mcl_status", $ids + ['status' => $status], '%d');
+            $wpdb->replace($wpdb->prefix . self::TABLE, $ids + ['status' => $status], '%d');
         } else {
-            $wpdb->delete("{$wpdb->prefix}mcl_status", $ids, '%d');
+            $wpdb->delete($wpdb->prefix . self::TABLE, $ids, '%d');
         }
 
         MclData::update_data();
@@ -82,7 +84,7 @@ class MclSerialsStatus
                 continue;
             }
 
-            $anchor = "mediastatus-" . esc_attr($category->slug);
+            $anchor = esc_attr(MclHelpers::anchor($category->slug));
             $name = esc_html($category->name);
             $first = true;
 
@@ -95,7 +97,7 @@ class MclSerialsStatus
                     continue;
                 }
 
-                $letter_nav = MclHelpers::letter_nav($letters, "mediastatus-{$category->slug}-{$s['letter_prefix']}");
+                $letter_nav = MclHelpers::letter_nav($letters, MclHelpers::anchor($category->slug) . "-{$s['letter_prefix']}");
 
                 // Navigation, category name only in the first row of a category
                 $nav_html .= "\n  <tr" . ($nav_alternate ? " class=\"alternate\"" : "") . ">"
