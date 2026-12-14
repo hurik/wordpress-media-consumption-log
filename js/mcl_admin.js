@@ -16,68 +16,70 @@
  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-jQuery(function ($) {
-    $(this).scrollTop(0);
-    function stopLoading(response) {
+jQuery(($) => {
+    $(window).scrollTop(0);
+
+    const loading = $("#mcl_loading");
+
+    const stopLoading = (response) => {
         alert(response);
-        $("#mcl_loading").removeClass("mcl_css_loading");
-    }
+        loading.removeClass("mcl_css_loading");
+    };
 
-// AJAX request with nonce, reloads the page when no callback is given
-    function request(data, done) {
-        $("#mcl_loading").addClass("mcl_css_loading");
-        data.nonce = mcl_js_strings.nonce;
-        $.post(ajaxurl, data, done || function () {
-            location.reload();
-        }).fail(function (xhr) {
-            stopLoading(xhr.responseText);
-        });
-    }
+    // AJAX request with nonce, reloads the page when no callback is given
+    const request = (data, done = () => location.reload()) => {
+        loading.addClass("mcl_css_loading");
 
+        $.post(ajaxurl, {...data, nonce: mcl_js_strings.nonce}, done)
+                .fail((xhr) => stopLoading(xhr.responseText));
+    };
+
+    // The handlers use "this", so no arrow functions
     $(".mcl_css_quick_post").on("click", function () {
         request({
-            'action': 'mcl_quick_post_next',
-            'title': $(this).attr("headline"),
-            'tag_id': $(this).attr("tag-id"),
-            'cat_id': $(this).attr("cat-id")
+            action: "mcl_quick_post_next",
+            title: $(this).attr("headline"),
+            tag_id: $(this).attr("tag-id"),
+            cat_id: $(this).attr("cat-id")
         });
     });
+
     $(".mcl_quick_post_new_entry").on("click", function () {
-        var title = $("#" + this.id + "-titel"), text = $("#" + this.id + "-text"), tag = $("#" + this.id + "-tag");
+        const title = $(`#${this.id}-title`);
+        const text = $(`#${this.id}-text`);
+        const tag = $(`#${this.id}-tag`);
+
         if (!title.val()) {
             alert(mcl_js_strings.title_empty_error);
             return;
         }
 
         request({
-            'action': 'mcl_quick_post_new',
-            'title': encodeURIComponent(title.val()),
-            'cat_id': this.id,
-            'text': encodeURIComponent(text.val()),
-            'tag': encodeURIComponent(tag.val())
-        }, function () {
+            action: "mcl_quick_post_new",
+            title: encodeURIComponent(title.val()),
+            cat_id: this.id,
+            text: encodeURIComponent(text.val()),
+            tag: encodeURIComponent(tag.val())
+        }, () => {
             title.add(text).add(tag).val("");
             location.reload();
         });
     });
+
     $(".mcl_css_complete").on("click", function () {
         request({
-            'action': 'mcl_complete',
-            'tag_id': $(this).attr("tag-id"),
-            'cat_id': $(this).attr("cat-id"),
-            'complete': $(this).attr("set-to")
+            action: "mcl_complete",
+            tag_id: $(this).attr("tag-id"),
+            cat_id: $(this).attr("cat-id"),
+            complete: $(this).attr("set-to")
         });
     });
-    $(".mcl_css_rebuild_data").on("click", function () {
-        request({
-            'action': 'mcl_rebuild_data'
-        }, stopLoading);
-    });
-    $(".mcl_css_rename_serial").on("click", function () {
-        request({
-            'action': 'mcl_rename_serial',
-            'current_name': $("#mcl_rename_serial_current_name").val(),
-            'new_name': $("#mcl_rename_serial_new_name").val()
-        }, stopLoading);
-    });
+
+    $(".mcl_css_rebuild_data").on("click", () => request({action: "mcl_rebuild_data"}, stopLoading));
+
+    $(".mcl_css_rename_serial").on("click", () => request({
+            action: "mcl_rename_serial",
+            current_name: $("#mcl_rename_serial_current_name").val(),
+            new_name: $("#mcl_rename_serial_new_name").val()
+        }, stopLoading));
 });

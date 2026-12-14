@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2014-2025 Andreas Giemza <andreas@giemza.net>
+ Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
  
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -16,18 +16,20 @@
  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-jQuery(function ($) {
-    var offset = 200;
-    $(window).on("scroll", function () {
-        var position = $(window).scrollTop();
-        if (position > offset) {
-            $(".mcl_css_back_to_top").fadeIn();
+jQuery(($) => {
+    const offset = 200;
+    const button = $(".mcl_css_back_to_top");
+
+    $(window).on("scroll", () => {
+        if ($(window).scrollTop() > offset) {
+            button.fadeIn();
         } else {
-            $(".mcl_css_back_to_top").fadeOut();
+            button.fadeOut();
         }
     });
-    $(".mcl_css_back_to_top").on("click", function () {
+
+    button.on("click", () => {
         $(window).scrollTop(0);
-        $(this).fadeOut();
+        button.fadeOut();
     });
 });

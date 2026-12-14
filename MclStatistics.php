@@ -120,7 +120,7 @@ class MclStatistics
 
         return self::headline('total-consumption', $sections['total-consumption'])
                 . self::table(['98%', '1%', '1%'], [esc_html__('Category', 'media-consumption-log'), '#', esc_html__('Unit', 'media-consumption-log')], $rows, [esc_html__('Total', 'media-consumption-log'), $sum, ''])
-                . self::since(sprintf(__('Total comsumption, since the first post on the %s (%s).', 'media-consumption-log'), ...$since));
+                . self::since(sprintf(__('Total consumption, since the first post on the %s (%s).', 'media-consumption-log'), ...$since));
     }
 
     private static function average_consumption($data, $sections, $since)
@@ -214,7 +214,7 @@ class MclStatistics
         return $days . " " . __('days ago', 'media-consumption-log');
     }
 
-    // Rows for Google Charts: header (Date, categories, annotation, Total), then label, values per category, total (annotation), total
+    // Rows for the charts: header (Date, categories, annotation, Total), then label, values per category, total (annotation), total
     private static function chart_data($data, $field, $label, $intval = true)
     {
         $rows = [array_merge(["Date"], wp_list_pluck($data->categories, 'name'), ["ROLE_ANNOTATION", __('Total', 'media-consumption-log')])];

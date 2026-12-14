@@ -236,7 +236,7 @@ class MclQuickPost
 
         return "\n\n<div class=\"anchor\" id=\"" . esc_attr(MclHelpers::anchor($category->slug)) . "\"></div><h3>" . esc_html($category->name) . "</h3><hr />"
                 . "\n<table class=\"form-table\">"
-                . $row(__('Title', 'media-consumption-log') . " *", "<input type=\"text\" id=\"{$id}-titel\" style=\"width:100%;\" />")
+                . $row(__('Title', 'media-consumption-log') . " *", "<input type=\"text\" id=\"{$id}-title\" style=\"width:100%;\" />")
                 . $row(__('Text', 'media-consumption-log'), "<textarea id=\"{$id}-text\" rows=\"4\" style=\"width:100%;\"></textarea>")
                 . ($with_tag_input ? $row(__('Tag', 'media-consumption-log'), "<input type=\"text\" id=\"{$id}-tag\" style=\"width:100%;\" />") : "")
                 . "\n</table>"

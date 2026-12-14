@@ -5,7 +5,7 @@ Tags: media consumption log, track, tv shows, movies, books, comics, games, seri
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.5
+Stable tag: 3.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ This plugin helps you to keep track of the tv shows, movies, books, comics, game
 
 **This plugin uses categories and tags to track the serials and non serials. So please read the full description to learn how to use it.**
 
-**Here is an video, which gives you an quick overview of how to use this plugin:** [Media Consumption Log - Quick overview](https://www.youtube.com/watch?v=G961wXE22qQ)
+**Here is a video, which gives you a quick overview of how to use this plugin:** [Media Consumption Log - Quick overview](https://www.youtube.com/watch?v=G961wXE22qQ)
 
 There are two kind of tracked categories:
 
@@ -28,7 +28,7 @@ There are two kind of tracked categories:
 Different serials and non serials are separated by the tag.
 
 = Status =
-The status page shows a list of all the the serials and non serials. Serials are separated in running, complete or abandoned serials.
+The status page shows a list of all the serials and non serials. Serials are separated in running, complete or abandoned serials.
 
 To create a status page make a new site and add the shortcode "[mcl]" to it.
 
@@ -134,6 +134,10 @@ No questions at the moment.
 
 
 == Changelog ==
+
+= 3.1.6 =
+* Fixed typos in the texts (some texts need a new translation)
+* JavaScript uses ES6 (const, arrow functions, template literals)
 
 = 3.1.5 =
 * Constants instead of repeated strings (mcl_number, capability, nonce, table, menu slug, anchors), no changes of the functions
