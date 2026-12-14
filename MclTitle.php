@@ -152,4 +152,39 @@ class MclTitle
 
         return 1;
     }
+
+    /**
+     * Errors in the naming scheme of a serial post "Tag name - Chapter 12". The other checks use the title without
+     * the extra spaces, so a double space is only reported once.
+     *
+     * @param string   $title
+     * @param string[] $tag_names Names of the tags of the post, as shown (with ", " instead of "--")
+     * @return string[] Keys of the errors: spaces, separator, no_tag, name, case
+     */
+    public static function errors($title, $tag_names)
+    {
+        $errors = [];
+        $clean = preg_replace('/ {2,}/', ' ', trim($title));
+        $separator = MclSettings::get_other_separator();
+        $separator_position = strrpos($clean, $separator);
+
+        if ($clean !== $title) {
+            $errors[] = 'spaces';
+        }
+
+        if ($separator_position === false) {
+            $errors[] = 'separator';
+        } else if (empty($tag_names)) {
+            $errors[] = 'no_tag';
+        } else {
+            $name = substr($clean, 0, $separator_position);
+
+            if (!in_array($name, $tag_names, true)) {
+                $same_ignoring_case = array_filter($tag_names, fn($tag_name) => strcasecmp($name, $tag_name) == 0);
+                $errors[] = empty($same_ignoring_case) ? 'name' : 'case';
+            }
+        }
+
+        return $errors;
+    }
 }

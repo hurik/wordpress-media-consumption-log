@@ -26,6 +26,7 @@ defined('ABSPATH') || exit;
  * @var string    $categories_string  "Name (ID), ..." of all categories
  * @var bool      $has_serials        Units can only be saved when there are serial categories
  * @var WP_Post[] $posts_without_mcl_number
+ * @var array[]   $posts_with_title_errors  [error key => ['label' => string, 'posts' => [post, ...]]]
  */
 ?>
 <div class="wrap">
@@ -38,7 +39,7 @@ defined('ABSPATH') || exit;
         </colgroup>
         <tr>
             <th nowrap valign="top"><strong><?php esc_html_e('Quick Navigation', 'media-consumption-log'); ?></strong></th>
-            <td><a href="#general-settings"><?php esc_html_e('General settings', 'media-consumption-log'); ?></a> | <a href="#units"><?php esc_html_e('Units', 'media-consumption-log'); ?></a> | <a href="#rebuild-data"><?php esc_html_e('Rebuild data', 'media-consumption-log'); ?></a> | <a href="#posts-without-mcl-number"><?php esc_html_e('Posts without mcl_number', 'media-consumption-log'); ?></a></td>
+            <td><a href="#general-settings"><?php esc_html_e('General settings', 'media-consumption-log'); ?></a> | <a href="#units"><?php esc_html_e('Units', 'media-consumption-log'); ?></a> | <a href="#rebuild-data"><?php esc_html_e('Rebuild data', 'media-consumption-log'); ?></a> | <a href="#posts-without-mcl-number"><?php esc_html_e('Posts without mcl_number', 'media-consumption-log'); ?></a> | <a href="#title-errors"><?php esc_html_e('Errors in titles', 'media-consumption-log'); ?></a> | <a href="#rename-serial"><?php esc_html_e('Rename serial', 'media-consumption-log'); ?></a></td>
         </tr>
     </table>
 
@@ -117,6 +118,32 @@ defined('ABSPATH') || exit;
                 }
                 ?></td>
         </tr>
+    </table>
+
+    <h3 id="title-errors"><?php esc_html_e('Errors in titles', 'media-consumption-log'); ?></h3><hr />
+    <p class="description"><?php echo esc_html(sprintf(__('Posts of the serial categories whose title does not follow the scheme "Tag%sChapter 12". Titles without number at the end (e.g. "Complete") are not reported.', 'media-consumption-log'), MclSettings::get_other_separator())); ?></p>
+
+    <table class="form-table">
+        <?php if (empty($posts_with_title_errors)) { ?>
+            <tr>
+                <th scope="row"><?php esc_html_e('Posts', 'media-consumption-log'); ?></th>
+                <td><?php esc_html_e('Nothing found!', 'media-consumption-log'); ?></td>
+            </tr>
+        <?php } ?>
+        <?php foreach ($posts_with_title_errors as $group) { ?>
+            <tr>
+                <th scope="row"><?php echo esc_html($group['label']); ?> (<?php echo count($group['posts']); ?>)</th>
+                <td>
+                    <details>
+                        <summary><?php esc_html_e('Show posts', 'media-consumption-log'); ?></summary>
+                        <?php foreach ($group['posts'] as $post) { ?>
+                            <?php edit_post_link(esc_html($post->post_title === trim($post->post_title) ? $post->post_title : '"' . $post->post_title . '"'), "", "", $post->ID); ?>
+                                <?php echo empty($post->tag_names) ? "" : "(" . esc_html(implode(", ", $post->tag_names)) . ")"; ?><br />
+                            <?php } ?>
+                    </details>
+                </td>
+            </tr>
+        <?php } ?>
     </table>
 
     <h3 id="rename-serial"><?php esc_html_e('Rename serial', 'media-consumption-log'); ?></h3><hr />

@@ -296,6 +296,7 @@ class MclSettings
             'categories_string' => MclHelpers::build_all_categories_string(get_categories(['hide_empty' => 0]), true),
             'has_serials' => !empty(self::get_monitored_categories_serials()),
             'posts_without_mcl_number' => self::get_posts_without_mcl_number(),
+            'posts_with_title_errors' => self::get_posts_with_title_errors(),
         ]);
     }
 
@@ -335,6 +336,67 @@ class MclSettings
             [self::SETTING_OTHER_AND, __('mcl_number "and"', 'media-consumption-log'), trim(self::get_other_and()), __('When the keyword is in the episode/chapter number the mcl_number will be set to 2. Spaces are added on both sides. Default:', 'media-consumption-log') . ' ' . __('and', 'media-consumption-log')],
             [self::SETTING_OTHER_TO, __('mcl_number "to"', 'media-consumption-log'), trim(self::get_other_to()), __('When the keyword is in the episode/chapter number the mcl_number will be set to last number - first number + 1. Spaces are added on both sides. Default:', 'media-consumption-log') . ' ' . __('to', 'media-consumption-log')],
         ];
+    }
+
+    /**
+     * Published posts of the serial categories with errors in the title (MclTitle::errors), grouped by error.
+     *
+     * @return array[] [error key => ['label' => string, 'posts' => [post, ...]]], only errors with posts
+     */
+    private static function get_posts_with_title_errors()
+    {
+        global $wpdb;
+
+        $ids = MclHelpers::ids(self::get_monitored_categories_serials());
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        // One row per post and tag
+        $rows = $wpdb->get_results("
+            SELECT DISTINCT p.ID, p.post_title, tag.name AS tag_name
+            FROM {$wpdb->posts} p
+            INNER JOIN {$wpdb->term_relationships} r ON r.object_id = p.ID
+            INNER JOIN {$wpdb->term_taxonomy} t ON t.term_taxonomy_id = r.term_taxonomy_id
+                                               AND t.taxonomy = 'category'
+                                               AND t.term_id IN (" . implode(',', $ids) . ")
+            LEFT JOIN ({$wpdb->term_relationships} tag_r
+                       INNER JOIN {$wpdb->term_taxonomy} tag_t ON tag_t.term_taxonomy_id = tag_r.term_taxonomy_id
+                                                              AND tag_t.taxonomy = 'post_tag'
+                       INNER JOIN {$wpdb->terms} tag ON tag.term_id = tag_t.term_id)
+                   ON tag_r.object_id = p.ID
+            WHERE p.post_type = 'post'
+              AND p.post_status = 'publish'
+            ORDER BY p.ID
+        ");
+
+        $posts = [];
+
+        foreach ($rows as $row) {
+            $posts[$row->ID] = $posts[$row->ID] ?? (object) ['ID' => $row->ID, 'post_title' => $row->post_title, 'tag_names' => []];
+
+            if ($row->tag_name !== null) {
+                $posts[$row->ID]->tag_names[] = MclCommaInTags::replace(wp_specialchars_decode($row->tag_name, ENT_QUOTES));
+            }
+        }
+
+        $groups = [
+            'name' => __('Name differs from the tag', 'media-consumption-log'),
+            'case' => __('Upper and lower case differ from the tag (renaming the serial does not find these posts)', 'media-consumption-log'),
+            'no_tag' => __('No tag', 'media-consumption-log'),
+            'separator' => sprintf(__('Separator "%s" is missing', 'media-consumption-log'), trim(self::get_other_separator())),
+            'spaces' => __('Spaces at the start, at the end or double', 'media-consumption-log'),
+        ];
+        $groups = array_map(fn($label) => ['label' => $label, 'posts' => []], $groups);
+
+        foreach ($posts as $post) {
+            foreach (MclTitle::errors($post->post_title, $post->tag_names) as $error) {
+                $groups[$error]['posts'][] = $post;
+            }
+        }
+
+        return array_filter($groups, fn($group) => !empty($group['posts']));
     }
 
     private static function get_posts_without_mcl_number()
