@@ -77,6 +77,16 @@ jQuery(($) => {
 
     $(".mcl_css_rebuild_data").on("click", () => request({action: "mcl_rebuild_data"}, stopLoading));
 
+    // Repair all titles of one error, then show the result and load the page again
+    $(".mcl_css_repair_titles").on("click", function () {
+        if (confirm(mcl_js_strings.repair_titles_confirm)) {
+            request({action: "mcl_repair_titles", error: $(this).attr("error")}, (response) => {
+                alert(response);
+                location.reload();
+            });
+        }
+    });
+
     $(".mcl_css_rename_serial").on("click", () => request({
             action: "mcl_rename_serial",
             current_name: $("#mcl_rename_serial_current_name").val(),

@@ -82,6 +82,7 @@ class MclAdminHooks
         wp_enqueue_script('mcl_admin_js', plugin_dir_url(__FILE__) . 'js/mcl_admin.js', ['jquery'], MCL_VERSION);
         wp_localize_script('mcl_admin_js', 'mcl_js_strings', [
             'title_empty_error' => __('Title can\'t be empty!', 'media-consumption-log'),
+            'repair_titles_confirm' => __('Repair the titles of all posts in this list?', 'media-consumption-log'),
             'nonce' => wp_create_nonce(MclHelpers::NONCE_ACTION),
         ]);
         wp_enqueue_style('mcl_admin_css', plugin_dir_url(__FILE__) . 'css/mcl_admin.css', [], MCL_VERSION);

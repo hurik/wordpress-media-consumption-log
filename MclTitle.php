@@ -154,6 +154,17 @@ class MclTitle
     }
 
     /**
+     * Without spaces at the start and the end and without double spaces: " Name  - 12 " => "Name - 12"
+     *
+     * @param string $title
+     * @return string
+     */
+    public static function clean($title)
+    {
+        return preg_replace('/ {2,}/', ' ', trim($title));
+    }
+
+    /**
      * Errors in the naming scheme of a serial post "Tag name - Chapter 12". The other checks use the title without
      * the extra spaces, so a double space is only reported once.
      *
@@ -164,7 +175,7 @@ class MclTitle
     public static function errors($title, $tag_names)
     {
         $errors = [];
-        $clean = preg_replace('/ {2,}/', ' ', trim($title));
+        $clean = self::clean($title);
         $separator = MclSettings::get_other_separator();
         $separator_position = strrpos($clean, $separator);
 
@@ -186,5 +197,32 @@ class MclTitle
         }
 
         return $errors;
+    }
+
+    /**
+     * Title without an error of MclTitle::errors(). The tag is the name of the serial, so the title gets the name of the
+     * tag (only with exactly one tag). Repairing the name also removes the extra spaces.
+     *
+     * @param string   $title
+     * @param string[] $tag_names
+     * @param string   $error spaces, name or case
+     * @return string|null Repaired title, null when it can't be repaired automatically
+     */
+    public static function repair($title, $tag_names, $error)
+    {
+        $clean = self::clean($title);
+
+        if ($error == 'spaces') {
+            return $clean;
+        }
+
+        $separator = MclSettings::get_other_separator();
+        $separator_position = strrpos($clean, $separator);
+
+        if (!in_array($error, ['name', 'case'], true) || count($tag_names) != 1 || $separator_position === false) {
+            return null;
+        }
+
+        return $tag_names[0] . substr($clean, $separator_position);
     }
 }

@@ -26,7 +26,7 @@ defined('ABSPATH') || exit;
  * @var string    $categories_string  "Name (ID), ..." of all categories
  * @var bool      $has_serials        Units can only be saved when there are serial categories
  * @var WP_Post[] $posts_without_mcl_number
- * @var array[]   $posts_with_title_errors  [error key => ['label' => string, 'posts' => [post, ...]]]
+ * @var array[]   $posts_with_title_errors  [error key => ['label' => string, 'posts' => [post, ...]]] (MclSettings::get_posts_with_title_errors)
  */
 ?>
 <div class="wrap">
@@ -130,7 +130,8 @@ defined('ABSPATH') || exit;
                 <td><?php esc_html_e('Nothing found!', 'media-consumption-log'); ?></td>
             </tr>
         <?php } ?>
-        <?php foreach ($posts_with_title_errors as $group) { ?>
+        <?php foreach ($posts_with_title_errors as $error => $group) { ?>
+            <?php $repairable = count(array_filter($group['posts'], fn($post) => $post->new_title !== null)); ?>
             <tr>
                 <th scope="row"><?php echo esc_html($group['label']); ?> (<?php echo count($group['posts']); ?>)</th>
                 <td>
@@ -138,9 +139,13 @@ defined('ABSPATH') || exit;
                         <summary><?php esc_html_e('Show posts', 'media-consumption-log'); ?></summary>
                         <?php foreach ($group['posts'] as $post) { ?>
                             <?php edit_post_link(esc_html($post->post_title === trim($post->post_title) ? $post->post_title : '"' . $post->post_title . '"'), "", "", $post->ID); ?>
-                                <?php echo empty($post->tag_names) ? "" : "(" . esc_html(implode(", ", $post->tag_names)) . ")"; ?><br />
+                            <?php echo empty($post->tag_names) ? "" : "(" . esc_html(implode(", ", $post->tag_names)) . ")"; ?>
+                                <?php echo $post->new_title === null ? "" : "&rarr; " . esc_html($post->new_title); ?><br />
                             <?php } ?>
                     </details>
+                    <?php if ($repairable > 0) { ?>
+                        <br /><input class="button mcl_css_repair_titles" error="<?php echo esc_attr($error); ?>" value="<?php echo esc_attr(sprintf(__('Repair all (%s)', 'media-consumption-log'), $repairable)); ?>" type="submit">
+                    <?php } ?>
                 </td>
             </tr>
         <?php } ?>

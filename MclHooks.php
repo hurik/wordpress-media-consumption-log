@@ -27,7 +27,8 @@ class MclHooks
     /**
      * All hooks of the plugin. Only hooks which depend on the current request are added elsewhere:
      * admin_print_scripts-<page> (MclAdminHooks::admin_menu), deleted_post (MclAdminHooks::before_delete_post),
-     * wp_insert_post (MclAdminHooks::load_post_new_php) and save_post while renaming (MclSettings::rename_serial).
+     * wp_insert_post (MclAdminHooks::load_post_new_php) and save_post while renaming
+     * and repairing (MclSettings::rename_serial, MclSettings::repair_titles).
      *
      * @param string $main_file Path of media-consumption-log.php
      */
@@ -78,6 +79,7 @@ class MclHooks
         add_action('wp_ajax_mcl_quick_post_new', ['MclQuickPost', 'post_new']);
         add_action('wp_ajax_mcl_rebuild_data', ['MclSettings', 'rebuild_data']);
         add_action('wp_ajax_mcl_rename_serial', ['MclSettings', 'rename_serial']);
+        add_action('wp_ajax_mcl_repair_titles', ['MclSettings', 'repair_titles']);
     }
 
     public static function admin_bar_menu($wp_admin_bar)

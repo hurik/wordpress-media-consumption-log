@@ -5,7 +5,7 @@ Tags: media consumption log, track, tv shows, movies, books, comics, games, seri
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.2.0
+Stable tag: 3.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,10 @@ No questions at the moment.
 
 
 == Changelog ==
+
+= 3.3.0 =
+* New: Errors in titles can be repaired automatically (spaces, name and upper/lower case get the name of the tag), the slugs stay the same
+* Quick Post removes spaces at the start, at the end and double spaces from new titles
 
 = 3.2.0 =
 * New: Settings show posts of serial categories with errors in the title (name differs from the tag, upper/lower case, separator missing, extra spaces)

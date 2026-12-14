@@ -277,6 +277,38 @@ class MclSettings
         wp_die(sprintf(__("Renamed \"%s\" to \"%s\"!\n%s post titles changed.", 'media-consumption-log'), $old_name, $new_name, count($posts)));
     }
 
+    // Repairs the titles of all posts with one error (spaces, name or case) of the section "Errors in titles"
+    public static function repair_titles()
+    {
+        MclHelpers::check_ajax_permission();
+
+        $error = sanitize_key(wp_unslash($_POST['error'] ?? ''));
+
+        if (!in_array($error, ['spaces', 'name', 'case'], true)) {
+            wp_die(__("This error can't be repaired automatically!", 'media-consumption-log'));
+        }
+
+        // Found again, the list on the page could be outdated
+        $posts = self::get_posts_with_title_errors()[$error]['posts'] ?? [];
+        $count = 0;
+
+        // No rebuild of MclData after every post, only once at the end. The slug (post_name) stays, so links keep working.
+        remove_action('save_post', ['MclAdminHooks', 'save_post']);
+
+        foreach ($posts as $post) {
+            if ($post->new_title !== null && $post->new_title !== $post->post_title) {
+                wp_update_post(wp_slash(['ID' => $post->ID, 'post_title' => $post->new_title]));
+                $count++;
+            }
+        }
+
+        add_action('save_post', ['MclAdminHooks', 'save_post']);
+
+        MclData::update_data();
+
+        wp_die(sprintf(__("%s post titles repaired.", 'media-consumption-log'), $count));
+    }
+
     public static function create_page()
     {
         MclHelpers::check_page_permission();
@@ -341,9 +373,10 @@ class MclSettings
     /**
      * Published posts of the serial categories with errors in the title (MclTitle::errors), grouped by error.
      *
-     * @return array[] [error key => ['label' => string, 'posts' => [post, ...]]], only errors with posts
+     * @return array[] [error key => ['label' => string, 'posts' => [post, ...]]], only errors with posts.
+     *                 post: ID, post_title, tag_names, new_title (null when it can't be repaired automatically)
      */
-    private static function get_posts_with_title_errors()
+    public static function get_posts_with_title_errors()
     {
         global $wpdb;
 
@@ -392,7 +425,7 @@ class MclSettings
 
         foreach ($posts as $post) {
             foreach (MclTitle::errors($post->post_title, $post->tag_names) as $error) {
-                $groups[$error]['posts'][] = $post;
+                $groups[$error]['posts'][] = (object) ((array) $post + ['new_title' => MclTitle::repair($post->post_title, $post->tag_names, $error)]);
             }
         }
 

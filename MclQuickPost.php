@@ -33,7 +33,7 @@ class MclQuickPost
 
         if ($tag && isset($_POST['title'], $_POST['cat_id'])) {
             wp_insert_post(wp_slash([
-                'post_title' => urldecode(wp_unslash($_POST['title'])),
+                'post_title' => MclTitle::clean(urldecode(wp_unslash($_POST['title']))),
                 'post_status' => 'publish',
                 'tags_input' => $tag->name,
                 'post_category' => [absint($_POST['cat_id'])],
@@ -53,7 +53,8 @@ class MclQuickPost
         }
 
         $cat_id = absint($_POST['cat_id']);
-        $title = urldecode(wp_unslash($_POST['title']));
+        // Without extra spaces, otherwise the next posts would copy them
+        $title = MclTitle::clean(urldecode(wp_unslash($_POST['title'])));
         $tag = urldecode(wp_unslash($_POST['tag']));
 
         // Without tag the title is used, for serials without the number
