@@ -5,7 +5,7 @@ Tags: media consumption log, track, tv shows, movies, books, comics, games, seri
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.0.0
+Stable tag: 3.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,9 @@ No questions at the moment.
 
 
 == Changelog ==
+
+= 3.1.0 =
+* New: Serials Status shows the last post (link and date) of every serial
 
 = 3.0.0 =
 * Charts with Chart.js 4.6.3 (MIT, included in the plugin) instead of Google Charts, no external requests anymore

@@ -283,6 +283,7 @@ class MclData
             $category = (object) ['term_id' => $id, 'name' => $category->name, 'slug' => $category->slug];
             $category_status = $status[$id] ?? [];
 
+            // Edit links are only needed for running serials (Quick Post)
             $category->mcl_tags_ongoing = self::reduce_status_entries($category_status[MclSerialsStatus::RUNNING] ?? [], true);
             $category->mcl_tags_complete = self::reduce_status_entries($category_status[MclSerialsStatus::COMPLETE] ?? [], false);
             $category->mcl_tags_abandoned = self::reduce_status_entries($category_status[MclSerialsStatus::ABANDONED] ?? [], false);
@@ -347,14 +348,13 @@ class MclData
     }
 
     // Only keep the fields of the latest post of a tag, which are used by the pages
-    private static function reduce_status_entries($letters, $with_links)
+    private static function reduce_status_entries($letters, $with_edit_link)
     {
         foreach ($letters as &$tags) {
             foreach ($tags as &$tag) {
-                $entry = (object) ['tag_term_id' => $tag->tag_term_id, 'post_title' => $tag->post_title, 'post_date' => $tag->post_date];
+                $entry = (object) ['tag_term_id' => $tag->tag_term_id, 'post_title' => $tag->post_title, 'post_date' => $tag->post_date, 'post_link' => get_permalink($tag)];
 
-                if ($with_links) {
-                    $entry->post_link = get_permalink($tag);
+                if ($with_edit_link) {
                     $entry->post_link_edit = get_admin_url() . "post.php?post=" . $tag->ID . "&action=edit";
                 }
 

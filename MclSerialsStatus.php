@@ -73,6 +73,7 @@ class MclSerialsStatus
         }
 
         $states = self::get_states();
+        $date_format = MclSettings::get_statistics_daily_date_format();
         $nav_html = "";
         $cats_html = "";
         $nav_alternate = false;
@@ -111,8 +112,8 @@ class MclSerialsStatus
                 $cats_html .= "\n<div class=\"anchor\" id=\"{$anchor}-{$s['key']}\"></div><h4>" . esc_html($s['label']) . "</h4>"
                         . "\n<div>{$letter_nav}</div><br />"
                         . "\n<table class=\"widefat\">"
-                        . "\n  <colgroup><col width=\"1%\"><col width=\"98%\"><col width=\"1%\"></colgroup>"
-                        . "\n  <thead><tr><th></th><th nowrap><strong>" . esc_html__('Name', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Change State', 'media-consumption-log') . "</strong></th></tr></thead>"
+                        . "\n  <colgroup><col width=\"1%\"><col width=\"97%\"><col width=\"1%\"><col width=\"1%\"></colgroup>"
+                        . "\n  <thead><tr><th></th><th nowrap><strong>" . esc_html__('Name', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Last Post', 'media-consumption-log') . "</strong></th><th nowrap><strong>" . esc_html__('Change State', 'media-consumption-log') . "</strong></th></tr></thead>"
                         . "\n  <tbody>";
 
                 $alternate = false;
@@ -131,6 +132,7 @@ class MclSerialsStatus
                         $cats_html .= "\n    <tr" . ($alternate ? " class=\"alternate\"" : "") . ">"
                                 . "\n      <th nowrap valign=\"top\">" . ($i == 0 ? "<div class=\"anchor\" id=\"{$anchor}-{$s['letter_prefix']}" . esc_attr(strtolower($letter)) . "\"></div><div>" . esc_html($letter) . "</div>" : "") . "</th>"
                                 . "\n      <td><a href=\"" . esc_url($data->tags[$tag->tag_term_id]->tag_link) . "\" title=\"{$tag_name}\">{$tag_name}</a></td>"
+                                . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html(MclHelpers::get_last_consumed($tag->post_title)) . "</a> (" . esc_html(mysql2date($date_format, $tag->post_date)) . ")</td>"
                                 . "\n      <td nowrap>" . implode(" - ", $links) . "</td>"
                                 . "\n    </tr>";
 
