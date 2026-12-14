@@ -235,7 +235,7 @@ class MclData
         $letter = preg_match('/^[a-z]/i', $first_char) ? strtoupper($first_char) : '#';
         $latest = $status[$post->cat_id][$post->tag_in_cat_status][$letter][$post->tag_term_id] ?? null;
 
-        if ($latest === null || self::is_newer($post->post_title, $latest->post_title)) {
+        if ($latest === null || MclTitle::is_newer($post->post_title, $latest->post_title)) {
             $status[$post->cat_id][$post->tag_in_cat_status][$letter][$post->tag_term_id] = $post;
         }
     }
@@ -382,20 +382,6 @@ class MclData
         } else {
             $array[$key] = $value;
         }
-    }
-
-    // Compares the last number of the titles ("Name - S01E05" => 0105), titles without number count as newer
-    private static function is_newer($new_title, $old_title)
-    {
-        $numbers = [];
-
-        foreach ([$new_title, $old_title] as $title) {
-            $title_exploded = explode(" ", trim($title));
-            $number = end($title_exploded);
-            $numbers[] = !is_numeric($number) && preg_match('/[SEVCP]/', $number) ? preg_replace('/[SEVCP]/', '', $number) : $number;
-        }
-
-        return !is_numeric($numbers[0]) || !is_numeric($numbers[1]) || $numbers[0] >= $numbers[1];
     }
 
     // Only keep the fields of the latest post of a tag, which are used by the pages

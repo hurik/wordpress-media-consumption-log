@@ -5,7 +5,7 @@ Tags: media consumption log, track, tv shows, movies, books, comics, games, seri
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.1
+Stable tag: 3.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,9 @@ No questions at the moment.
 
 
 == Changelog ==
+
+= 3.1.2 =
+* Title handling (separator, number, mcl_number) moved into the class MclTitle, no changes of the functions
 
 = 3.1.1 =
 * Long functions split into smaller ones, no changes of the functions

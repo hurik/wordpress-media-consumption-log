@@ -60,8 +60,7 @@ class MclQuickPost
             $tag = $title;
 
             if (MclHelpers::is_monitored_serial_category($cat_id)) {
-                $title_exploded = explode(MclSettings::get_other_separator(), $title);
-                $tag = str_replace(MclSettings::get_other_separator() . end($title_exploded), "", $title);
+                $tag = MclTitle::without_number($title);
             }
 
             $tag = str_replace(", ", "--", $tag);
@@ -206,14 +205,8 @@ class MclQuickPost
     // Buttons for the next posts and the last post without the serial name
     private static function serial_row($tag, $category)
     {
-        $last_post_data = MclHelpers::parse_last_post_title($tag->post_title);
-        $separator = MclSettings::get_other_separator();
-        $separator_position = strrpos($tag->post_title, $separator);
-        $name = $separator_position !== false ? substr($tag->post_title, 0, $separator_position) : $tag->post_title;
-        $post_title_short = str_replace($name . $separator . $last_post_data[1] . ' ', '', $tag->post_title);
-
         return "<td>" . self::build_next_post_titles($tag, $category) . "</td>"
-                . "<td>" . self::last_post_link($tag, $post_title_short) . " (" . self::post_date_time($tag) . ")</td>";
+                . "<td>" . self::last_post_link($tag, MclTitle::number_only($tag->post_title)) . " (" . self::post_date_time($tag) . ")</td>";
     }
 
     // Link to a new post with the same title and the last post
@@ -283,7 +276,7 @@ class MclQuickPost
     // Links for the next posts, e.g. "Name - Chapter 13 | 13 and 14 | 13 to X"
     private static function build_next_post_titles($tag, $category)
     {
-        $last_post_data = MclHelpers::parse_last_post_title($tag->post_title);
+        $last_post_data = MclTitle::parse($tag->post_title);
         $title_text = count($last_post_data) == 3 ? $last_post_data[0] . $last_post_data[1] : rtrim($last_post_data[0]);
         $last_number = end($last_post_data);
         $and = MclSettings::get_other_and();

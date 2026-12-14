@@ -74,29 +74,6 @@ class MclHelpers
         return implode($separator, $links);
     }
 
-    public static function get_last_consumed($title)
-    {
-        $last_post_data = self::parse_last_post_title($title);
-
-        return count($last_post_data) == 2 ? $last_post_data[1] : $last_post_data[1] . " " . $last_post_data[2];
-    }
-
-    // "Name - Chapter 12" => array("Name - ", "Chapter", "12"), "Name - 12" => array("Name - ", "12")
-    public static function parse_last_post_title($last_post_title)
-    {
-        $title = trim($last_post_title);
-        $title_exploded = explode(MclSettings::get_other_separator(), $title);
-        $status = end($title_exploded);
-        $status_exploded = explode(" ", $status);
-        $first_part = str_replace($status, "", $title);
-
-        if (count($status_exploded) < 2) {
-            return [$first_part, $status];
-        }
-
-        return [$first_part, $status_exploded[0], end($status_exploded)];
-    }
-
     // Admin pages are only for administrators
     public static function check_page_permission()
     {

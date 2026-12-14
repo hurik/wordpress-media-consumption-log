@@ -179,7 +179,7 @@ class MclSerialsStatus
         }
 
         return "\n      <td><a href=\"" . esc_url($tag_data->tag_link) . "\" title=\"{$tag_name}\">{$tag_name}</a></td>"
-                . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html(MclHelpers::get_last_consumed($tag->post_title)) . "</a> (" . esc_html(mysql2date(MclSettings::get_statistics_daily_date_format(), $tag->post_date)) . ")</td>"
+                . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html(MclTitle::last_consumed($tag->post_title)) . "</a> (" . esc_html(mysql2date(MclSettings::get_statistics_daily_date_format(), $tag->post_date)) . ")</td>"
                 . "\n      <td nowrap>" . implode(" - ", $links) . "</td>";
     }
 }

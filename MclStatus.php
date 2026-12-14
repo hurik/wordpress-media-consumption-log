@@ -149,7 +149,7 @@ class MclStatus
 
                 $table .= "<td><a href=\"" . esc_url($category_url . "?tag=" . $tag_data->tag_slug) . "\" title=\"{$tag_name}\">{$tag_name}</a></td>"
                         . "<td nowrap style=\"text-align:center;\">" . ($tag_data->mcl_total != 0 ? $tag_data->mcl_total_in_cats[$category->term_id] : "-") . "</td>"
-                        . ($with_last ? "<td nowrap>{$post_link}" . esc_html(MclHelpers::get_last_consumed($tag->post_title)) . "</a></td>" : "")
+                        . ($with_last ? "<td nowrap>{$post_link}" . esc_html(MclTitle::last_consumed($tag->post_title)) . "</a></td>" : "")
                         . "</tr>";
             }
         }

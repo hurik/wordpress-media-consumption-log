@@ -261,7 +261,7 @@ class MclSettings
         foreach ($posts as $post) {
             wp_update_post(wp_slash([
                 'ID' => $post->ID,
-                'post_title' => str_replace(wp_specialchars_decode($tag->name) . self::get_other_separator(), $new_name . self::get_other_separator(), $post->post_title),
+                'post_title' => MclTitle::rename($post->post_title, wp_specialchars_decode($tag->name), $new_name),
                 'post_name' => '',
             ]));
         }

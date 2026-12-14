@@ -75,7 +75,7 @@ class MclForgotten
 
                 $html .= "\n    <tr" . ($i % 2 ? " class=\"alternate\"" : "") . ">"
                         . "\n      <td><a href=\"" . esc_url($tag_data->tag_link) . "\" title=\"{$tag_name}\">{$tag_name}</a></td>"
-                        . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html(MclHelpers::get_last_consumed($tag->post_title)) . "</a></td>"
+                        . "\n      <td nowrap><a href=\"" . esc_url($tag->post_link) . "\" title=\"" . esc_attr($tag->post_title) . "\">" . esc_html(MclTitle::last_consumed($tag->post_title)) . "</a></td>"
                         . "\n      <td nowrap>{$days}</td>"
                         . "\n    </tr>";
             }
