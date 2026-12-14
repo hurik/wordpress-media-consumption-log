@@ -1,4 +1,5 @@
 <?php
+
 /*
   Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
 
@@ -276,20 +277,6 @@ class MclSettings
         wp_die(sprintf(__("Renamed \"%s\" to \"%s\"!\n%s post titles changed.", 'media-consumption-log'), $old_name, $new_name, count($posts)));
     }
 
-    private static function input_rows($rows)
-    {
-        foreach ($rows as $row) {
-            [$option, $label, $value, $description] = $row;
-            ?>
-            <tr>
-                <th scope="row"><?php echo esc_html($label); ?></th>
-                <td><input type="text" name="<?php echo esc_attr($option); ?>" value="<?php echo esc_attr($value); ?>" style="width:100%;" />
-                    <?php if ($description !== null) { ?><p class="description"><?php echo wp_kses_post($description); ?></p><?php } ?></td>
-            </tr>
-            <?php
-        }
-    }
-
     public static function create_page()
     {
         MclHelpers::check_page_permission();
@@ -298,123 +285,18 @@ class MclSettings
             MclData::update_data();
         }
 
-        $unit_categories = self::get_unit_categories();
-        ?>
-        <div class="wrap">
-            <h2>Media Consumption Log - <?php esc_html_e('Settings', 'media-consumption-log'); ?></h2><br />
-
-            <table class="widefat">
-                <colgroup>
-                    <col width="1%">
-                    <col width="99%">
-                </colgroup>
-                <tr>
-                    <th nowrap valign="top"><strong><?php esc_html_e('Quick Navigation', 'media-consumption-log'); ?></strong></th>
-                    <td><a href="#general-settings"><?php esc_html_e('General settings', 'media-consumption-log'); ?></a> | <a href="#units"><?php esc_html_e('Units', 'media-consumption-log'); ?></a> | <a href="#rebuild-data"><?php esc_html_e('Rebuild data', 'media-consumption-log'); ?></a> | <a href="#posts-without-mcl-number"><?php esc_html_e('Posts without mcl_number', 'media-consumption-log'); ?></a></td>
-                </tr>
-            </table>
-
-            <h3 id="general-settings"><?php esc_html_e('General settings', 'media-consumption-log'); ?></h3><hr />
-            <form method="post" action="options.php">
-                <?php settings_fields(self::SETTINGS_GROUP); ?>
-                <?php do_settings_sections(self::SETTINGS_GROUP); ?>
-
-                <h3><?php esc_html_e('Monitored categories', 'media-consumption-log'); ?></h3>
-                <table class="form-table">
-                    <?php
-                    self::input_rows(self::monitored_category_fields());
-                    ?>
-                    <tr>
-                        <th scope="row"><?php esc_html_e('IDs of the categories:', 'media-consumption-log'); ?></th>
-                        <td><?php echo esc_html(MclHelpers::build_all_categories_string(get_categories(['hide_empty' => 0]), true)); ?></td>
-                    </tr>
-                </table>
-
-                <h3><?php esc_html_e('Statistics', 'media-consumption-log'); ?></h3>
-                <table class="form-table">
-                    <?php
-                    self::input_rows(self::statistics_fields());
-                    ?>
-                </table>
-
-                <h3><?php esc_html_e('Forgotten', 'media-consumption-log'); ?></h3>
-                <table class="form-table">
-                    <?php
-                    self::input_rows(self::forgotten_fields());
-                    ?>
-                </table>
-
-                <h3><?php esc_html_e('Other settings', 'media-consumption-log'); ?></h3>
-                <p class="description"><?php echo wp_kses_post(__('<strong>Attention:</strong> These settings should not be changed after using the plugin for some time! They should only be altered after the installation.', 'media-consumption-log')); ?></p>
-
-                <table class="form-table">
-                    <?php
-                    self::input_rows(self::other_fields());
-                    ?>
-                </table>
-
-                <?php submit_button(); ?>
-            </form>
-
-            <h3 id="units"><?php esc_html_e('Units', 'media-consumption-log'); ?></h3><hr />
-            <p class="description"><?php esc_html_e('Please define the units of the serial categories.', 'media-consumption-log'); ?></p>
-
-            <form method="post" action="options.php">
-                <?php settings_fields(self::SETTINGS_UNITS_GROUP); ?>
-                <?php do_settings_sections(self::SETTINGS_UNITS_GROUP); ?>
-
-                <table class="form-table">
-                    <?php
-                    if (empty($unit_categories)) {
-                        ?>
-                        <tr>
-                            <th scope="row"><?php esc_html_e('No monitored serial category!', 'media-consumption-log'); ?></th>
-                        </tr>
-                        <?php
-                    }
-
-                    self::input_rows(array_map(fn($category) => [self::SETTING_UNIT_PREFIX . $category->term_id, $category->name, self::get_unit_of_category($category), null], $unit_categories));
-                    ?>
-                </table>
-
-                <?php
-                if (!empty(self::get_monitored_categories_serials())) {
-                    submit_button();
-                }
-                ?>
-            </form>
-
-            <h3 id="rebuild-data"><?php esc_html_e('Rebuild data', 'media-consumption-log'); ?></h3><hr />
-            <input class="button button-primary mcl_css_rebuild_data" value="<?php esc_attr_e('Now!', 'media-consumption-log'); ?>" type="submit"><br /><br />
-
-            <h3 id="posts-without-mcl-number"><?php esc_html_e('Posts without mcl_number', 'media-consumption-log'); ?></h3><hr />
-            <table class="form-table">
-                <tr>
-                    <th scope="row"><?php esc_html_e('Posts', 'media-consumption-log'); ?></th>
-                    <td><?php self::posts_without_mcl_number_links(); ?></td>
-                </tr>
-            </table>
-
-            <h3 id="rename-serial"><?php esc_html_e('Rename serial', 'media-consumption-log'); ?></h3><hr />
-            <p class="description"><?php echo wp_kses_post(__('<strong>Attention:</strong> This will rename the tag and all posts which have the serial name in the title!', 'media-consumption-log')); ?></p>
-
-            <table class="form-table">
-                <tr>
-                    <th scope="row"><?php esc_html_e('Current serial name', 'media-consumption-log'); ?></th>
-                    <td><input type="text" id="mcl_rename_serial_current_name" style="width:100%;" /></td>
-                </tr>
-
-                <tr>
-                    <th scope="row"><?php esc_html_e('New serial name', 'media-consumption-log'); ?></th>
-                    <td><input type="text" id="mcl_rename_serial_new_name" style="width:100%;" /></td>
-                </tr>
-            </table>
-
-            <input class="button button-primary mcl_css_rename_serial" value="<?php esc_attr_e('Rename serial', 'media-consumption-log'); ?>" type="submit"><br /><br />
-
-            <div id="mcl_loading"></div>
-        </div>
-        <?php
+        MclHelpers::template('settings', [
+            'fields' => [
+                'monitored_categories' => self::monitored_category_fields(),
+                'statistics' => self::statistics_fields(),
+                'forgotten' => self::forgotten_fields(),
+                'other' => self::other_fields(),
+                'units' => array_map(fn($category) => [self::SETTING_UNIT_PREFIX . $category->term_id, $category->name, self::get_unit_of_category($category), null], self::get_unit_categories()),
+            ],
+            'categories_string' => MclHelpers::build_all_categories_string(get_categories(['hide_empty' => 0]), true),
+            'has_serials' => !empty(self::get_monitored_categories_serials()),
+            'posts_without_mcl_number' => self::get_posts_without_mcl_number(),
+        ]);
     }
 
     private static function monitored_category_fields()
@@ -453,21 +335,6 @@ class MclSettings
             [self::SETTING_OTHER_AND, __('mcl_number "and"', 'media-consumption-log'), trim(self::get_other_and()), __('When the keyword is in the episode/chapter number the mcl_number will be set to 2. Spaces are added on both sides. Default:', 'media-consumption-log') . ' ' . __('and', 'media-consumption-log')],
             [self::SETTING_OTHER_TO, __('mcl_number "to"', 'media-consumption-log'), trim(self::get_other_to()), __('When the keyword is in the episode/chapter number the mcl_number will be set to last number - first number + 1. Spaces are added on both sides. Default:', 'media-consumption-log') . ' ' . __('to', 'media-consumption-log')],
         ];
-    }
-
-    // Edit links of the posts without mcl_number, one per line
-    private static function posts_without_mcl_number_links()
-    {
-        $posts = self::get_posts_without_mcl_number();
-
-        if (empty($posts)) {
-            esc_html_e('Nothing found!', 'media-consumption-log');
-        }
-
-        foreach ($posts as $i => $post) {
-            echo $i > 0 ? "<br />" : "";
-            edit_post_link(esc_html($post->post_title), "", "", $post->ID);
-        }
     }
 
     private static function get_posts_without_mcl_number()

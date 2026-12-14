@@ -1,4 +1,5 @@
 <?php
+
 /*
   Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
 
@@ -114,30 +115,8 @@ class MclSerialsStatus
                         . self::state_table($data, $category, $letters, $state, $anchor . "-" . $s['letter_prefix']);
             }
         }
-        ?>
-        <div class="wrap">
-            <h2>Media Consumption Log - <?php esc_html_e('Serials Status', 'media-consumption-log'); ?></h2><br />
-            <table class="widefat">
-                <colgroup>
-                    <col width="1%">
-                    <col width="1%">
-                    <col width="98%">
-                </colgroup>
-                <thead>
-                    <tr>
-                        <th><strong><?php esc_html_e('Category', 'media-consumption-log'); ?></strong></th>
-                        <th><strong><?php esc_html_e('State', 'media-consumption-log'); ?></strong></th>
-                        <th><strong><?php esc_html_e('Quick Navigation', 'media-consumption-log'); ?></strong></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php echo $nav_html; ?>
-                </tbody>
-            </table>
-            <?php echo $cats_html; ?>
-            <div id="mcl_loading"></div><div class="mcl_css_back_to_top">^</div>
-        </div>
-        <?php
+
+        MclHelpers::template('serials-status', ['nav_html' => $nav_html, 'cats_html' => $cats_html]);
     }
 
     // Table of the serials of a category in a state, with links to change the state

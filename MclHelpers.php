@@ -1,4 +1,5 @@
 <?php
+
 /*
   Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
 
@@ -105,11 +106,13 @@ class MclHelpers
 
     public static function nothing_here($page_title)
     {
-        ?>
-        <div class="wrap">
-            <h2>Media Consumption Log - <?php echo esc_html($page_title); ?></h2>
-            <p><strong><?php esc_html_e('Nothing here yet!', 'media-consumption-log'); ?></strong></p>
-        </div>
-        <?php
+        self::template('nothing-here', ['page_title' => $page_title]);
+    }
+
+    // Prints templates/<name>.php, the keys of $vars are the variables in the template
+    public static function template($name, $vars = [])
+    {
+        extract($vars, EXTR_SKIP);
+        include __DIR__ . "/templates/{$name}.php";
     }
 }

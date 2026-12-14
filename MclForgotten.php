@@ -1,4 +1,5 @@
 <?php
+
 /*
   Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
 
@@ -88,22 +89,7 @@ class MclForgotten
             MclHelpers::nothing_here(__('Forgotten', 'media-consumption-log'));
             return;
         }
-        ?>
-        <div class="wrap">
-            <h2>Media Consumption Log - <?php esc_html_e('Forgotten', 'media-consumption-log'); ?></h2><br />
-            <table class="widefat">
-                <colgroup>
-                    <col width="1%">
-                    <col width="99%">
-                </colgroup>
-                <tr>
-                    <th nowrap valign="top"><strong><?php esc_html_e('Quick Navigation', 'media-consumption-log'); ?></strong></th>
-                    <td><?php echo implode(" | ", $nav); ?></td>
-                </tr>
-            </table>
-            <?php echo $html; ?>
-            <div class="mcl_css_back_to_top">^</div>
-        </div>
-        <?php
+
+        MclHelpers::template('forgotten', ['nav' => $nav, 'html' => $html]);
     }
 }

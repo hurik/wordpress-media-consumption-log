@@ -1,4 +1,5 @@
 <?php
+
 /*
   Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
 
@@ -117,44 +118,8 @@ class MclQuickPost
         foreach ($groups['non_serial'] as $category) {
             $cats_html .= self::form($category, true);
         }
-        ?>
-        <div class="wrap">
-            <h2>Media Consumption Log - <?php esc_html_e('Quick Post', 'media-consumption-log'); ?></h2><br />
 
-            <table class="widefat">
-                <colgroup>
-                    <col width="1%">
-                    <col width="99%">
-                </colgroup>
-                <thead>
-                    <tr>
-                        <th><strong><?php esc_html_e('Category', 'media-consumption-log'); ?></strong></th>
-                        <th><strong><?php esc_html_e('Quick Navigation', 'media-consumption-log'); ?></strong></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php echo $nav_html; ?>
-                </tbody>
-            </table>
-
-            <br />
-
-            <table class="widefat">
-                <thead>
-                    <tr>
-                        <th><strong><?php esc_html_e('Recently Published', 'media-consumption-log'); ?></strong></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php echo $recent_html; ?>
-                </tbody>
-            </table>
-
-            <?php echo $cats_html; ?>
-
-            <div id="mcl_loading"></div><div class="mcl_css_back_to_top">^</div>
-        </div>
-        <?php
+        MclHelpers::template('quick-post', ['nav_html' => $nav_html, 'recent_html' => $recent_html, 'cats_html' => $cats_html]);
     }
 
     // Rows of the navigation alternate, starting with "alternate" when there are serials
