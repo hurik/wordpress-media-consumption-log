@@ -108,7 +108,7 @@ class MclStatus
             }
         }
 
-        return $html . "\n\n<div class=\"mcl_css_back_to_top\">^</div>";
+        return $html . "\n\n" . MclHelpers::back_to_top_button();
     }
 
     // Monitored categories of a type (MclHelpers::is_monitored_*_category) with at least one tag

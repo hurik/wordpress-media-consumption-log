@@ -115,6 +115,12 @@ class MclHelpers
         return empty($parts) ? __('today', 'media-consumption-log') : implode(", ", $parts);
     }
 
+    // Button which scrolls to the top (js/mcl_back_to_top.js, css/mcl_back_to_top.css)
+    public static function back_to_top_button()
+    {
+        return '<button type="button" class="mcl_css_back_to_top" title="' . esc_attr__('Back to top', 'media-consumption-log') . '" aria-label="' . esc_attr__('Back to top', 'media-consumption-log') . '"></button>';
+    }
+
     // Admin pages are only for administrators
     public static function check_page_permission()
     {

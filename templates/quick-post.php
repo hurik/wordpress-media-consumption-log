@@ -61,5 +61,5 @@ defined('ABSPATH') || exit;
 
     <?php echo $cats_html; ?>
 
-    <div id="mcl_loading"></div><div class="mcl_css_back_to_top">^</div>
+    <div id="mcl_loading"></div><?php echo MclHelpers::back_to_top_button(); ?>
 </div>

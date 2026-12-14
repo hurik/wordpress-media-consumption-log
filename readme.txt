@@ -5,7 +5,7 @@ Tags: media consumption log, track, tv shows, movies, books, comics, games, seri
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.5.0
+Stable tag: 3.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,9 @@ No questions at the moment.
 
 
 == Changelog ==
+
+= 3.5.1 =
+* Back to top button in the style of the WordPress admin (round, arrow icon, admin color scheme), now a real button
 
 = 3.5.0 =
 * Forgotten renamed to Forgotten serials

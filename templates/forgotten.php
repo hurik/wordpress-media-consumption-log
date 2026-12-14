@@ -39,5 +39,5 @@ defined('ABSPATH') || exit;
         </tr>
     </table>
     <?php echo $html; ?>
-    <div class="mcl_css_back_to_top">^</div>
+    <?php echo MclHelpers::back_to_top_button(); ?>
 </div>
