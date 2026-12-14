@@ -233,50 +233,6 @@ class MclSettings
         wp_die();
     }
 
-    public static function rename_serial()
-    {
-        MclHelpers::check_ajax_permission();
-
-        $old_name = sanitize_text_field(wp_unslash($_POST['current_name'] ?? ''));
-        $new_name = sanitize_text_field(wp_unslash($_POST['new_name'] ?? ''));
-
-        if (empty($old_name) || empty($new_name)) {
-            wp_die(__("\"Current serial name\" and/or \"New serial name\" can't be empty!", 'media-consumption-log'));
-        }
-
-        $tag = get_term_by("name", $old_name, "post_tag");
-
-        if (empty($tag)) {
-            wp_die(__("Can't find the serial!", 'media-consumption-log'));
-        }
-
-        if (get_term_by("name", $new_name, "post_tag")) {
-            wp_die(__("There is already a serial with this name!", 'media-consumption-log'));
-        }
-
-        $posts = get_posts(['tag__in' => $tag->term_id, 'posts_per_page' => -1]);
-
-        // No rebuild of MclData after every post, only once at the end
-        remove_action('save_post', ['MclAdminHooks', 'save_post']);
-
-        foreach ($posts as $post) {
-            wp_update_post(wp_slash([
-                'ID' => $post->ID,
-                'post_title' => MclTitle::rename($post->post_title, wp_specialchars_decode($tag->name), $new_name),
-                'post_name' => '',
-            ]));
-        }
-
-        add_action('save_post', ['MclAdminHooks', 'save_post']);
-
-        // Rename the tag and also update the slug
-        wp_update_term($tag->term_id, 'post_tag', wp_slash(['name' => $new_name, 'slug' => '']));
-
-        MclData::update_data();
-
-        wp_die(sprintf(__("Renamed \"%s\" to \"%s\"!\n%s post titles changed.", 'media-consumption-log'), $old_name, $new_name, count($posts)));
-    }
-
     // Repairs the titles of all posts with one error (spaces, name or case) of the section "Errors in titles"
     public static function repair_titles()
     {
@@ -416,7 +372,7 @@ class MclSettings
 
         $groups = [
             'name' => __('Name differs from the tag', 'media-consumption-log'),
-            'case' => __('Upper and lower case differ from the tag (renaming the serial does not find these posts)', 'media-consumption-log'),
+            'case' => __('Upper and lower case differ from the tag', 'media-consumption-log'),
             'no_tag' => __('No tag', 'media-consumption-log'),
             'separator' => sprintf(__('Separator "%s" is missing', 'media-consumption-log'), trim(self::get_other_separator())),
             'spaces' => __('Spaces at the start, at the end or double', 'media-consumption-log'),

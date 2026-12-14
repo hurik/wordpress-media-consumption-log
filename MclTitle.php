@@ -90,21 +90,6 @@ class MclTitle
     }
 
     /**
-     * "Old - 12" => "New - 12"
-     *
-     * @param string $title
-     * @param string $old_name
-     * @param string $new_name
-     * @return string
-     */
-    public static function rename($title, $old_name, $new_name)
-    {
-        $separator = MclSettings::get_other_separator();
-
-        return str_replace($old_name . $separator, $new_name . $separator, $title);
-    }
-
-    /**
      * Compares the last number of the titles ("Name - S01E05" => 0105), titles without number count as newer
      *
      * @param string $new_title

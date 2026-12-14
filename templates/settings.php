@@ -39,7 +39,7 @@ defined('ABSPATH') || exit;
         </colgroup>
         <tr>
             <th nowrap valign="top"><strong><?php esc_html_e('Quick Navigation', 'media-consumption-log'); ?></strong></th>
-            <td><a href="#general-settings"><?php esc_html_e('General settings', 'media-consumption-log'); ?></a> | <a href="#units"><?php esc_html_e('Units', 'media-consumption-log'); ?></a> | <a href="#rebuild-data"><?php esc_html_e('Rebuild data', 'media-consumption-log'); ?></a> | <a href="#posts-without-mcl-number"><?php esc_html_e('Posts without mcl_number', 'media-consumption-log'); ?></a> | <a href="#title-errors"><?php esc_html_e('Errors in titles', 'media-consumption-log'); ?></a> | <a href="#rename-serial"><?php esc_html_e('Rename serial', 'media-consumption-log'); ?></a></td>
+            <td><a href="#general-settings"><?php esc_html_e('General settings', 'media-consumption-log'); ?></a> | <a href="#units"><?php esc_html_e('Units', 'media-consumption-log'); ?></a> | <a href="#rebuild-data"><?php esc_html_e('Rebuild data', 'media-consumption-log'); ?></a> | <a href="#posts-without-mcl-number"><?php esc_html_e('Posts without mcl_number', 'media-consumption-log'); ?></a> | <a href="#title-errors"><?php esc_html_e('Errors in titles', 'media-consumption-log'); ?></a></td>
         </tr>
     </table>
 
@@ -122,6 +122,7 @@ defined('ABSPATH') || exit;
 
     <h3 id="title-errors"><?php esc_html_e('Errors in titles', 'media-consumption-log'); ?></h3><hr />
     <p class="description"><?php echo esc_html(sprintf(__('Posts of the serial categories whose title does not follow the scheme "Tag%sChapter 12". Titles without number at the end (e.g. "Complete") are not reported.', 'media-consumption-log'), MclSettings::get_other_separator())); ?></p>
+    <p class="description"><?php esc_html_e('To rename a serial, rename its tag (Posts > Tags) and repair the titles here.', 'media-consumption-log'); ?></p>
 
     <table class="form-table">
         <?php if (empty($posts_with_title_errors)) { ?>
@@ -150,23 +151,6 @@ defined('ABSPATH') || exit;
             </tr>
         <?php } ?>
     </table>
-
-    <h3 id="rename-serial"><?php esc_html_e('Rename serial', 'media-consumption-log'); ?></h3><hr />
-    <p class="description"><?php echo wp_kses_post(__('<strong>Attention:</strong> This will rename the tag and all posts which have the serial name in the title!', 'media-consumption-log')); ?></p>
-
-    <table class="form-table">
-        <tr>
-            <th scope="row"><?php esc_html_e('Current serial name', 'media-consumption-log'); ?></th>
-            <td><input type="text" id="mcl_rename_serial_current_name" style="width:100%;" /></td>
-        </tr>
-
-        <tr>
-            <th scope="row"><?php esc_html_e('New serial name', 'media-consumption-log'); ?></th>
-            <td><input type="text" id="mcl_rename_serial_new_name" style="width:100%;" /></td>
-        </tr>
-    </table>
-
-    <input class="button button-primary mcl_css_rename_serial" value="<?php esc_attr_e('Rename serial', 'media-consumption-log'); ?>" type="submit"><br /><br />
 
     <div id="mcl_loading"></div>
 </div>

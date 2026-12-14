@@ -86,10 +86,4 @@ jQuery(($) => {
             });
         }
     });
-
-    $(".mcl_css_rename_serial").on("click", () => request({
-            action: "mcl_rename_serial",
-            current_name: $("#mcl_rename_serial_current_name").val(),
-            new_name: $("#mcl_rename_serial_new_name").val()
-        }, stopLoading));
 });
