@@ -211,8 +211,9 @@ class MclData
         $graphs = ['hourly' => [], 'monthly' => [], 'yearly' => [], 'daily' => []];
 
         foreach ($posts as $post) {
-            // An empty mcl_number counts as 1
-            if (empty($post->post_mcl)) {
+            // A missing or invalid mcl_number ("", "1.5", "-1", text) counts as 1, 0 stays 0: the post is only shown
+            // in the status (consumed before the log started), not in the statistics
+            if (!ctype_digit(trim((string) $post->post_mcl))) {
                 $post->post_mcl = 1;
             }
 
@@ -330,7 +331,8 @@ class MclData
             $post_count = $i + 1;
             $mcl_count += $post->post_mcl;
             $milestone = [];
-            $mcl_milestone = $next_mcl_milestone <= $mcl_count;
+            // Posts with mcl_number 0 at the start do not reach the first milestone
+            $mcl_milestone = $mcl_count > 0 && $next_mcl_milestone <= $mcl_count;
 
             if ($mcl_milestone) {
                 $milestone[] = $next_mcl_milestone == 0 ? 1 : $next_mcl_milestone;

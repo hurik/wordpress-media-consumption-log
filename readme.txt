@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.5.1
+Stable tag: 3.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -146,6 +146,10 @@ Nothing is deleted. Your posts, the settings and the status of the serials stay 
 
 
 == Changelog ==
+
+= 3.5.2 =
+* Fixed: an mcl_number of 0 counted as 1, now the post is only shown in the status and not in the statistics, as described
+* Fixed: an mcl_number with text (for example "abc") broke the rebuild of the data with PHP 8, invalid values now count as 1 like an empty one
 
 = 3.5.1 =
 * Back to top button in the style of the WordPress admin (round, arrow icon, admin color scheme), now a real button
