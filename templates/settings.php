@@ -25,8 +25,7 @@ defined('ABSPATH') || exit;
  * @var array[]   $fields             Inputs per section: monitored_categories, statistics, forgotten, other, units
  * @var string    $categories_string  "Name (ID), ..." of all categories
  * @var bool      $has_serials        Units can only be saved when there are serial categories
- * @var WP_Post[] $posts_without_mcl_number
- * @var array[]   $posts_with_title_errors  [error key => ['label' => string, 'posts' => [post, ...]]] (MclSettings::get_posts_with_title_errors)
+ * @var array[]   $post_check         ['repairable' => groups, 'manual' => groups, 'check' => groups] (MclSettings::get_post_check)
  */
 ?>
 <div class="wrap">
@@ -39,7 +38,7 @@ defined('ABSPATH') || exit;
         </colgroup>
         <tr>
             <th nowrap valign="top"><strong><?php esc_html_e('Quick Navigation', 'media-consumption-log'); ?></strong></th>
-            <td><a href="#general-settings"><?php esc_html_e('General settings', 'media-consumption-log'); ?></a> | <a href="#units"><?php esc_html_e('Units', 'media-consumption-log'); ?></a> | <a href="#rebuild-data"><?php esc_html_e('Rebuild data', 'media-consumption-log'); ?></a> | <a href="#posts-without-mcl-number"><?php esc_html_e('Posts without mcl_number', 'media-consumption-log'); ?></a> | <a href="#title-errors"><?php esc_html_e('Errors in titles', 'media-consumption-log'); ?></a></td>
+            <td><a href="#general-settings"><?php esc_html_e('General settings', 'media-consumption-log'); ?></a> | <a href="#units"><?php esc_html_e('Units', 'media-consumption-log'); ?></a> | <a href="#rebuild-data"><?php esc_html_e('Rebuild data', 'media-consumption-log'); ?></a> | <a href="#post-check"><?php esc_html_e('Post check', 'media-consumption-log'); ?></a></td>
         </tr>
     </table>
 
@@ -103,54 +102,26 @@ defined('ABSPATH') || exit;
     <h3 id="rebuild-data"><?php esc_html_e('Rebuild data', 'media-consumption-log'); ?></h3><hr />
     <input class="button button-primary mcl_css_rebuild_data" value="<?php esc_attr_e('Now!', 'media-consumption-log'); ?>" type="submit"><br /><br />
 
-    <h3 id="posts-without-mcl-number"><?php esc_html_e('Posts without mcl_number', 'media-consumption-log'); ?></h3><hr />
-    <table class="form-table">
-        <tr>
-            <th scope="row"><?php esc_html_e('Posts', 'media-consumption-log'); ?></th>
-            <td><?php
-                if (empty($posts_without_mcl_number)) {
-                    esc_html_e('Nothing found!', 'media-consumption-log');
-                }
-
-                foreach ($posts_without_mcl_number as $i => $post) {
-                    echo $i > 0 ? "<br />" : "";
-                    edit_post_link(esc_html($post->post_title), "", "", $post->ID);
-                }
-                ?></td>
-        </tr>
-    </table>
-
-    <h3 id="title-errors"><?php esc_html_e('Errors in titles', 'media-consumption-log'); ?></h3><hr />
-    <p class="description"><?php echo esc_html(sprintf(__('Posts of the serial categories whose title does not follow the scheme "Tag%sChapter 12". Titles without number at the end (e.g. "Complete") are not reported.', 'media-consumption-log'), MclSettings::get_other_separator())); ?></p>
+    <h3 id="post-check"><?php esc_html_e('Post check', 'media-consumption-log'); ?></h3><hr />
+    <p class="description"><?php echo esc_html(sprintf(__('Checks the posts of the monitored categories: every post needs an mcl_number, and the titles in the serial categories must follow the scheme "Tag%sChapter 12". Titles without number at the end (e.g. "Complete") are not reported.', 'media-consumption-log'), MclSettings::get_other_separator())); ?></p>
     <p class="description"><?php esc_html_e('To rename a serial, rename its tag (Posts > Tags) and repair the titles here.', 'media-consumption-log'); ?></p>
 
-    <table class="form-table">
-        <?php if (empty($posts_with_title_errors)) { ?>
-            <tr>
-                <th scope="row"><?php esc_html_e('Posts', 'media-consumption-log'); ?></th>
-                <td><?php esc_html_e('Nothing found!', 'media-consumption-log'); ?></td>
-            </tr>
-        <?php } ?>
-        <?php foreach ($posts_with_title_errors as $error => $group) { ?>
-            <?php $repairable = count(array_filter($group['posts'], fn($post) => $post->new_title !== null)); ?>
-            <tr>
-                <th scope="row"><?php echo esc_html($group['label']); ?> (<?php echo count($group['posts']); ?>)</th>
-                <td>
-                    <details>
-                        <summary><?php esc_html_e('Show posts', 'media-consumption-log'); ?></summary>
-                        <?php foreach ($group['posts'] as $post) { ?>
-                            <?php edit_post_link(esc_html($post->post_title === trim($post->post_title) ? $post->post_title : '"' . $post->post_title . '"'), "", "", $post->ID); ?>
-                            <?php echo empty($post->tag_names) ? "" : "(" . esc_html(implode(", ", $post->tag_names)) . ")"; ?>
-                                <?php echo $post->new_title === null ? "" : "&rarr; " . esc_html($post->new_title); ?><br />
-                            <?php } ?>
-                    </details>
-                    <?php if ($repairable > 0) { ?>
-                        <br /><input class="button mcl_css_repair_titles" error="<?php echo esc_attr($error); ?>" value="<?php echo esc_attr(sprintf(__('Repair all (%s)', 'media-consumption-log'), $repairable)); ?>" type="submit">
-                    <?php } ?>
-                </td>
-            </tr>
-        <?php } ?>
-    </table>
+    <h4><?php esc_html_e('Automatically repairable', 'media-consumption-log'); ?></h4>
+    <?php foreach ($post_check['repairable'] as $group_key => $group) { ?>
+        <?php MclHelpers::template('settings-post-check-group', ['group_key' => $group_key, 'group' => $group, 'part' => 'repairable']); ?>
+    <?php } ?>
+
+    <h4><?php esc_html_e('Repair manually', 'media-consumption-log'); ?></h4>
+    <p class="description"><?php esc_html_e('Open the post with its link and correct the title or the tag.', 'media-consumption-log'); ?></p>
+    <?php foreach ($post_check['manual'] as $group_key => $group) { ?>
+        <?php MclHelpers::template('settings-post-check-group', ['group_key' => $group_key, 'group' => $group, 'part' => 'manual']); ?>
+    <?php } ?>
+
+    <h4><?php esc_html_e('To check', 'media-consumption-log'); ?></h4>
+    <p class="description"><?php esc_html_e('These posts can be correct (for example extra chapters within "to"), but are worth a look. A mcl_number of 0 is not listed, it hides a post from the statistics.', 'media-consumption-log'); ?></p>
+    <?php foreach ($post_check['check'] as $group_key => $group) { ?>
+        <?php MclHelpers::template('settings-post-check-group', ['group_key' => $group_key, 'group' => $group, 'part' => 'check']); ?>
+    <?php } ?>
 
     <div id="mcl_loading"></div>
 </div>

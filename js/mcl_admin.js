@@ -77,13 +77,23 @@ jQuery(($) => {
 
     $(".mcl_css_rebuild_data").on("click", () => request({action: "mcl_rebuild_data"}, stopLoading));
 
-    // Repair all titles of one error, then show the result and load the page again
-    $(".mcl_css_repair_titles").on("click", function () {
-        if (confirm(mcl_js_strings.repair_titles_confirm)) {
-            request({action: "mcl_repair_titles", error: $(this).attr("error")}, (response) => {
+    // Repair all posts of one group in "Post check", then show the result and load the page again
+    $(".mcl_css_repair_posts").on("click", function () {
+        if (confirm(mcl_js_strings.repair_posts_confirm)) {
+            request({action: "mcl_repair_posts", group: $(this).attr("group")}, (response) => {
                 alert(response);
                 location.reload();
             });
         }
+    });
+
+    // Set the mcl_number of one post in "To check", the button is replaced by the result
+    $(".mcl_css_fix_mcl_number").on("click", function () {
+        const button = $(this);
+
+        request({action: "mcl_fix_mcl_number", group: button.attr("group"), post_id: button.attr("post-id")}, (response) => {
+            button.closest("td").html(`<span class="dashicons dashicons-yes"></span> ${$("<span>").text(response).html()}`);
+            loading.removeClass("mcl_css_loading");
+        });
     });
 });

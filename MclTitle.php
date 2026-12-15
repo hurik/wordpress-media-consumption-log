@@ -210,4 +210,95 @@ class MclTitle
 
         return $tag_names[0] . substr($clean, $separator_position);
     }
+
+    /**
+     * mcl_number only when it is clear from the title, for the automatic repair of the post check.
+     * Lists ("12, 12.5 and 13", "7, Omake and 8") count every part, a range "to" only counts when all numbers except
+     * the last are the same ("S01E01 to S01E08" = 8, but not "S01E20 to S02E02") and has no decimal numbers.
+     * A title with one part counts 1 when it ends with a number ("Chapter 12"), "Complete" or "Oneshot" are not clear.
+     *
+     * @param string $title
+     * @return int|null null when it is not clear and has to be set by hand
+     */
+    public static function clear_mcl_number($title)
+    {
+        $part = self::last_part($title);
+
+        if ($part === null) {
+            return null;
+        }
+
+        $items = preg_split('/, |' . preg_quote(MclSettings::get_other_and(), '/') . '/', $part);
+
+        if (count($items) == 1 && !str_contains($part, MclSettings::get_other_to())) {
+            return preg_match('!\d$!', $part) ? 1 : null;
+        }
+
+        $count = 0;
+
+        foreach ($items as $item) {
+            $item_count = str_contains($item, MclSettings::get_other_to()) ? self::range_count($item) : 1;
+
+            if ($item_count === null) {
+                return null;
+            }
+
+            $count += $item_count;
+        }
+
+        return $count;
+    }
+
+    /**
+     * Word before the number of a title with one part: "Name - Season 2" => "Season", else null
+     *
+     * @param string $title
+     * @return string|null
+     */
+    public static function unit_word($title)
+    {
+        $part = self::last_part($title);
+
+        if ($part === null || preg_match('/, |' . preg_quote(MclSettings::get_other_and(), '/') . '|' . preg_quote(MclSettings::get_other_to(), '/') . '/', $part)) {
+            return null;
+        }
+
+        $words = explode(' ', $part);
+
+        return count($words) > 1 ? $words[0] : null;
+    }
+
+    // Part after the last separator, null without separator
+    private static function last_part($title)
+    {
+        $clean = self::clean($title);
+        $separator_position = strrpos($clean, MclSettings::get_other_separator());
+
+        return $separator_position === false ? null : substr($clean, $separator_position + strlen(MclSettings::get_other_separator()));
+    }
+
+    // "S01E01 to S01E08" = 8, null when the season differs, a side has no number or a number is a decimal
+    private static function range_count($range)
+    {
+        $sides = explode(MclSettings::get_other_to(), $range);
+
+        if (count($sides) != 2 || !preg_match_all('!\d+(?:\.\d+)?!', $sides[0], $from) || !preg_match_all('!\d+(?:\.\d+)?!', $sides[1], $to)) {
+            return null;
+        }
+
+        [$from, $to] = [$from[0], $to[0]];
+
+        if (count($from) != count($to) || str_contains(implode('', $from) . implode('', $to), '.')) {
+            return null;
+        }
+
+        // Same season, volume, ...: everything except the last number
+        if (array_map('intval', array_slice($from, 0, -1)) !== array_map('intval', array_slice($to, 0, -1))) {
+            return null;
+        }
+
+        $count = (int) end($to) - (int) end($from) + 1;
+
+        return $count > 0 ? $count : null;
+    }
 }

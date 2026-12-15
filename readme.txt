@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.5.2
+Stable tag: 3.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,7 +59,7 @@ Here you can change the status of a serial to running, complete or abandoned, an
 Shows running serials which haven't got a new post for some time (91 days by default, can be changed in the settings), with the last post, its date and the elapsed time.
 
 = Settings =
-Here you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). You can also rebuild the data, see posts without mcl_number and find posts whose title doesn't follow the naming scheme. Most errors in titles (extra spaces, a name that differs from the tag) can be repaired with one click.
+Here you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). You can also rebuild the data, and the post check finds posts without mcl_number and posts whose title doesn't follow the naming scheme. Most of them (missing mcl_number, extra spaces, a name that differs from the tag) can be repaired with one click, the rest is listed to repair by hand.
 
 = How to use? =
 Here is an example how to use this plugin:
@@ -82,7 +82,7 @@ Boston Legal - Episode S01E01
 You can also start a new serial in Quick Post. When you enter the title "Dexter - Episode S01E01" in the form of the category and publish it, a new post with this title is created, "Dexter" is set as tag and the category is also set.
 
 = Renaming a serial =
-Rename the tag of the serial (Posts -> Tags). After that, the posts of the serial show up in Settings -> Errors in titles, and "Repair all" changes their titles to the new name. The links (slugs) of the posts stay the same.
+Rename the tag of the serial (Posts -> Tags). After that, the posts of the serial show up in Settings -> Post check, and "Repair all" changes their titles to the new name. The links (slugs) of the posts stay the same.
 
 = mcl_number =
 When a post is created in a monitored category, the custom field "mcl_number" is added. It is the number of consumed parts and is used for the statistics. You can set the mcl_number manually, otherwise it is set automatically:
@@ -127,7 +127,7 @@ Quick Post only shows running serials. Check the status of the serial in Serials
 
 = How do I rename a serial? =
 
-Rename its tag and repair the titles in Settings -> Errors in titles, see "Renaming a serial" in the description.
+Rename its tag and repair the titles in Settings -> Post check, see "Renaming a serial" in the description.
 
 = What happens with my data when I delete the plugin? =
 
@@ -146,6 +146,14 @@ Nothing is deleted. Your posts, the settings and the status of the serials stay 
 
 
 == Changelog ==
+
+= 3.6.0 =
+* Settings: "Posts without mcl_number" and "Errors in titles" combined to "Post check", split into automatically repairable and to repair manually, with tables
+* New: Missing or invalid mcl_numbers (for example "1.5" or text) can be repaired automatically when they are clear from the title (one part, "and", lists, "to" within the same season), the others are listed to repair manually
+* Posts with a wrong name and several tags are listed to repair manually
+* New: Post check lists conspicuous mcl_numbers to check (differs from the title, non serial with more than 1)
+* Post check shows all checks, also the ones without findings (with a check mark)
+* To check: the mcl_number of every post can be set to the value from the title with its own button
 
 = 3.5.2 =
 * Fixed: an mcl_number of 0 counted as 1, now the post is only shown in the status and not in the statistics, as described

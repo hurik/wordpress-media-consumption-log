@@ -61,3 +61,33 @@ div.anchor {
 .mcl_css_quick_post {
     cursor:     pointer;
 }
+
+/* Groups of the section "Post check" in the settings */
+.mcl_css_post_check_group {
+    margin:           0 0 12px 0;
+    padding:          8px 12px;
+    background-color: #ffffff;
+    border:           1px solid #c3c4c7;
+}
+
+.mcl_css_post_check_group summary {
+    cursor:           pointer;
+    padding:          4px 0;
+}
+
+.mcl_css_post_check_group table {
+    margin:           8px 0;
+}
+
+.mcl_css_post_check_group .button {
+    margin:           4px 0;
+}
+
+/* Group without posts: only the label, greyed out with a check mark */
+.mcl_css_post_check_empty {
+    color:            #646970;
+}
+
+.mcl_css_post_check_empty .dashicons {
+    color:            #00a32a;
+}

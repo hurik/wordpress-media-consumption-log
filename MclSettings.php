@@ -233,27 +233,30 @@ class MclSettings
         wp_die();
     }
 
-    // Repairs the titles of all posts with one error (spaces, name or case) of the section "Errors in titles"
-    public static function repair_titles()
+    // Repairs all posts of one group of the section "Post check": spaces, name, case (title) or mcl_number
+    public static function repair_posts()
     {
         MclHelpers::check_ajax_permission();
 
-        $error = sanitize_key(wp_unslash($_POST['error'] ?? ''));
+        $group = sanitize_key(wp_unslash($_POST['group'] ?? ''));
 
-        if (!in_array($error, ['spaces', 'name', 'case'], true)) {
+        if (!in_array($group, ['spaces', 'name', 'case', 'mcl_number'], true)) {
             wp_die(__("This error can't be repaired automatically!", 'media-consumption-log'));
         }
 
-        // Found again, the list on the page could be outdated
-        $posts = self::get_posts_with_title_errors()[$error]['posts'] ?? [];
+        // Checked again, the list on the page could be outdated
+        $posts = self::get_post_check()['repairable'][$group]['posts'] ?? [];
         $count = 0;
 
         // No rebuild of MclData after every post, only once at the end. The slug (post_name) stays, so links keep working.
         remove_action('save_post', ['MclAdminHooks', 'save_post']);
 
         foreach ($posts as $post) {
-            if ($post->new_title !== null && $post->new_title !== $post->post_title) {
-                wp_update_post(wp_slash(['ID' => $post->ID, 'post_title' => $post->new_title]));
+            if ($group == 'mcl_number') {
+                update_post_meta($post->ID, MclNumber::META_KEY, $post->new_value);
+                $count++;
+            } else if ($post->new_value !== $post->post_title) {
+                wp_update_post(wp_slash(['ID' => $post->ID, 'post_title' => $post->new_value]));
                 $count++;
             }
         }
@@ -262,7 +265,30 @@ class MclSettings
 
         MclData::update_data();
 
-        wp_die(sprintf(__("%s post titles repaired.", 'media-consumption-log'), $count));
+        wp_die(sprintf(__('%s posts repaired.', 'media-consumption-log'), $count));
+    }
+
+    // Sets the mcl_number of one post of the part "To check" to the value from the title (or 1 for non serials)
+    public static function fix_mcl_number()
+    {
+        MclHelpers::check_ajax_permission();
+
+        $group = sanitize_key(wp_unslash($_POST['group'] ?? ''));
+        $post_id = (int) ($_POST['post_id'] ?? 0);
+
+        // Checked again, the post could have been changed since the page was loaded
+        $posts = array_filter(self::get_post_check()['check'][$group]['posts'] ?? [], fn($post) => $post->ID == $post_id && $post->new_value !== null);
+
+        if (empty($posts)) {
+            wp_die(esc_html__('This post was changed in the meantime, please load the page again.', 'media-consumption-log'), 409);
+        }
+
+        $post = reset($posts);
+
+        update_post_meta($post->ID, MclNumber::META_KEY, $post->new_value);
+        MclData::update_data();
+
+        wp_die(esc_html(sprintf(__('Set to %s', 'media-consumption-log'), $post->new_value)));
     }
 
     public static function create_page()
@@ -283,8 +309,7 @@ class MclSettings
             ],
             'categories_string' => MclHelpers::build_all_categories_string(get_categories(['hide_empty' => 0]), true),
             'has_serials' => !empty(self::get_monitored_categories_serials()),
-            'posts_without_mcl_number' => self::get_posts_without_mcl_number(),
-            'posts_with_title_errors' => self::get_posts_with_title_errors(),
+            'post_check' => self::get_post_check(),
         ]);
     }
 
@@ -327,90 +352,168 @@ class MclSettings
     }
 
     /**
-     * Published posts of the serial categories with errors in the title (MclTitle::errors), grouped by error.
+     * Conspicuous mcl_numbers for the part "To check": maybe correct, but worth a look. 0 is left out, it's meant to
+     * hide posts from the statistics.
      *
-     * @return array[] [error key => ['label' => string, 'posts' => [post, ...]]], only errors with posts.
-     *                 post: ID, post_title, tag_names, new_title (null when it can't be repaired automatically)
+     * @param object   $post             Post of MclSettings::get_post_check with mcl_number
+     * @param string[] $multi_part_words MclSettings::get_multi_part_words
+     * @param callable $add              Adds the post to a group
      */
-    public static function get_posts_with_title_errors()
+    private static function check_mcl_number($post, $multi_part_words, $add)
     {
-        global $wpdb;
+        $mcl_number = trim((string) $post->mcl_number);
 
-        $ids = MclHelpers::ids(self::get_monitored_categories_serials());
-
-        if (empty($ids)) {
-            return [];
+        if ($mcl_number === '0' || ltrim($mcl_number, '0') === '') {
+            return;
         }
 
-        // One row per post and tag
-        $rows = $wpdb->get_results("
-            SELECT DISTINCT p.ID, p.post_title, tag.name AS tag_name
-            FROM {$wpdb->posts} p
-            INNER JOIN {$wpdb->term_relationships} r ON r.object_id = p.ID
-            INNER JOIN {$wpdb->term_taxonomy} t ON t.term_taxonomy_id = r.term_taxonomy_id
-                                               AND t.taxonomy = 'category'
-                                               AND t.term_id IN (" . implode(',', $ids) . ")
-            LEFT JOIN ({$wpdb->term_relationships} tag_r
-                       INNER JOIN {$wpdb->term_taxonomy} tag_t ON tag_t.term_taxonomy_id = tag_r.term_taxonomy_id
-                                                              AND tag_t.taxonomy = 'post_tag'
-                       INNER JOIN {$wpdb->terms} tag ON tag.term_id = tag_t.term_id)
-                   ON tag_r.object_id = p.ID
-            WHERE p.post_type = 'post'
-              AND p.post_status = 'publish'
-            ORDER BY p.ID
-        ");
-
-        $posts = [];
-
-        foreach ($rows as $row) {
-            $posts[$row->ID] = $posts[$row->ID] ?? (object) ['ID' => $row->ID, 'post_title' => $row->post_title, 'tag_names' => []];
-
-            if ($row->tag_name !== null) {
-                $posts[$row->ID]->tag_names[] = MclCommaInTags::replace(wp_specialchars_decode($row->tag_name, ENT_QUOTES));
+        if (!$post->serial) {
+            if ((int) $mcl_number != 1) {
+                $add('check', 'mcl_one_part', $post, 1);
             }
+
+            return;
         }
 
-        $groups = [
-            'name' => __('Name differs from the tag', 'media-consumption-log'),
-            'case' => __('Upper and lower case differ from the tag', 'media-consumption-log'),
-            'no_tag' => __('No tag', 'media-consumption-log'),
-            'separator' => sprintf(__('Separator "%s" is missing', 'media-consumption-log'), trim(self::get_other_separator())),
-            'spaces' => __('Spaces at the start, at the end or double', 'media-consumption-log'),
-        ];
-        $groups = array_map(fn($label) => ['label' => $label, 'posts' => []], $groups);
+        $from_title = MclTitle::clear_mcl_number($post->post_title);
 
-        foreach ($posts as $post) {
-            foreach (MclTitle::errors($post->post_title, $post->tag_names) as $error) {
-                $groups[$error]['posts'][] = (object) ((array) $post + ['new_title' => MclTitle::repair($post->post_title, $post->tag_names, $error)]);
-            }
+        if ($from_title !== null && $from_title != (int) $mcl_number && !in_array(MclTitle::unit_word($post->post_title), $multi_part_words, true)) {
+            $add('check', 'mcl_differs', $post, $from_title);
         }
-
-        return array_filter($groups, fn($group) => !empty($group['posts']));
     }
 
-    private static function get_posts_without_mcl_number()
+    /**
+     * Words like "Season" which mostly have more than one part in the serial posts with mcl_number
+     * ("Name - Season 2" with mcl_number 12), so "one part = 1" is not clear for them
+     *
+     * @param object[] $posts Posts of MclSettings::get_post_check
+     * @return string[]
+     */
+    private static function get_multi_part_words($posts)
+    {
+        $counts = [];
+
+        foreach ($posts as $post) {
+            $word = $post->serial && !$post->mcl_missing ? MclTitle::unit_word($post->post_title) : null;
+
+            if ($word !== null) {
+                $counts[$word][(int) $post->mcl_number > 1 ? 'more' : 'one'] = ($counts[$word][(int) $post->mcl_number > 1 ? 'more' : 'one'] ?? 0) + 1;
+            }
+        }
+
+        return array_keys(array_filter($counts, fn($count) => ($count['more'] ?? 0) > ($count['one'] ?? 0)));
+    }
+
+    /**
+     * Published posts of the monitored categories with problems, in groups which can be repaired automatically
+     * (MclSettings::repair_posts) and groups which must be repaired by hand. The title is only checked in serial
+     * categories (MclTitle::errors), the mcl_number in all monitored categories.
+     *
+     * @return array[] ['repairable' => groups, 'manual' => groups, 'check' => groups], all groups, also without posts.
+     *                 group: ['label' => string, 'posts' => [post, ...]]
+     *                 post: ID, post_title, tag_names, mcl_number (stored),
+     *                 new_value (repaired title or mcl_number in repairable groups, mcl_number from the title in check groups)
+     */
+    public static function get_post_check()
     {
         global $wpdb;
 
         $ids = self::get_all_monitored_category_ids();
 
-        if (empty($ids)) {
-            return [];
+        // One row per post, category and tag
+        $rows = [];
+
+        if (!empty($ids)) {
+            $rows = $wpdb->get_results("
+                SELECT DISTINCT p.ID, p.post_title, t.term_id AS cat_id, tag.name AS tag_name, m.meta_value AS mcl_number
+                FROM {$wpdb->posts} p
+                INNER JOIN {$wpdb->term_relationships} r ON r.object_id = p.ID
+                INNER JOIN {$wpdb->term_taxonomy} t ON t.term_taxonomy_id = r.term_taxonomy_id
+                                                   AND t.taxonomy = 'category'
+                                                   AND t.term_id IN (" . implode(',', $ids) . ")
+                LEFT JOIN ({$wpdb->term_relationships} tag_r
+                           INNER JOIN {$wpdb->term_taxonomy} tag_t ON tag_t.term_taxonomy_id = tag_r.term_taxonomy_id
+                                                                  AND tag_t.taxonomy = 'post_tag'
+                           INNER JOIN {$wpdb->terms} tag ON tag.term_id = tag_t.term_id)
+                       ON tag_r.object_id = p.ID
+                LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID
+                                             AND m.meta_key = '" . MclNumber::META_KEY . "'
+                WHERE p.post_type = 'post'
+                  AND p.post_status = 'publish'
+                ORDER BY p.ID
+            ");
         }
 
-        return $wpdb->get_results("
-            SELECT p.ID, p.post_title
-            FROM {$wpdb->posts} p
-            INNER JOIN {$wpdb->term_relationships} r ON r.object_id = p.ID
-            INNER JOIN {$wpdb->term_taxonomy} t ON t.term_taxonomy_id = r.term_taxonomy_id
-                                               AND t.taxonomy = 'category'
-                                               AND t.term_id IN (" . implode(',', $ids) . ")
-            LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID
-                                         AND m.meta_key = '" . MclNumber::META_KEY . "'
-            WHERE p.post_type = 'post'
-              AND p.post_status = 'publish'
-              AND (m.meta_value IS NULL OR TRIM(m.meta_value) = '')
-            ORDER BY p.ID
-        ");
+        $posts = [];
+
+        foreach ($rows as $row) {
+            $post = $posts[$row->ID] = $posts[$row->ID] ?? (object) ['ID' => $row->ID, 'post_title' => $row->post_title, 'tag_names' => [], 'serial' => false, 'mcl_missing' => true, 'mcl_number' => null];
+            $tag_name = $row->tag_name === null ? null : MclCommaInTags::replace(wp_specialchars_decode($row->tag_name, ENT_QUOTES));
+
+            if ($tag_name !== null && !in_array($tag_name, $post->tag_names, true)) {
+                $post->tag_names[] = $tag_name;
+            }
+
+            $post->serial = $post->serial || MclHelpers::is_monitored_serial_category($row->cat_id);
+            // An invalid mcl_number ("1.5", "-1", text) is handled like a missing one
+            $post->mcl_missing = $post->mcl_missing && !ctype_digit(trim((string) $row->mcl_number));
+            $post->mcl_number = trim((string) $row->mcl_number) === '' ? $post->mcl_number : $row->mcl_number;
+        }
+
+        $groups = [
+            'repairable' => [
+                'spaces' => __('Spaces at the start, at the end or double', 'media-consumption-log'),
+                'name' => __('Name differs from the tag', 'media-consumption-log'),
+                'case' => __('Upper and lower case differ from the tag', 'media-consumption-log'),
+                'mcl_number' => __('Posts without or with an invalid mcl_number', 'media-consumption-log'),
+            ],
+            'manual' => [
+                'separator' => sprintf(__('Separator "%s" is missing', 'media-consumption-log'), trim(self::get_other_separator())),
+                'no_tag' => __('No tag', 'media-consumption-log'),
+                'several_tags' => __('Name differs from the tags (several tags)', 'media-consumption-log'),
+                'mcl_number' => __('Posts without or with an invalid mcl_number, not clear from the title', 'media-consumption-log'),
+            ],
+            'check' => [
+                'mcl_differs' => __('mcl_number differs from the title', 'media-consumption-log'),
+                'mcl_one_part' => __('Non serial or recurring post with mcl_number other than 1', 'media-consumption-log'),
+            ],
+        ];
+        $groups = array_map(fn($part) => array_map(fn($label) => ['label' => $label, 'posts' => []], $part), $groups);
+        $add = function ($part, $group, $post, $new_value = null) use (&$groups) {
+            $groups[$part][$group]['posts'][] = (object) ['ID' => $post->ID, 'post_title' => $post->post_title, 'tag_names' => $post->tag_names, 'mcl_number' => $post->mcl_number, 'new_value' => $new_value];
+        };
+
+        $multi_part_words = self::get_multi_part_words($posts);
+
+        foreach ($posts as $post) {
+            if ($post->serial) {
+                foreach (MclTitle::errors($post->post_title, $post->tag_names) as $error) {
+                    $new_title = MclTitle::repair($post->post_title, $post->tag_names, $error);
+
+                    if ($new_title !== null) {
+                        $add('repairable', $error, $post, $new_title);
+                    } else {
+                        // Name or case with several tags, it's not clear which tag is the serial
+                        $add('manual', in_array($error, ['name', 'case'], true) ? 'several_tags' : $error, $post);
+                    }
+                }
+            }
+
+            if ($post->mcl_missing) {
+                // A post of a non serial or recurring category is one part, a serial only when it's clear from the title
+                $mcl_number = !$post->serial ? 1 : MclTitle::clear_mcl_number($post->post_title);
+
+                if ($mcl_number !== null && !in_array(MclTitle::unit_word($post->post_title), $multi_part_words, true)) {
+                    $add('repairable', 'mcl_number', $post, $mcl_number);
+                } else {
+                    $add('manual', 'mcl_number', $post);
+                }
+            } else {
+                self::check_mcl_number($post, $multi_part_words, $add);
+            }
+        }
+
+        // Also the groups without posts, so the page shows everything that is checked
+        return $groups;
     }
 }
