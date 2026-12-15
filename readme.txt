@@ -9,28 +9,29 @@ Stable tag: 3.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-This plugin helps you to keep track of the tv shows, movies, books, comics, games and other things you are consuming.
+Keep track of the TV shows, movies, books, comics, games and everything else you consume, with statistics and quick posting.
 
 
 == Description ==
 
-This plugin helps you to keep track of the tv shows, movies, books, comics, games and other things you are consuming.
+This plugin helps you to keep track of the TV shows, movies, books, comics, games and other things you are consuming. Every episode, chapter or game is a post, so your consumption log is also your blog.
 
-**This plugin uses categories and tags to track the serials and non serials. So please read the full description to learn how to use it.**
+**This plugin uses categories and tags to track your media. So please read the full description to learn how to use it.**
 
 **Here is a video, which gives you a quick overview of how to use this plugin:** [Media Consumption Log - Quick overview](https://www.youtube.com/watch?v=G961wXE22qQ)
 
-There are two kind of tracked categories:
+There are three kinds of monitored categories:
 
-* **Serials** are for tv shows, mangas and other things which have more than one part.
-* **Non serials** are for games or books which have only one part.
+* **Serials** are for TV shows, mangas and other things which have more than one numbered part (episodes, chapters).
+* **Recurring** categories are for things which come again and again but have no numbering.
+* **Non serials** are for games, books or movies which have only one part.
 
-Different serials and non serials are separated by the tag.
+The tag of a post says which serial, recurring thing or non serial it belongs to.
 
 = Status =
-The status page shows a list of all the serials and non serials. Serials are separated in running, complete or abandoned serials.
+The status page shows a list of all serials, recurring things and non serials. Serials are separated in running, complete and abandoned serials.
 
-To create a status page make a new site and add the shortcode "[mcl]" to it.
+To create a status page, make a new page and add the shortcode "[mcl]" to it.
 
 = Statistics =
 Contains the following statistics:
@@ -46,60 +47,61 @@ Contains the following statistics:
 * Most consumed
 * Milestones
 
-To create a statistics page make a new site and add the shortcode "[mcl-stats]" to it.
+To create a statistics page, make a new page and add the shortcode "[mcl-stats]" to it.
 
 = Quick Post =
-In Quick post you can easily create a new post for a running serial. Check the screenshots for example.
+In Quick Post you can create the next post of a running serial with one click, for example "Episode 13", "Episode 13 and 14" or "Episode 13 to X". The post is published right away. For recurring things a click opens the editor with title, tag and category already set. At the top of every category there is a form to start a new serial or add a non serial.
 
 = Serials Status =
-Here you can change the status of a serial to running, complete or abandoned. Complete and abandoned serials will not show up in Quick post and also will be separated on the status page.
+Here you can change the status of a serial to running, complete or abandoned, and you see the last post of every serial. Complete and abandoned serials don't show up in Quick Post and are listed separately on the status page.
 
 = Forgotten serials =
-Shows running serials which haven't got a new post in the last 91 days (The number of days can be changed in the settings).
+Shows running serials which haven't got a new post for some time (91 days by default, can be changed in the settings), with the last post, its date and the elapsed time.
 
 = Settings =
-Here you can change the options of the plugin. You also can rebuild the data and see if there is a post without mcl number in the monitored categories.
+Here you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). You can also rebuild the data, see posts without mcl_number and find posts whose title doesn't follow the naming scheme. Most errors in titles (extra spaces, a name that differs from the tag) can be repaired with one click.
 
 = How to use? =
 Here is an example how to use this plugin:
 
 1. Create the category "TV Shows".
-1. Add the created category in the Site Admin -> MCL -> Settings -> Monitored categories -> Series (You must enter the ID of the category).
+1. Add the ID of the category in the Site Admin -> MCL -> Settings -> Monitored categories -> Serials.
 1. Create a new post in the new category, with the title "Boston Legal - Episode S01E01" and the tag "Boston Legal".
 
-When you watched the second episode, you can go to the Site Admin -> MCL -> Quick Post and there you can see that their is an entry for Boston Legal. Also an link to post "Boston Legal - Episode S01E02". When you click it, it automatically creates an new empty post in the "TV Shows" category with the title "Boston Legal - Episode S01E02" and the tag "Boston Legal". When you want to add some text to the post you can click on "Edit before posting" and you are forwarded to the new post page where the title, tag and the category are already set.
+When you watched the second episode, go to the Site Admin -> MCL -> Quick Post. There is an entry for Boston Legal with a link for "Episode S01E02". When you click it, a new post with the title "Boston Legal - Episode S01E02", the tag "Boston Legal" and the category "TV Shows" is published. When you want to add some text, click on the edit link of the post in "Recently Published".
 
-The post title must contains the following parts:
+The post title must contain the following parts:
 
 Boston Legal - Episode S01E01
 
-* **Name**: "Boston Legal", should be the same as the tag.
+* **Name**: "Boston Legal", must be the same as the tag.
 * **Separator**: "-", can be changed in the MCL Settings.
 * **Status unit**: "Episode"
 * **Status**: "S01E01"
 
-In Quick Post you also can create a new serial. For each category at the beginning there are two text fields. Title and Text. When you set the title "Dexter - Episode S01E01" and publish it a new post is created with the set title, "Dexter" will be set as tag and the category will also be set.
- 
-= mcl_number =
-When a post is created in a monitored category, the custom field "mcl_number" is added. You can set the mcl_number manually or it is set automatically for you.
+You can also start a new serial in Quick Post. When you enter the title "Dexter - Episode S01E01" in the form of the category and publish it, a new post with this title is created, "Dexter" is set as tag and the category is also set.
 
-Here some examples how the automatically setting works:
+= Renaming a serial =
+Rename the tag of the serial (Posts -> Tags). After that, the posts of the serial show up in Settings -> Errors in titles, and "Repair all" changes their titles to the new name. The links (slugs) of the posts stay the same.
+
+= mcl_number =
+When a post is created in a monitored category, the custom field "mcl_number" is added. It is the number of consumed parts and is used for the statistics. You can set the mcl_number manually, otherwise it is set automatically:
 
 * Boston Legal - Episode S01E01 -> mcl_number set to 1
 * Boston Legal - Episode S01E01 and S01E02 -> mcl_number set to 2, because of the "and" keyword
 * Boston Legal - Episode S01E01 to S01E05 -> mcl_number set to 5, calculated because of the "to" keyword
 
-When you create a post like "Boston Legal - Season 1" you must manually set the mcl_number to 17 (Season 1 of Boston Legal has 17 episodes).
+When you create a post like "Boston Legal - Season 1", you must set the mcl_number manually to 17 (season 1 of Boston Legal has 17 episodes).
 
 The keywords "and" and "to" can be changed in the MCL Settings.
 
-You can also set it to 0. So the post will not be visible in the statistics. This is useful when you want to add something what you consumed before you started using the plugin.
+You can also set it to 0, then the post is not counted in the statistics. This is useful when you want to add something you consumed before you started using the plugin.
 
 = Other features =
-The plugin also support comma in tags. When you create a new tag with a comma, replace ", " with "--". It will automatically will be replaced in the frontend.
+The plugin also supports commas in tags. When you create a new tag with a comma, replace ", " with "--". It is automatically shown as ", " in the frontend.
 
 = Support =
-If you have a problem, question or suggestion please post it on the [plugins github page](https://github.com/hurik/wordpress-media-consumption-log) or write me an [email](mailto:andreas@giemza.net).
+If you have a problem, question or suggestion please post it on the [plugins GitHub page](https://github.com/hurik/wordpress-media-consumption-log) or write me an [email](mailto:andreas@giemza.net).
 
 = Third-party libraries =
 This plugin includes [Chart.js](https://www.chartjs.org/) 4.6.3 (MIT License, see js/vendor/chart.js-LICENSE.md) for the statistics charts.
@@ -109,17 +111,27 @@ This plugin includes [Chart.js](https://www.chartjs.org/) 4.6.3 (MIT License, se
 
 You can install this plugin directly from your WordPress dashboard:
 
-1. Go to the **Plugins** menu and click **Add New**.
+1. Go to the **Plugins** menu and click **Add Plugin**.
 2. Search for **Media Consumption Log**.
 3. Click **Install Now** next to the Media Consumption Log plugin.
 4. Activate the plugin.
 
-Alternatively, see the guide to [Manually Installing Plugins](https://codex.wordpress.org/Managing_Plugins#Manual_Plugin_Installation).
+Alternatively, see the guide to [manually installing plugins](https://wordpress.org/documentation/article/manage-plugins/#manual-upload-via-wordpress-admin).
 
 
 == Frequently Asked Questions ==
 
-No questions at the moment.
+= Why doesn't a serial show up in Quick Post? =
+
+Quick Post only shows running serials. Check the status of the serial in Serials Status and that its posts have a tag and are in a monitored serial category.
+
+= How do I rename a serial? =
+
+Rename its tag and repair the titles in Settings -> Errors in titles, see "Renaming a serial" in the description.
+
+= What happens with my data when I delete the plugin? =
+
+Nothing is deleted. Your posts, the settings and the status of the serials stay in the database, so you can install the plugin again without losing anything.
 
 
 == Screenshots ==
@@ -298,26 +310,14 @@ No questions at the moment.
 
 = 2.1.0 =
 * Added years and posts milestones
-* Improved MclData again! Improved size of mcl_data, which is saved in the options table (In my blog is was reduced by half, from 1 MB to 0,5 MB)
+* Improved MclData again! Smaller mcl_data in the options table (about half the size)
 * Fixed bugs when you install the plugin and there is no data
-
-Statistics of the improvements:
-
-* **Version 2.0.0:** 15 Queries, 2,337 seconds, 23,67 MB memory, 43,19 MB peak memory
-* **Version 2.1.0:** 15 Queries, 2,137 seconds, 20,04 MB memory, 40,67 MB peak memory
 
 = 2.0.0 =
 * Improved MclData! Query count and time highly reduced!
 * Added Milestones
 * Status, Quick Post and Forgotten now showing post with biggest number instead of last post
 * A lot of other improvements in the background
-
-My blog has 6153 post with 513 tags, in 10 monitored categories. 7 categories are for serials with 428 tags and 3 categories are for non serials with 106 tags (428 + 106 = 534 > 513, because some tags are used in more than one category!).
-
-Statistics of the improvements:
-
-* **Version 1.7.1:** 1021 Queries, 4,323 seconds, 30,22 MB memory, 33,16 MB peak memory
-* **Version 2.0.0:** 15 Queries, 2,337 seconds, 23,67 MB memory, 43,19 MB peak memory
 
 = 1.7.1 =
 * Added option for Average consumption development
