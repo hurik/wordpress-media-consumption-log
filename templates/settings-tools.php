@@ -20,9 +20,11 @@
 defined('ABSPATH') || exit;
 
 /**
- * Tab "Tools" of the settings page
+ * Tab "Tools" of the settings page, the result of "Rebuild data" is shown in #mcl_rebuild_result
  */
 ?>
 <h3><?php esc_html_e('Rebuild data', 'media-consumption-log'); ?></h3>
 <p class="description"><?php esc_html_e('Builds the saved data of the statistics, status and Quick Post again from the posts. Normally this happens automatically, it is only needed after changes directly in the database.', 'media-consumption-log'); ?></p>
 <p><input class="button button-primary mcl_css_rebuild_data" value="<?php esc_attr_e('Now!', 'media-consumption-log'); ?>" type="submit"></p>
+
+<div id="mcl_rebuild_result"></div>

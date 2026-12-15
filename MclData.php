@@ -74,6 +74,9 @@ defined('ABSPATH') || exit;
 class MclData
 {
 
+    // Measurements of the last build in this request (MclData::get_last_build)
+    private static $last_build = [];
+
     const OPTION_NAME = 'mcl_data';
 
     /**
@@ -116,12 +119,30 @@ class MclData
      */
     public static function update_data()
     {
+        $start = microtime(true);
         $data = self::build_data();
+        $built = microtime(true);
 
         // Not autoloaded, the data is only needed on the plugin pages
         update_option(self::OPTION_NAME, $data, false);
 
+        self::$last_build += [
+            'build_seconds' => $built - $start,
+            'save_seconds' => microtime(true) - $built,
+            'size' => strlen(serialize($data)),
+        ];
+
         return $data;
+    }
+
+    /**
+     * Measurements of the last build in this request, for "Rebuild data" in the settings
+     *
+     * @return array query_seconds, rows (from the database), build_seconds (with the query), save_seconds, size (bytes)
+     */
+    public static function get_last_build()
+    {
+        return self::$last_build;
     }
 
     /**
@@ -193,7 +214,9 @@ class MclData
                     'cat_non_serial' => false,
         ];
 
+        $start = microtime(true);
         $posts = empty($data->categories) ? [] : self::get_posts_with_data($data->categories);
+        self::$last_build = ['query_seconds' => microtime(true) - $start, 'rows' => count($posts)];
 
         if (empty($posts)) {
             return $data;

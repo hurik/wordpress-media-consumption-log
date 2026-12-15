@@ -222,16 +222,49 @@ class MclSettings
         return empty($ids) ? [] : get_categories(['hide_empty' => 0, 'include' => $ids]);
     }
 
+    // Rebuilds the data, answers with the measurements for the tab "Tools" (templates/settings-rebuild-result.php)
     public static function rebuild_data()
     {
+        global $wpdb;
+
         MclHelpers::check_ajax_permission();
 
-        MclData::update_data();
+        // Peak of the rebuild only, not of the whole request (PHP 8.2 or newer)
+        if (function_exists('memory_reset_peak_usage')) {
+            memory_reset_peak_usage();
+        }
 
-        $memory_usage = memory_get_usage();
-        $memory_limit = wp_convert_hr_to_bytes(WP_MEMORY_LIMIT);
+        $queries = get_num_queries();
+        $memory = memory_get_usage();
+        $usage = function_exists('getrusage') ? getrusage() : null;
+        $start = microtime(true);
 
-        printf(__("Rebuilding data done!\n\n%s queries in %s seconds.\n%s out of %s (%s%%) memory used.\nPeak memory usage %s.", 'media-consumption-log'), get_num_queries(), timer_stop(), size_format($memory_usage, 2), size_format($memory_limit, 2), round($memory_usage / $memory_limit * 100), size_format(memory_get_peak_usage(), 2));
+        $data = MclData::update_data();
+
+        $seconds = microtime(true) - $start;
+        $usage_after = $usage ? getrusage() : null;
+        $cpu = fn($u, $type) => $u["ru_{$type}.tv_sec"] + $u["ru_{$type}.tv_usec"] / 1000000;
+
+        MclHelpers::template('settings-rebuild-result', [
+            'seconds' => $seconds,
+            'build' => MclData::get_last_build(),
+            'tags' => count($data->tags ?? []),
+            'categories' => count($data->categories),
+            'queries' => get_num_queries() - $queries,
+            'memory_before' => $memory,
+            'memory_after' => memory_get_usage(),
+            'peak_memory' => memory_get_peak_usage(),
+            'peak_reset' => function_exists('memory_reset_peak_usage'),
+            'memory_limit' => wp_convert_hr_to_bytes(WP_MEMORY_LIMIT),
+            'php_memory_limit' => ini_get('memory_limit'),
+            'cpu_user' => $usage ? $cpu($usage_after, 'utime') - $cpu($usage, 'utime') : null,
+            'cpu_system' => $usage ? $cpu($usage_after, 'stime') - $cpu($usage, 'stime') : null,
+            'php_version' => PHP_VERSION,
+            'opcache' => function_exists('opcache_get_status') && (opcache_get_status(false)['opcache_enabled'] ?? false),
+            'max_execution_time' => ini_get('max_execution_time'),
+            'db_version' => $wpdb->db_server_info(),
+        ]);
+
         wp_die();
     }
 

@@ -91,3 +91,18 @@ div.anchor {
 .mcl_css_post_check_empty .dashicons {
     color:            #00a32a;
 }
+
+/* Measurements of "Rebuild data" in the tab "Tools" of the settings */
+.mcl_css_rebuild_result {
+    max-width:        700px;
+}
+
+.mcl_css_rebuild_result td:first-child {
+    width:            50%;
+}
+
+#mcl_rebuild_result .notice {
+    box-sizing:       border-box;
+    max-width:        700px;
+    margin:           0 0 10px 0;
+}

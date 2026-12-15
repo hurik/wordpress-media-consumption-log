@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.7.0
+Stable tag: 3.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -146,6 +146,9 @@ Nothing is deleted. Your posts, the settings and the status of the serials stay 
 
 
 == Changelog ==
+
+= 3.8.0 =
+* Tools: the result of "Rebuild data" is shown on the page instead of a popup, with more measurements (duration of reading, calculating and saving, posts read, size, queries, database server, memory, CPU time, PHP)
 
 = 3.7.0 =
 * Settings in tabs: General settings, Units, Post check and Tools (Rebuild data); the post check is only calculated in its tab

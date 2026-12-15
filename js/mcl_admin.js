@@ -75,7 +75,11 @@ jQuery(($) => {
         });
     });
 
-    $(".mcl_css_rebuild_data").on("click", () => request({action: "mcl_rebuild_data"}, stopLoading));
+    // The answer are the measurements of the rebuild (templates/settings-rebuild-result.php), shown below the button
+    $(".mcl_css_rebuild_data").on("click", () => request({action: "mcl_rebuild_data"}, (response) => {
+            $("#mcl_rebuild_result").html(response);
+            loading.removeClass("mcl_css_loading");
+        }));
 
     // Repair all posts of one group in "Post check", then show the result and load the page again
     $(".mcl_css_repair_posts").on("click", function () {
