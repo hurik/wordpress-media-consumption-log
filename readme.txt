@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.6.0
+Stable tag: 3.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,7 +59,7 @@ Here you can change the status of a serial to running, complete or abandoned, an
 Shows running serials which haven't got a new post for some time (91 days by default, can be changed in the settings), with the last post, its date and the elapsed time.
 
 = Settings =
-Here you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). You can also rebuild the data, and the post check finds posts without mcl_number and posts whose title doesn't follow the naming scheme. Most of them (missing mcl_number, extra spaces, a name that differs from the tag) can be repaired with one click, the rest is listed to repair by hand.
+The settings have four tabs. In "General settings" and "Units" you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). In "Tools" you can rebuild the data, and the post check finds posts without mcl_number and posts whose title doesn't follow the naming scheme. Most of them (missing mcl_number, extra spaces, a name that differs from the tag) can be repaired with one click, the rest is listed to repair by hand.
 
 = How to use? =
 Here is an example how to use this plugin:
@@ -146,6 +146,9 @@ Nothing is deleted. Your posts, the settings and the status of the serials stay 
 
 
 == Changelog ==
+
+= 3.7.0 =
+* Settings in tabs: General settings, Units, Post check and Tools (Rebuild data); the post check is only calculated in its tab
 
 = 3.6.0 =
 * Settings: "Posts without mcl_number" and "Errors in titles" combined to "Post check", split into automatically repairable and to repair manually, with tables

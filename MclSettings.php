@@ -24,6 +24,8 @@ class MclSettings
 {
 
     // Setting group name
+    // Admin page of the settings, see MclAdminHooks::admin_menu
+    const PAGE_SLUG = 'mcl-settings';
     const SETTINGS_GROUP = "mcl-settings-group";
     const SETTINGS_UNITS_GROUP = "mcl-settings-units-group";
     // Setting names
@@ -299,17 +301,39 @@ class MclSettings
             MclData::update_data();
         }
 
-        MclHelpers::template('settings', [
-            'fields' => [
-                'monitored_categories' => self::monitored_category_fields(),
-                'statistics' => self::statistics_fields(),
-                'forgotten' => self::forgotten_fields(),
-                'other' => self::other_fields(),
-                'units' => array_map(fn($category) => [self::SETTING_UNIT_PREFIX . $category->term_id, $category->name, self::get_unit_of_category($category), null], self::get_unit_categories()),
+        $tabs = [
+            'general' => __('General settings', 'media-consumption-log'),
+            'units' => __('Units', 'media-consumption-log'),
+            'post-check' => __('Post check', 'media-consumption-log'),
+            'tools' => __('Tools', 'media-consumption-log'),
+        ];
+        $tab = sanitize_key(wp_unslash($_GET['tab'] ?? ''));
+        $tab = isset($tabs[$tab]) ? $tab : 'general';
+
+        // Only the data of the active tab, the post check reads all posts
+        $tab_vars = [
+            'general' => fn() => [
+        'fields' => [
+            'monitored_categories' => self::monitored_category_fields(),
+            'statistics' => self::statistics_fields(),
+            'forgotten' => self::forgotten_fields(),
+            'other' => self::other_fields(),
+        ],
+        'categories_string' => MclHelpers::build_all_categories_string(get_categories(['hide_empty' => 0]), true),
             ],
-            'categories_string' => MclHelpers::build_all_categories_string(get_categories(['hide_empty' => 0]), true),
-            'has_serials' => !empty(self::get_monitored_categories_serials()),
-            'post_check' => self::get_post_check(),
+            'units' => fn() => [
+        'fields' => ['units' => array_map(fn($category) => [self::SETTING_UNIT_PREFIX . $category->term_id, $category->name, self::get_unit_of_category($category), null], self::get_unit_categories())],
+        'has_serials' => !empty(self::get_monitored_categories_serials()),
+            ],
+            'post-check' => fn() => ['post_check' => self::get_post_check()],
+            'tools' => fn() => [],
+        ];
+
+        MclHelpers::template('settings', [
+            'tabs' => $tabs,
+            'tab' => $tab,
+            'page_url' => admin_url('admin.php?page=' . self::PAGE_SLUG),
+            'tab_vars' => $tab_vars[$tab](),
         ]);
     }
 
