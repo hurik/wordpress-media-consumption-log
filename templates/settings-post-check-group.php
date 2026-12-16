@@ -20,7 +20,8 @@
 defined('ABSPATH') || exit;
 
 /**
- * One group of the section "Post check" in the settings: table of the posts, repair button when repairable.
+ * One group of the section "Post check" in the settings: table of the posts, repair button when repairable (both
+ * only shown when the group is opened).
  * A group without posts only shows that nothing was found.
  *
  * @var string $group_key  Key of the group, sent to MclSettings::repair_posts
@@ -43,7 +44,9 @@ $is_mcl_number = $group_key == 'mcl_number';
             <thead>
                 <tr>
                     <th><?php esc_html_e('Post', 'media-consumption-log'); ?></th>
+                    <th><?php esc_html_e('Date', 'media-consumption-log'); ?></th>
                     <th><?php esc_html_e('Tag', 'media-consumption-log'); ?></th>
+                    <th><?php esc_html_e('Category', 'media-consumption-log'); ?></th>
                     <?php if ($is_mcl_number) { ?>
                         <th><?php esc_html_e('mcl_number', 'media-consumption-log'); ?></th>
                     <?php } ?>
@@ -60,7 +63,9 @@ $is_mcl_number = $group_key == 'mcl_number';
                 <?php foreach ($group['posts'] as $post) { ?>
                     <tr>
                         <td><?php edit_post_link(esc_html($post->post_title === trim($post->post_title) ? $post->post_title : '"' . $post->post_title . '"'), "", "", $post->ID); ?></td>
+                        <td nowrap><?php echo esc_html(mysql2date(MclSettings::get_statistics_daily_date_format(), $post->post_date)); ?></td>
                         <td><?php echo esc_html(implode(", ", $post->tag_names)); ?></td>
+                        <td><?php echo esc_html(implode(", ", $post->cat_names)); ?></td>
                         <?php if ($is_mcl_number) { ?>
                             <td><?php echo $post->mcl_number === null ? '&ndash;' : esc_html('"' . $post->mcl_number . '"'); ?></td>
                         <?php } ?>
@@ -75,8 +80,8 @@ $is_mcl_number = $group_key == 'mcl_number';
                 <?php } ?>
             </tbody>
         </table>
+        <?php if ($repairable) { ?>
+            <input class="button mcl_css_repair_posts" group="<?php echo esc_attr($group_key); ?>" value="<?php echo esc_attr(sprintf(__('Repair all (%s)', 'media-consumption-log'), count($group['posts']))); ?>" type="submit">
+        <?php } ?>
     </details>
-    <?php if ($repairable) { ?>
-        <input class="button mcl_css_repair_posts" group="<?php echo esc_attr($group_key); ?>" value="<?php echo esc_attr(sprintf(__('Repair all (%s)', 'media-consumption-log'), count($group['posts']))); ?>" type="submit">
-    <?php } ?>
 </div>

@@ -545,7 +545,7 @@ class MclSettings
 
         if (!empty($ids)) {
             $rows = $wpdb->get_results("
-                SELECT DISTINCT p.ID, p.post_title, t.term_id AS cat_id, tag.term_id AS tag_id, tag.name AS tag_name, m.meta_value AS mcl_number
+                SELECT DISTINCT p.ID, p.post_title, p.post_date, t.term_id AS cat_id, tag.term_id AS tag_id, tag.name AS tag_name, m.meta_value AS mcl_number
                 FROM {$wpdb->posts} p
                 INNER JOIN {$wpdb->term_relationships} r ON r.object_id = p.ID
                 INNER JOIN {$wpdb->term_taxonomy} t ON t.term_taxonomy_id = r.term_taxonomy_id
@@ -565,13 +565,20 @@ class MclSettings
         }
 
         $posts = [];
+        $cat_names = [];
 
         foreach ($rows as $row) {
-            $post = $posts[$row->ID] = $posts[$row->ID] ?? (object) ['ID' => $row->ID, 'post_title' => $row->post_title, 'tag_names' => [], 'serial' => false, 'half_steps' => false, 'mcl_missing' => true, 'mcl_number' => null];
+            $post = $posts[$row->ID] = $posts[$row->ID] ?? (object) ['ID' => $row->ID, 'post_title' => $row->post_title, 'post_date' => $row->post_date, 'tag_names' => [], 'cat_names' => [], 'serial' => false, 'half_steps' => false, 'mcl_missing' => true, 'mcl_number' => null];
             $tag_name = $row->tag_name === null ? null : MclCommaInTags::replace(wp_specialchars_decode($row->tag_name, ENT_QUOTES));
 
             if ($tag_name !== null && !in_array($tag_name, $post->tag_names, true)) {
                 $post->tag_names[] = $tag_name;
+            }
+
+            $cat_name = $cat_names[$row->cat_id] ??= get_cat_name($row->cat_id);
+
+            if (!in_array($cat_name, $post->cat_names, true)) {
+                $post->cat_names[] = $cat_name;
             }
 
             $post->serial = $post->serial || MclHelpers::is_monitored_serial_category($row->cat_id);
@@ -601,7 +608,7 @@ class MclSettings
         ];
         $groups = array_map(fn($part) => array_map(fn($label) => ['label' => $label, 'posts' => []], $part), $groups);
         $add = function ($part, $group, $post, $new_value = null) use (&$groups) {
-            $groups[$part][$group]['posts'][] = (object) ['ID' => $post->ID, 'post_title' => $post->post_title, 'tag_names' => $post->tag_names, 'mcl_number' => $post->mcl_number, 'new_value' => $new_value];
+            $groups[$part][$group]['posts'][] = (object) ['ID' => $post->ID, 'post_title' => $post->post_title, 'post_date' => $post->post_date, 'tag_names' => $post->tag_names, 'cat_names' => $post->cat_names, 'mcl_number' => $post->mcl_number, 'new_value' => $new_value];
         };
 
         $multi_part_words = self::get_multi_part_words($posts);

@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.9.0
+Stable tag: 3.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,9 @@ Nothing is deleted. Your posts, the settings and the status of the serials stay 
 
 
 == Changelog ==
+
+= 3.9.1 =
+* Post check shows the date of the post and the category next to the tag, "Repair all" only shows when the group is opened
 
 = 3.9.0 =
 * New: Lists count every part when a post is saved, also with a range: "Chapter 1 to 30, 8.5, 16.5 and 24.5" = 33 (before every "and" counted 2)
