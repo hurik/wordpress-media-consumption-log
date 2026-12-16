@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.8.0
+Stable tag: 3.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,7 +59,7 @@ Here you can change the status of a serial to running, complete or abandoned, an
 Shows running serials which haven't got a new post for some time (91 days by default, can be changed in the settings), with the last post, its date and the elapsed time.
 
 = Settings =
-The settings have four tabs. In "General settings" and "Units" you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). In "Tools" you can rebuild the data, and the post check finds posts without mcl_number and posts whose title doesn't follow the naming scheme. Most of them (missing mcl_number, extra spaces, a name that differs from the tag) can be repaired with one click, the rest is listed to repair by hand.
+The settings have five tabs. In "General settings" and "Units" you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). In "Half steps" you choose the serials with half chapters (see mcl_number). In "Tools" you can rebuild the data, and the post check finds posts without mcl_number and posts whose title doesn't follow the naming scheme. Most of them (missing mcl_number, extra spaces, a name that differs from the tag) can be repaired with one click, the rest is listed to repair by hand.
 
 = How to use? =
 Here is an example how to use this plugin:
@@ -90,6 +90,11 @@ When a post is created in a monitored category, the custom field "mcl_number" is
 * Boston Legal - Episode S01E01 -> mcl_number set to 1
 * Boston Legal - Episode S01E01 and S01E02 -> mcl_number set to 2, because of the "and" keyword
 * Boston Legal - Episode S01E01 to S01E05 -> mcl_number set to 5, calculated because of the "to" keyword
+* Tower of God - Chapter 1 to 30, 8.5, 16.5 and 24.5 -> mcl_number set to 33, every part of a list counts, so bonus chapters can be added to a range
+
+Status, Serials Status and Quick Post always use the highest number of the title, in the last example chapter 30.
+
+Some serials have half chapters (for example "Chapter 12.5") again and again. Add them in Settings -> Half steps by choosing the category and the serial (a new serial needs one post first). For these serials "to" counts every half step ("Chapter 12 to 13" = 3: 12, 12.5 and 13) and Quick Post offers the next half step. All other serials only get whole numbers in Quick Post.
 
 When you create a post like "Boston Legal - Season 1", you must set the mcl_number manually to 17 (season 1 of Boston Legal has 17 episodes).
 
@@ -146,6 +151,13 @@ Nothing is deleted. Your posts, the settings and the status of the serials stay 
 
 
 == Changelog ==
+
+= 3.9.0 =
+* New: Lists count every part when a post is saved, also with a range: "Chapter 1 to 30, 8.5, 16.5 and 24.5" = 33 (before every "and" counted 2)
+* Status, Serials Status, Forgotten serials and Quick Post use the highest number of the title ("Chapter 1 to 7, 6.5" is chapter 7)
+* New: Settings tab "Half steps": serials with half chapters, chosen by category and serial, for them "to" counts every half step ("12 to 13" = 3) and Quick Post offers the next half step
+* Quick Post only shows half steps for the serials in "Half steps", the other serials only get whole numbers
+* Post check uses the half steps for the mcl_number from the title
 
 = 3.8.0 =
 * Tools: the result of "Rebuild data" is shown on the page instead of a popup, with more measurements (duration of reading, calculating and saving, posts read, size, queries, database server, memory, CPU time, PHP)

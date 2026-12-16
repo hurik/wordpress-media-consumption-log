@@ -28,6 +28,7 @@ class MclSettings
     const PAGE_SLUG = 'mcl-settings';
     const SETTINGS_GROUP = "mcl-settings-group";
     const SETTINGS_UNITS_GROUP = "mcl-settings-units-group";
+    const SETTINGS_HALF_STEPS_GROUP = "mcl-settings-half-steps-group";
     // Setting names
     const SETTING_MONITORED_CATEGORIES_SERIAL = "mcl_setting_monitored_categories_serials";
     const SETTING_MONITORED_CATEGORIES_RECURRING = "mcl_setting_monitored_categories_recurring";
@@ -43,6 +44,8 @@ class MclSettings
     const SETTING_OTHER_SEPARATOR = "mcl_setting_other_separator";
     const SETTING_OTHER_AND = "mcl_setting_other_and";
     const SETTING_OTHER_TO = "mcl_setting_other_to";
+    // Tag and category combinations which count half steps, ["<tag id>-<category id>", ...]
+    const SETTING_HALF_STEPS = "mcl_setting_half_steps";
     // Setting unit prefix
     const SETTING_UNIT_PREFIX = "mcl_unit_";
     // Default values
@@ -185,6 +188,58 @@ class MclSettings
         return (is_numeric($value) && $value >= 0) ? $value : '';
     }
 
+    /**
+     * Tag and category combinations which count half steps ("Chapter 12.5")
+     *
+     * @return string[] "<tag id>-<category id>"
+     */
+    public static function get_half_steps()
+    {
+        $value = get_option(self::SETTING_HALF_STEPS);
+
+        return is_array($value) ? $value : [];
+    }
+
+    // The tag counts half steps in the category: "to" counts every half step, Quick Post offers the next half step
+    public static function is_half_steps($tag_id, $cat_id)
+    {
+        return in_array($tag_id . '-' . $cat_id, self::get_half_steps(), true);
+    }
+
+    // A post with a tag and category which count half steps
+    public static function is_half_steps_post($post_id)
+    {
+        foreach (wp_get_post_tags($post_id, ['fields' => 'ids']) as $tag_id) {
+            foreach (wp_get_post_categories($post_id) as $cat_id) {
+                if (self::is_half_steps($tag_id, $cat_id)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // Serials of the tab "Half steps": the set ones, plus the one from the selects (add_tag, add_cat) or without the
+    // one of the remove button (remove)
+    public static function sanitize_half_steps($value)
+    {
+        $value = (array) $value;
+        $remove = $value['remove'] ?? '';
+        $cat_id = $value['add_cat'] ?? '';
+        $tag_id = $value['add_tag'] ?? '';
+
+        unset($value['add_tag'], $value['add_cat'], $value['remove']);
+
+        if (!empty($remove) && is_string($remove)) {
+            $value = array_filter($value, fn($item) => $item !== $remove);
+        } elseif (is_string($cat_id) && is_string($tag_id) && !empty($cat_id) && !empty($tag_id)) {
+            $value[] = (int) $tag_id . '-' . (int) $cat_id;
+        }
+
+        return array_values(array_unique(array_filter($value, fn($item) => is_string($item) && preg_match('/^\d+-\d+$/', $item))));
+    }
+
     // Setting page
     public static function register_settings()
     {
@@ -208,6 +263,8 @@ class MclSettings
         foreach ($settings as $setting => $sanitize_callback) {
             register_setting(self::SETTINGS_GROUP, $setting, $sanitize_callback);
         }
+
+        register_setting(self::SETTINGS_HALF_STEPS_GROUP, self::SETTING_HALF_STEPS, [self::class, 'sanitize_half_steps']);
 
         foreach (self::get_unit_categories() as $category) {
             register_setting(self::SETTINGS_UNITS_GROUP, self::SETTING_UNIT_PREFIX . $category->term_id, 'sanitize_text_field');
@@ -337,6 +394,7 @@ class MclSettings
         $tabs = [
             'general' => __('General settings', 'media-consumption-log'),
             'units' => __('Units', 'media-consumption-log'),
+            'half-steps' => __('Half steps', 'media-consumption-log'),
             'post-check' => __('Post check', 'media-consumption-log'),
             'tools' => __('Tools', 'media-consumption-log'),
         ];
@@ -357,6 +415,11 @@ class MclSettings
             'units' => fn() => [
         'fields' => ['units' => array_map(fn($category) => [self::SETTING_UNIT_PREFIX . $category->term_id, $category->name, self::get_unit_of_category($category), null], self::get_unit_categories())],
         'has_serials' => !empty(self::get_monitored_categories_serials()),
+            ],
+            'half-steps' => fn() => [
+        'serials' => self::get_half_step_serials(),
+        'categories' => get_categories(['hide_empty' => 0, 'include' => MclHelpers::ids(self::get_monitored_categories_serials()) ?: [0]]),
+        'tags' => self::get_serial_tags(),
             ],
             'post-check' => fn() => ['post_check' => self::get_post_check()],
             'tools' => fn() => [],
@@ -432,7 +495,7 @@ class MclSettings
             return;
         }
 
-        $from_title = MclTitle::clear_mcl_number($post->post_title);
+        $from_title = MclTitle::clear_mcl_number($post->post_title, $post->half_steps);
 
         if ($from_title !== null && $from_title != (int) $mcl_number && !in_array(MclTitle::unit_word($post->post_title), $multi_part_words, true)) {
             $add('check', 'mcl_differs', $post, $from_title);
@@ -482,7 +545,7 @@ class MclSettings
 
         if (!empty($ids)) {
             $rows = $wpdb->get_results("
-                SELECT DISTINCT p.ID, p.post_title, t.term_id AS cat_id, tag.name AS tag_name, m.meta_value AS mcl_number
+                SELECT DISTINCT p.ID, p.post_title, t.term_id AS cat_id, tag.term_id AS tag_id, tag.name AS tag_name, m.meta_value AS mcl_number
                 FROM {$wpdb->posts} p
                 INNER JOIN {$wpdb->term_relationships} r ON r.object_id = p.ID
                 INNER JOIN {$wpdb->term_taxonomy} t ON t.term_taxonomy_id = r.term_taxonomy_id
@@ -504,7 +567,7 @@ class MclSettings
         $posts = [];
 
         foreach ($rows as $row) {
-            $post = $posts[$row->ID] = $posts[$row->ID] ?? (object) ['ID' => $row->ID, 'post_title' => $row->post_title, 'tag_names' => [], 'serial' => false, 'mcl_missing' => true, 'mcl_number' => null];
+            $post = $posts[$row->ID] = $posts[$row->ID] ?? (object) ['ID' => $row->ID, 'post_title' => $row->post_title, 'tag_names' => [], 'serial' => false, 'half_steps' => false, 'mcl_missing' => true, 'mcl_number' => null];
             $tag_name = $row->tag_name === null ? null : MclCommaInTags::replace(wp_specialchars_decode($row->tag_name, ENT_QUOTES));
 
             if ($tag_name !== null && !in_array($tag_name, $post->tag_names, true)) {
@@ -512,6 +575,7 @@ class MclSettings
             }
 
             $post->serial = $post->serial || MclHelpers::is_monitored_serial_category($row->cat_id);
+            $post->half_steps = $post->half_steps || ($row->tag_id !== null && self::is_half_steps($row->tag_id, $row->cat_id));
             // An invalid mcl_number ("1.5", "-1", text) is handled like a missing one
             $post->mcl_missing = $post->mcl_missing && !ctype_digit(trim((string) $row->mcl_number));
             $post->mcl_number = trim((string) $row->mcl_number) === '' ? $post->mcl_number : $row->mcl_number;
@@ -558,7 +622,7 @@ class MclSettings
 
             if ($post->mcl_missing) {
                 // A post of a non serial or recurring category is one part, a serial only when it's clear from the title
-                $mcl_number = !$post->serial ? 1 : MclTitle::clear_mcl_number($post->post_title);
+                $mcl_number = !$post->serial ? 1 : MclTitle::clear_mcl_number($post->post_title, $post->half_steps);
 
                 if ($mcl_number !== null && !in_array(MclTitle::unit_word($post->post_title), $multi_part_words, true)) {
                     $add('repairable', 'mcl_number', $post, $mcl_number);
@@ -572,5 +636,98 @@ class MclSettings
 
         // Also the groups without posts, so the page shows everything that is checked
         return $groups;
+    }
+
+    /**
+     * Set serials for the tab "Half steps" with their posts and posts with a half step ("Chapter 12.5"), most half
+     * steps first
+     *
+     * @return object[] key ("<tag id>-<category id>"), tag_name, cat_name, posts, half_posts, checked
+     */
+    private static function get_half_step_serials()
+    {
+        global $wpdb;
+
+        $ids = MclHelpers::ids(self::get_monitored_categories_serials());
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        $rows = $wpdb->get_results("
+            SELECT p.post_title, t.term_id AS cat_id, tag.term_id AS tag_id, tag.name AS tag_name
+            FROM {$wpdb->posts} p
+            INNER JOIN {$wpdb->term_relationships} r ON r.object_id = p.ID
+            INNER JOIN {$wpdb->term_taxonomy} t ON t.term_taxonomy_id = r.term_taxonomy_id
+                                               AND t.taxonomy = 'category'
+                                               AND t.term_id IN (" . implode(',', $ids) . ")
+            INNER JOIN {$wpdb->term_relationships} tag_r ON tag_r.object_id = p.ID
+            INNER JOIN {$wpdb->term_taxonomy} tag_t ON tag_t.term_taxonomy_id = tag_r.term_taxonomy_id
+                                                   AND tag_t.taxonomy = 'post_tag'
+            INNER JOIN {$wpdb->terms} tag ON tag.term_id = tag_t.term_id
+            WHERE p.post_type = 'post'
+              AND p.post_status = 'publish'
+        ");
+
+        $half_steps = self::get_half_steps();
+        $serials = [];
+
+        foreach ($rows as $row) {
+            $key = $row->tag_id . '-' . $row->cat_id;
+            $serial = $serials[$key] = $serials[$key] ?? (object) [
+                        'key' => $key,
+                        'tag_name' => MclCommaInTags::replace(wp_specialchars_decode($row->tag_name, ENT_QUOTES)),
+                        'cat_name' => get_cat_name($row->cat_id),
+                        'posts' => 0,
+                        'half_posts' => 0,
+                        'checked' => in_array($key, $half_steps, true),
+            ];
+            $serial->posts++;
+            $serial->half_posts += preg_match('/\d\.5(?!\d)/', MclTitle::number_only($row->post_title)) ? 1 : 0;
+        }
+
+        // Set serials without posts in the category yet (a new serial)
+        foreach ($half_steps as $key) {
+            if (!isset($serials[$key])) {
+                [$tag_id, $cat_id] = explode('-', $key);
+                $tag = get_term((int) $tag_id, 'post_tag');
+                $serials[$key] = (object) [
+                            'key' => $key,
+                            'tag_name' => $tag && !is_wp_error($tag) ? MclCommaInTags::replace(wp_specialchars_decode($tag->name, ENT_QUOTES)) : "#{$tag_id}",
+                            'cat_name' => get_cat_name($cat_id),
+                            'posts' => 0,
+                            'half_posts' => 0,
+                            'checked' => true,
+                ];
+            }
+        }
+
+        $serials = array_filter($serials, fn($serial) => $serial->checked);
+        uasort($serials, fn($a, $b) => [$b->checked, $b->half_posts, $a->tag_name] <=> [$a->checked, $a->half_posts, $b->tag_name]);
+
+        return $serials;
+    }
+
+    /**
+     * Tags of the serial categories for the select of the tab "Half steps", sorted by name
+     *
+     * @return object[] tag_term_id, tag_name, cats (category ids of the serial categories)
+     */
+    private static function get_serial_tags()
+    {
+        $serial_ids = MclHelpers::ids(self::get_monitored_categories_serials());
+        $tags = [];
+
+        foreach (MclData::get_data()->tags ?? [] as $tag) {
+            $cats = array_values(array_intersect($tag->cats, $serial_ids));
+
+            if (!empty($cats)) {
+                $tags[] = (object) ['tag_term_id' => $tag->tag_term_id, 'tag_name' => $tag->tag_name, 'cats' => $cats];
+            }
+        }
+
+        usort($tags, fn($a, $b) => strnatcasecmp($a->tag_name, $b->tag_name));
+
+        return $tags;
     }
 }

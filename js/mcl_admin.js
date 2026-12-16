@@ -100,4 +100,15 @@ jQuery(($) => {
             loading.removeClass("mcl_css_loading");
         });
     });
+
+    // Tab "Half steps": the serial select only shows the tags of the chosen category
+    $("#mcl_half_steps_cat").on("change", function () {
+        const cat = $(this).val();
+
+        $("#mcl_half_steps_tag").val("").find("option[data-cats]").each(function () {
+            const other = cat !== "" && !$(this).data("cats").toString().split(",").includes(cat);
+
+            $(this).prop({hidden: other, disabled: other});
+        });
+    });
 });

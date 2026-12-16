@@ -27,7 +27,8 @@ class MclTitle
 {
 
     /**
-     * "Name - Chapter 12" => ["Name - ", "Chapter", "12"], "Name - 12" => ["Name - ", "12"]
+     * "Name - Chapter 12" => ["Name - ", "Chapter", "12"], "Name - 12" => ["Name - ", "12"]. The number is the highest
+     * number of the title: "Name - Chapter 1 to 7, 6.5" => ["Name - ", "Chapter", "7"], "Name - 5 and 6" => ["Name - ", "6"]
      *
      * @param string $title
      * @return string[] [name with separator, word, number] or [name with separator, number]
@@ -44,7 +45,57 @@ class MclTitle
             return [$first_part, $status];
         }
 
-        return [$first_part, $status_exploded[0], end($status_exploded)];
+        // Without separator the last word
+        if (count($title_exploded) < 2) {
+            return [$first_part, $status_exploded[0], end($status_exploded)];
+        }
+
+        $number = self::highest_number($status_exploded);
+
+        // Without word before the number ("5 and 6")
+        if (preg_match('!\d!', $status_exploded[0])) {
+            return [$first_part, $number];
+        }
+
+        return [$first_part, $status_exploded[0], $number];
+    }
+
+    // Number part with the highest number ("1", "to", "7,", "6.5" => "7"), the last one when there is no number
+    private static function highest_number($parts)
+    {
+        $highest = null;
+
+        foreach ($parts as $part) {
+            $part = rtrim($part, ',');
+
+            if (self::numbers($part) !== null && ($highest === null || self::compare_numbers(self::numbers($part), self::numbers($highest)) >= 0)) {
+                $highest = $part;
+            }
+        }
+
+        return $highest ?? rtrim(end($parts), ',');
+    }
+
+    // "12" => [12], "12.5" => [12.5], "S01E05" => [1, 5], "B6C41P07" => [6, 41, 7], null without number
+    private static function numbers($part)
+    {
+        return preg_match_all('!\d+(?:\.\d+)?!', $part, $matches) ? array_map('floatval', $matches[0]) : null;
+    }
+
+    // Number by number: [6, 42] is higher than [6, 41, 7], [1, 5] is lower than [1, 5, 1]
+    private static function compare_numbers($a, $b)
+    {
+        foreach ($a as $i => $number) {
+            if (!isset($b[$i])) {
+                return 1;
+            }
+
+            if ($number != $b[$i]) {
+                return $number <=> $b[$i];
+            }
+        }
+
+        return count($a) <=> count($b);
     }
 
     /**
@@ -90,7 +141,7 @@ class MclTitle
     }
 
     /**
-     * Compares the last number of the titles ("Name - S01E05" => 0105), titles without number count as newer
+     * Compares the highest number of the titles ("Name - S01E05" => 0105), titles without number count as newer
      *
      * @param string $new_title
      * @param string $old_title
@@ -101,8 +152,8 @@ class MclTitle
         $numbers = [];
 
         foreach ([$new_title, $old_title] as $title) {
-            $title_exploded = explode(" ", trim($title));
-            $number = end($title_exploded);
+            $parts = self::parse($title);
+            $number = end($parts);
             $numbers[] = !is_numeric($number) && preg_match('/[SEVCP]/', $number) ? preg_replace('/[SEVCP]/', '', $number) : $number;
         }
 
@@ -110,13 +161,21 @@ class MclTitle
     }
 
     /**
-     * Consumed count: "Name - 5" = 1, "Name - 5 and 6" = 2, "Name - 5 to 8" = 4, "S01E05 to S01E08" = 4
+     * Consumed count when a post is saved: like clear_mcl_number ("Name - 1 to 30, 8.5, 16.5 and 24.5" = 33), else
+     * "Name - 5 and 6" = 2, "Name - 5 to 8" = 4 (decimals rounded up), titles without number = 1
      *
      * @param string $title
+     * @param bool   $half_steps Tag and category count half steps (MclSettings::is_half_steps)
      * @return int|float Whole number, float only from ceil()
      */
-    public static function mcl_number($title)
+    public static function mcl_number($title, $half_steps = false)
     {
+        $clear = self::clear_mcl_number($title, $half_steps);
+
+        if ($clear !== null) {
+            return $clear;
+        }
+
         $title_exploded = explode(MclSettings::get_other_separator(), $title);
         $number = end($title_exploded);
 
@@ -213,14 +272,16 @@ class MclTitle
 
     /**
      * mcl_number only when it is clear from the title, for the automatic repair of the post check.
-     * Lists ("12, 12.5 and 13", "7, Omake and 8") count every part, a range "to" only counts when all numbers except
-     * the last are the same ("S01E01 to S01E08" = 8, but not "S01E20 to S02E02") and has no decimal numbers.
+     * Lists ("12, 12.5 and 13", "7, Omake and 8", "1 to 30, 8.5 and 16.5") count every part, a range "to" only counts
+     * when all numbers except the last are the same ("S01E01 to S01E08" = 8, but not "S01E20 to S02E02") and has no
+     * decimal numbers. With half steps every half step counts ("535 to 536" = 3, "536.5 to 538.5" = 5).
      * A title with one part counts 1 when it ends with a number ("Chapter 12"), "Complete" or "Oneshot" are not clear.
      *
      * @param string $title
+     * @param bool   $half_steps Tag and category count half steps (MclSettings::is_half_steps)
      * @return int|null null when it is not clear and has to be set by hand
      */
-    public static function clear_mcl_number($title)
+    public static function clear_mcl_number($title, $half_steps = false)
     {
         $part = self::last_part($title);
 
@@ -237,7 +298,7 @@ class MclTitle
         $count = 0;
 
         foreach ($items as $item) {
-            $item_count = str_contains($item, MclSettings::get_other_to()) ? self::range_count($item) : 1;
+            $item_count = str_contains($item, MclSettings::get_other_to()) ? self::range_count($item, $half_steps) : 1;
 
             if ($item_count === null) {
                 return null;
@@ -277,8 +338,9 @@ class MclTitle
         return $separator_position === false ? null : substr($clean, $separator_position + strlen(MclSettings::get_other_separator()));
     }
 
-    // "S01E01 to S01E08" = 8, null when the season differs, a side has no number or a number is a decimal
-    private static function range_count($range)
+    // "S01E01 to S01E08" = 8, null when the season differs, a side has no number or a number is a decimal.
+    // With half steps "535 to 536" = 3, null when a number is no whole or half number
+    private static function range_count($range, $half_steps)
     {
         $sides = explode(MclSettings::get_other_to(), $range);
 
@@ -288,8 +350,17 @@ class MclTitle
 
         [$from, $to] = [$from[0], $to[0]];
 
-        if (count($from) != count($to) || str_contains(implode('', $from) . implode('', $to), '.')) {
+        if (count($from) != count($to)) {
             return null;
+        }
+
+        $steps = $half_steps ? 2 : 1;
+
+        // Only whole numbers, with half steps also ".5"
+        foreach (array_merge($from, $to) as $number) {
+            if (fmod((float) $number * $steps, 1) != 0) {
+                return null;
+            }
         }
 
         // Same season, volume, ...: everything except the last number
@@ -297,7 +368,7 @@ class MclTitle
             return null;
         }
 
-        $count = (int) end($to) - (int) end($from) + 1;
+        $count = (int) round(((float) end($to) - (float) end($from)) * $steps) + 1;
 
         return $count > 0 ? $count : null;
     }

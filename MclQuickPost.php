@@ -270,17 +270,16 @@ class MclQuickPost
             return $title_text . " " . implode(" ❚ ", $links);
         }
 
-        $next = intval($last_number) + 1;
+        // Serials with half steps (tab "Half steps" of the settings): the next half step ("12" => "12.5", "12.5" => "13")
+        if (MclSettings::is_half_steps($tag->tag_term_id, $category->term_id)) {
+            $next = floor(floatval($last_number) * 2) / 2 + 0.5;
 
-        // Last number is a decimal like "12.5"
-        if (floatval($last_number) - floor(floatval($last_number)) != 0) {
             return $title_text . " " . self::next_post_links($tag, $category, $title_text, $next, $next . $and . ($next + 0.5), $next . $to, " X");
         }
 
-        $next_half = intval($last_number) + 0.5;
+        $next = intval($last_number) + 1;
 
-        return $title_text . " " . self::next_post_links($tag, $category, $title_text, $next, $next . $and . ($next + 1), $next . $to, " X")
-                . " ❚ " . self::next_post_links($tag, $category, $title_text, $next_half, $next_half . $and . ($next_half + 0.5), $next_half . $to, " X");
+        return $title_text . " " . self::next_post_links($tag, $category, $title_text, $next, $next . $and . ($next + 1), $next . $to, " X");
     }
 
     // Quick post links for the next number and the next two numbers, the "to" link opens the editor

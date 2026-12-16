@@ -45,7 +45,7 @@ class MclNumber
             return;
         }
 
-        $mcl_number = MclTitle::mcl_number(get_post($post_id)->post_title);
+        $mcl_number = MclTitle::mcl_number(get_post($post_id)->post_title, MclSettings::is_half_steps_post($post_id));
 
         update_post_meta($post_id, self::META_KEY, $mcl_number);
     }

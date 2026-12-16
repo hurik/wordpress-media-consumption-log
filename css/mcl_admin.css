@@ -106,3 +106,10 @@ div.anchor {
     max-width:        700px;
     margin:           0 0 10px 0;
 }
+
+/* Tab "Half steps" of the settings: the remove button at the end of the row */
+.mcl_css_half_steps_remove {
+    width:            1%;
+    text-align:       right;
+    white-space:      nowrap;
+}
