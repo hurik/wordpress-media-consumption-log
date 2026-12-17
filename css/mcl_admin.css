@@ -1,115 +1,104 @@
 /*
-  Copyright (C) 2014-2025 Andreas Giemza <andreas@giemza.net>
-
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License as published by
-  the Free Software Foundation; either version 2 of the License, or
-  (at your option) any later version.
-
-  This program is distributed in the hope that it will be useful,
-  but WITHOUT ANY WARRANTY; without even the implied warranty of
-  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  GNU General Public License for more details.
-
-  You should have received a copy of the GNU General Public License along
-  with this program; if not, write to the Free Software Foundation, Inc.,
-  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+  Media Consumption Log, Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
+  GPLv2 or later, see license.txt
 */
 
-div.anchor {
-    display:    block;
-    position:   relative;
-    top:        -32px;
-    visibility: hidden;
+/* Anchors of the admin pages below the admin bar */
+.wrap [id] {
+    scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 32px) + 10px);
 }
 
-@media screen and (max-width:782px) {
-    div.anchor {
-        display:    block;
-        position:   relative;
-        top:        -46px;
-        visibility: hidden;
-    }
-}
-
-@media screen and (max-width:600px) {
-    div.anchor {
-        display:    block;
-        position:   relative;
-        top:        0px;
-        visibility: hidden;
-    }
-}
-
+/* Overlay while an AJAX request runs */
 .mcl_css_loading {
-    position:   fixed;
-    z-index:    999999;
-    top:        0;
-    left:       0;
-    height:     100%;
-    width:      100%;
-    background: rgba( 255, 255, 255, .8 )
-        url('images/loading.gif')
-        50% 50%
-        no-repeat;
+    position: fixed;
+    z-index: 999999;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.8);
 }
 
-.mcl_css_complete {
-    cursor:     pointer;
+.mcl_css_loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    margin: -24px 0 0 -24px;
+    border: 4px solid #dcdcde;
+    border-top-color: var(--wp-admin-theme-color, #2271b1);
+    border-radius: 50%;
+    animation: mcl-spin 0.8s linear infinite;
 }
 
-.mcl_css_quick_post {
-    cursor:     pointer;
+@keyframes mcl-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
-/* Groups of the section "Post check" in the settings */
+/* Quick Post */
+.mcl_css_right {
+    text-align: right;
+}
+
+.mcl_css_serial th:first-child,
+.mcl_css_recurring th:first-child {
+    width: 1%;
+}
+
+.mcl_css_recurring td {
+    width: 49%;
+}
+
+/* Groups of the post check in the settings */
 .mcl_css_post_check_group {
-    margin:           0 0 12px 0;
-    padding:          8px 12px;
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border: 1px solid #c3c4c7;
     background-color: #ffffff;
-    border:           1px solid #c3c4c7;
 }
 
 .mcl_css_post_check_group summary {
-    cursor:           pointer;
-    padding:          4px 0;
+    cursor: pointer;
+    padding: 4px 0;
 }
 
 .mcl_css_post_check_group table {
-    margin:           8px 0;
+    margin: 8px 0;
 }
 
 .mcl_css_post_check_group .button {
-    margin:           4px 0;
+    margin: 4px 0;
 }
 
 /* Group without posts: only the label, greyed out with a check mark */
 .mcl_css_post_check_empty {
-    color:            #646970;
+    color: #646970;
 }
 
-.mcl_css_post_check_empty .dashicons {
-    color:            #00a32a;
+.mcl_css_post_check_empty .dashicons,
+.mcl_css_post_check_group td .dashicons {
+    color: #00a32a;
 }
 
 /* Measurements of "Rebuild data" in the tab "Tools" of the settings */
 .mcl_css_rebuild_result {
-    max-width:        700px;
+    max-width: 700px;
 }
 
 .mcl_css_rebuild_result td:first-child {
-    width:            50%;
+    width: 50%;
 }
 
 #mcl_rebuild_result .notice {
-    box-sizing:       border-box;
-    max-width:        700px;
-    margin:           0 0 10px 0;
+    box-sizing: border-box;
+    max-width: 700px;
+    margin: 0 0 10px;
 }
 
 /* Tab "Half steps" of the settings: the remove button at the end of the row */
 .mcl_css_half_steps_remove {
-    width:            1%;
-    text-align:       right;
-    white-space:      nowrap;
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
 }

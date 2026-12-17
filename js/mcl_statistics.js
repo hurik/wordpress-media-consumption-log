@@ -1,22 +1,9 @@
 /*
- Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
- 
- This program is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2 of the License, or
- (at your option) any later version.
- 
- This program is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- GNU General Public License for more details.
- 
- You should have received a copy of the GNU General Public License along
- with this program; if not, write to the Free Software Foundation, Inc.,
- 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ Media Consumption Log, Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
+ GPLv2 or later, see license.txt
  */
 
-// Statistic charts with Chart.js (js/vendor/chart.umd.min.js), the data comes from MclStatistics (js_params)
+// Charts of [mcl-stats] with Chart.js (js/vendor/chart.umd.min.js), the data comes from MclStatistics (mclStatistics)
 (() => {
     // Colors of Google Charts, which the plugin used before
     const COLORS = ['#3366cc', '#dc3912', '#ff9900', '#109618', '#990099', '#0099c6', '#dd4477', '#66aa00',
@@ -36,17 +23,10 @@
     };
 
     const numberFormat = new Intl.NumberFormat(document.documentElement.lang || undefined);
-
-    Chart.defaults.font.family = 'Arial, sans-serif';
-    Chart.defaults.font.size = 12;
-    Chart.defaults.color = '#222';
+    const totalFooter = (total) => `${mclStatistics.total}: ${numberFormat.format(total)}`;
 
     // No height limit, all categories are shown (mclPlotHeight makes the chart higher)
-    const legend = {
-        position: 'top',
-        maxHeight: 10000,
-        labels: {boxWidth: 12, boxHeight: 12}
-    };
+    const legend = {position: 'top', maxHeight: 10000, labels: {boxWidth: 12, boxHeight: 12}};
 
     // Canvas in the div of the page, the height of the div is the height of the chart
     const createCanvas = (id, height) => {
@@ -59,10 +39,7 @@
         container.style.position = 'relative';
         container.style.height = `${height}px`;
 
-        const canvas = document.createElement('canvas');
-        container.appendChild(canvas);
-
-        return canvas;
+        return container.appendChild(document.createElement('canvas'));
     };
 
     // The plot area keeps its height (options.plugins.mclPlotHeight), the legend gets the space it needs
@@ -98,10 +75,16 @@
         }
     };
 
-    // Rows: ["Date", categories..., "ROLE_ANNOTATION", "Total"], then [label, values..., total, total]
-    const drawBarChart = (json, id) => {
-        const [header, ...rows] = JSON.parse(json);
-        const plotHeight = rows.length * 15;
+    // One dataset per category: {labels: [...], values: [[category 1], [category 2], ...]}
+    const datasets = (data, options = {}) => mclStatistics.categories.map((name, c) => ({
+            label: name,
+            data: data.values[c],
+            backgroundColor: color(c),
+            ...options
+        }));
+
+    const drawBarChart = (data, id) => {
+        const plotHeight = data.labels.length * 15;
         const canvas = createCanvas(id, plotHeight + 100);
 
         if (!canvas) {
@@ -111,14 +94,7 @@
         new Chart(canvas, {
             type: 'bar',
             plugins: [totalLabels, fitHeight],
-            data: {
-                labels: rows.map((row) => String(row[0])),
-                datasets: header.slice(1, -2).map((name, c) => ({
-                        label: name,
-                        data: rows.map((row) => Number(row[c + 1])),
-                        backgroundColor: color(c)
-                    }))
-            },
+            data: {labels: data.labels.map(String), datasets: datasets(data)},
             options: {
                 indexAxis: 'y',
                 maintainAspectRatio: false,
@@ -129,11 +105,7 @@
                 plugins: {
                     legend,
                     mclPlotHeight: {height: plotHeight},
-                    tooltip: {
-                        callbacks: {
-                            footer: (items) => `${header[header.length - 1]}: ${numberFormat.format(items.reduce((sum, item) => sum + item.parsed.x, 0))}`
-                        }
-                    }
+                    tooltip: {callbacks: {footer: (items) => totalFooter(items.reduce((sum, item) => sum + item.parsed.x, 0))}}
                 },
                 scales: {
                     x: {stacked: true, beginAtZero: true},
@@ -143,37 +115,27 @@
         });
     };
 
-    // Rows: ["Date", categories..., "Total"], then [date, average of every category..., total average]
-    const drawAverageDevelopmentChart = (json, maxDelta) => {
-        const [header, ...rows] = JSON.parse(json);
+    // Stacked areas, data.totals is the average of all categories
+    const drawAverageChart = (data) => {
         const canvas = createCanvas('average_consumption_development_chart_div', 400);
 
-        if (!canvas || rows.length === 0) {
+        if (!canvas || data.labels.length === 0) {
             return;
         }
 
-        const totals = rows.map((row) => Number(row[row.length - 1]));
         const y = {stacked: true, beginAtZero: true};
 
         // Limit the y-axis to the last total + max delta, the first days fluctuate a lot
-        if (maxDelta > 0) {
-            y.max = Math.ceil(totals[totals.length - 1] + maxDelta);
+        if (mclStatistics.maxDelta > 0) {
+            y.max = Math.ceil(data.totals[data.totals.length - 1] + mclStatistics.maxDelta);
         }
 
         new Chart(canvas, {
             type: 'line',
             plugins: [fitHeight],
             data: {
-                labels: rows.map((row) => String(row[0])),
-                datasets: header.slice(1, -1).map((name, c) => ({
-                        label: name,
-                        data: rows.map((row) => Number(row[c + 1])),
-                        fill: true,
-                        backgroundColor: color(c),
-                        borderColor: color(c),
-                        borderWidth: 0.5,
-                        pointRadius: 0
-                    }))
+                labels: data.labels,
+                datasets: datasets(data, {fill: true, borderWidth: 0.5, pointRadius: 0}).map((dataset) => ({...dataset, borderColor: dataset.backgroundColor}))
             },
             options: {
                 maintainAspectRatio: false,
@@ -182,11 +144,7 @@
                 plugins: {
                     legend,
                     mclPlotHeight: {height: 260},
-                    tooltip: {
-                        callbacks: {
-                            footer: (items) => `${header[header.length - 1]}: ${numberFormat.format(totals[items[0].dataIndex])}`
-                        }
-                    }
+                    tooltip: {callbacks: {footer: (items) => totalFooter(data.totals[items[0].dataIndex])}}
                 },
                 scales: {
                     x: {ticks: {maxRotation: 45, minRotation: 45, autoSkipPadding: 10}, grid: {display: false}},
@@ -196,17 +154,18 @@
         });
     };
 
-    const drawCharts = () => {
-        drawBarChart(js_params.daily, 'daily_chart_div');
-        drawBarChart(js_params.monthly, 'monthly_chart_div');
-        drawBarChart(js_params.yearly, 'yearly_chart_div');
-        drawBarChart(js_params.hourly, 'hourly_chart_div');
-        drawAverageDevelopmentChart(js_params.average, parseFloat(JSON.parse(js_params.average_max_delta)));
+    const draw = () => {
+        Chart.defaults.font.family = 'Arial, sans-serif';
+        Chart.defaults.font.size = 12;
+        Chart.defaults.color = '#222';
+
+        ['daily', 'hourly', 'monthly', 'yearly'].forEach((chart) => drawBarChart(mclStatistics.charts[chart], `${chart}_chart_div`));
+        drawAverageChart(mclStatistics.charts.average);
     };
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', drawCharts);
+        document.addEventListener('DOMContentLoaded', draw);
     } else {
-        drawCharts();
+        draw();
     }
 })();

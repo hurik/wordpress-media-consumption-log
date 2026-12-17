@@ -1,0 +1,192 @@
+<?php
+
+/*
+  Media Consumption Log, Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
+  GPLv2 or later, see license.txt
+ */
+
+defined('ABSPATH') || exit;
+
+// Admin menu, assets, database table, post list and editor
+class MclAdmin
+{
+
+    // Admin pages and AJAX actions are only for administrators
+    const CAPABILITY = 'manage_options';
+    // Nonce of the AJAX requests (js/mcl_admin.js)
+    const NONCE = 'mcl_admin';
+    // Main menu entry, its page is Quick Post
+    const MENU_SLUG = 'mcl-quick-post';
+    const DB_VERSION = 2;
+    const DB_VERSION_OPTION = 'mcl_db_version';
+
+    private static $page_hooks = [];
+
+    // Table of the serial status, also used to update older tables (dbDelta)
+    public static function install(): void
+    {
+        global $wpdb;
+
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+        dbDelta("CREATE TABLE {$wpdb->prefix}" . MclData::STATUS_TABLE . " (
+            tag_id bigint(20) unsigned NOT NULL,
+            cat_id bigint(20) unsigned NOT NULL,
+            status tinyint(1) NOT NULL,
+            PRIMARY KEY  (tag_id,cat_id)
+        ) {$wpdb->get_charset_collate()};");
+
+        update_option(self::DB_VERSION_OPTION, self::DB_VERSION);
+    }
+
+    public static function admin_init(): void
+    {
+        $db_version = (int) get_option(self::DB_VERSION_OPTION);
+
+        if ($db_version != self::DB_VERSION) {
+            // Version 1 (until plugin version 1.2.0) had the table mcl_complete with the column complete
+            if ($db_version == 1) {
+                global $wpdb;
+
+                $table = $wpdb->prefix . MclData::STATUS_TABLE;
+                $wpdb->query("RENAME TABLE `{$wpdb->prefix}mcl_complete` TO `{$table}`");
+                $wpdb->query("ALTER TABLE `{$table}` CHANGE `complete` `status` TINYINT(1) NOT NULL");
+            }
+
+            self::install();
+        }
+
+        MclSettings::register();
+    }
+
+    public static function admin_menu(): void
+    {
+        $pages = [
+            self::MENU_SLUG => [__('Quick Post', 'media-consumption-log'), ['MclQuickPost', 'page']],
+            'mcl-serials-status' => [__('Serials Status', 'media-consumption-log'), ['MclSerialsStatus', 'page']],
+            'mcl-forgotten' => [__('Forgotten serials', 'media-consumption-log'), ['MclForgotten', 'page']],
+            MclSettingsPage::SLUG => [__('Settings', 'media-consumption-log'), ['MclSettingsPage', 'page']],
+        ];
+
+        add_menu_page('MCL', 'MCL', self::CAPABILITY, self::MENU_SLUG);
+
+        foreach ($pages as $slug => [$title, $callback]) {
+            self::$page_hooks[] = add_submenu_page(self::MENU_SLUG, "MCL - {$title}", $title, self::CAPABILITY, $slug, $callback);
+        }
+    }
+
+    public static function enqueue_assets($hook): void
+    {
+        if (!in_array($hook, self::$page_hooks, true)) {
+            return;
+        }
+
+        MclHtml::enqueue(true);
+        wp_enqueue_style('mcl-admin', MCL_URL . 'css/mcl_admin.css', ['mcl'], MCL_VERSION);
+        wp_enqueue_script('mcl-admin', MCL_URL . 'js/mcl_admin.js', [], MCL_VERSION, ['in_footer' => true]);
+        wp_localize_script('mcl-admin', 'mclAdmin', [
+            'nonce' => wp_create_nonce(self::NONCE),
+            'titleEmpty' => __('Title can\'t be empty!', 'media-consumption-log'),
+            'repairConfirm' => __('Repair all posts in this list?', 'media-consumption-log'),
+        ]);
+    }
+
+    public static function admin_bar_menu(WP_Admin_Bar $admin_bar): void
+    {
+        if (current_user_can(self::CAPABILITY)) {
+            $admin_bar->add_menu([
+                'parent' => 'new-content',
+                'id' => 'mcl_admin_bar_button',
+                'title' => __('Quick Post', 'media-consumption-log'),
+                'href' => admin_url('admin.php?page=' . self::MENU_SLUG),
+            ]);
+        }
+    }
+
+    // Column mcl_number after the title
+    public static function posts_columns(array $columns): array
+    {
+        return array_slice($columns, 0, 2, true) + [MclData::META_KEY => MclData::META_KEY] + array_slice($columns, 2, null, true);
+    }
+
+    public static function posts_custom_column($column, $post_id): void
+    {
+        if ($column == MclData::META_KEY) {
+            echo esc_html(get_post_meta($post_id, MclData::META_KEY, true));
+        }
+    }
+
+    public static function posts_column_style(): void
+    {
+        echo '<style>.column-mcl_number { width: 5%; }</style>';
+    }
+
+    // The editor creates the new post (auto draft) right away, it gets the category and tag of the Quick Post link
+    public static function load_post_new(): void
+    {
+        add_action('wp_insert_post', [self::class, 'prepare_new_post']);
+    }
+
+    public static function prepare_new_post($post_id): void
+    {
+        remove_action('wp_insert_post', [self::class, 'prepare_new_post']);
+
+        if (isset($_GET['category'])) {
+            wp_set_post_categories($post_id, [absint($_GET['category'])]);
+        }
+
+        if (isset($_GET['tag']) && term_exists(absint($_GET['tag']), 'post_tag')) {
+            wp_set_post_tags($post_id, [absint($_GET['tag'])]);
+        }
+
+        add_post_meta($post_id, MclData::META_KEY, '', true);
+    }
+
+    // Custom field mcl_number for the posts of monitored categories
+    public static function load_post(): void
+    {
+        $post_id = absint($_GET['post'] ?? 0);
+
+        if ($post_id && !metadata_exists('post', $post_id, MclData::META_KEY)) {
+            foreach (wp_get_post_categories($post_id) as $cat_id) {
+                if (MclSettings::type($cat_id) !== null) {
+                    add_post_meta($post_id, MclData::META_KEY, '', true);
+                    break;
+                }
+            }
+        }
+    }
+
+    public static function check_page_permission(): void
+    {
+        if (!current_user_can(self::CAPABILITY)) {
+            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'media-consumption-log'));
+        }
+    }
+
+    // Every AJAX request needs the nonce and the capability of the admin pages, the answers are JSON
+    public static function check_ajax_permission(): void
+    {
+        if (!check_ajax_referer(self::NONCE, 'nonce', false) || !current_user_can(self::CAPABILITY)) {
+            wp_send_json_error(__('You do not have sufficient permissions to access this page.', 'media-consumption-log'), 403);
+        }
+    }
+
+    // Start of an admin page: "Media Consumption Log - Quick Post", the page ends with </div>
+    public static function page_start(string $title): void
+    {
+        echo '<div class="wrap">', "\n", '<h2>Media Consumption Log - ', esc_html($title), '</h2>';
+    }
+
+    public static function nothing_here(string $title): void
+    {
+        self::page_start($title);
+        echo '<p><strong>', esc_html__('Nothing here yet!', 'media-consumption-log'), '</strong></p></div>';
+    }
+
+    // End of a page with the loading animation of the AJAX requests and the back to top button
+    public static function page_end(): void
+    {
+        echo '<div id="mcl_loading"></div>', MclHtml::back_to_top(), '</div>';
+    }
+}

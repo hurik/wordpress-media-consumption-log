@@ -1,35 +1,27 @@
 /*
- Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
- 
- This program is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2 of the License, or
- (at your option) any later version.
- 
- This program is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- GNU General Public License for more details.
- 
- You should have received a copy of the GNU General Public License along
- with this program; if not, write to the Free Software Foundation, Inc.,
- 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ Media Consumption Log, Copyright (C) 2014-2026 Andreas Giemza <andreas@giemza.net>
+ GPLv2 or later, see license.txt
  */
 
-jQuery(($) => {
-    const offset = 200;
-    const button = $(".mcl_css_back_to_top");
+// Back to top button (MclHtml::back_to_top), visible after scrolling down a bit
+(() => {
+    const init = () => {
+        const button = document.querySelector('.mcl_css_back_to_top');
 
-    $(window).on("scroll", () => {
-        if ($(window).scrollTop() > offset) {
-            button.fadeIn();
-        } else {
-            button.fadeOut();
+        if (!button) {
+            return;
         }
-    });
 
-    button.on("click", () => {
-        $(window).scrollTop(0);
-        button.fadeOut();
-    });
-});
+        const update = () => button.classList.toggle('mcl_css_visible', window.scrollY > 200);
+
+        window.addEventListener('scroll', update, {passive: true});
+        button.addEventListener('click', () => window.scrollTo(0, 0));
+        update();
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();

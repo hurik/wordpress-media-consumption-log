@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.9.1
+Stable tag: 4.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,7 +59,7 @@ Here you can change the status of a serial to running, complete or abandoned, an
 Shows running serials which haven't got a new post for some time (91 days by default, can be changed in the settings), with the last post, its date and the elapsed time.
 
 = Settings =
-The settings have five tabs. In "General settings" and "Units" you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). In "Half steps" you choose the serials with half chapters (see mcl_number). In "Tools" you can rebuild the data, and the post check finds posts without mcl_number and posts whose title doesn't follow the naming scheme. Most of them (missing mcl_number, extra spaces, a name that differs from the tag) can be repaired with one click, the rest is listed to repair by hand.
+The settings have five tabs. In "General settings" and "Units" you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). In "Half steps" you choose the serials with half chapters (see mcl_number). The "Post check" finds posts without mcl_number and posts whose title doesn't follow the naming scheme. Most of them (missing mcl_number, extra spaces, a name that differs from the tag) can be repaired with one click, the rest is listed to repair by hand. In "Tools" you can rebuild the data.
 
 = How to use? =
 Here is an example how to use this plugin:
@@ -111,6 +111,9 @@ If you have a problem, question or suggestion please post it on the [plugins Git
 = Third-party libraries =
 This plugin includes [Chart.js](https://www.chartjs.org/) 4.6.3 (MIT License, see js/vendor/chart.js-LICENSE.md) for the statistics charts.
 
+= Development =
+Since version 2.8.7 the plugin is developed with the help of [Claude](https://claude.ai) (Anthropic).
+
 
 == Installation ==
 
@@ -136,7 +139,7 @@ Rename its tag and repair the titles in Settings -> Post check, see "Renaming a 
 
 = What happens with my data when I delete the plugin? =
 
-Nothing is deleted. Your posts, the settings and the status of the serials stay in the database, so you can install the plugin again without losing anything.
+Only the saved data of the lists and statistics (option mcl_data) is removed, the plugin builds it again from the posts. Your posts, the settings and the status of the serials stay in the database, so you can install the plugin again without losing anything.
 
 
 == Screenshots ==
@@ -151,6 +154,22 @@ Nothing is deleted. Your posts, the settings and the status of the serials stay 
 
 
 == Changelog ==
+
+= 4.0.0 =
+* Rewritten from scratch with the same features, existing installations keep working: same settings, status table, mcl_number fields, shortcodes and admin pages
+* Less code and files: one class per page in the folder includes, no templates, admin JavaScript and the back to top button without jQuery, loading animation without image
+* The saved data is less than half as big (compact JSON) and the rebuild needs about a third of the memory, the posts are read one by one
+* The data is rebuilt only once per request, also when many posts are changed at once (bulk edit)
+* Ranges and averages of the statistics are calculated when the page is shown, no daily rebuild anymore
+* The data is also updated for posts saved in the block editor (REST API) or published by cron, when a post is moved out of a monitored category and when a tag is renamed or deleted
+* Fixed: A post with several tags or in several monitored categories counted more than once in the statistics and milestones
+* Fixed: A renamed category was shown with its old name until the next rebuild
+* Fixed: "&" in category names of the chart legends, link to the category with the tag filter for plain permalinks
+* Fixed: Only recurring categories showed "Nothing here yet!"
+* Fixed: Large data with umlauts caused a PHP notice of WordPress when it was saved
+* Half steps tab only reads the posts of the set serials
+* Post check: "mcl_number differs from the title" is split into "lower than calculated from the title" and "higher than calculated from the title"
+* Uninstall removes only the saved data (mcl_data), the settings and the status of the serials stay
 
 = 3.9.1 =
 * Post check shows the date of the post and the category next to the tag, "Repair all" only shows when the group is opened
