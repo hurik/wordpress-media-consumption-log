@@ -46,11 +46,19 @@ class MclPostCheck
 
                     if ($new_title !== null) {
                         $add('repairable', $error, $post, $new_title);
-                    } else {
-                        // Name or case with several tags, it's not clear which tag is the serial
-                        $add('manual', in_array($error, ['name', 'case'], true) ? 'several_tags' : $error, $post);
+                    } elseif (!in_array($error, ['name', 'case'], true)) {
+                        // Name or case with several tags can't be repaired, the post is listed in "several_tags"
+                        $add('manual', $error, $post);
                     }
                 }
+            }
+
+            if (count($post->tag_names) >= 2) {
+                $add('manual', 'several_tags', $post);
+            }
+
+            if (count($post->cat_names) >= 2) {
+                $add('manual', 'several_cats', $post);
             }
 
             $unclear = in_array(MclTitle::unit_word($post->post_title), $multi_part_words, true);
@@ -105,7 +113,8 @@ class MclPostCheck
             'manual' => [
                 'separator' => sprintf(__('Separator "%s" is missing', 'media-consumption-log'), trim(MclSettings::keyword('other_separator'))),
                 'no_tag' => __('No tag', 'media-consumption-log'),
-                'several_tags' => __('Name differs from the tags (several tags)', 'media-consumption-log'),
+                'several_tags' => __('Posts with two or more tags', 'media-consumption-log'),
+                'several_cats' => __('Posts with two or more monitored categories', 'media-consumption-log'),
                 'mcl_number' => __('Posts without or with an invalid mcl_number, not clear from the title', 'media-consumption-log'),
             ],
             'check' => [

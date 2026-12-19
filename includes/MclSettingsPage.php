@@ -304,7 +304,7 @@ class MclSettingsPage
         $post_check = MclPostCheck::run();
         $parts = [
             'repairable' => [__('Automatically repairable', 'media-consumption-log'), null],
-            'manual' => [__('Repair manually', 'media-consumption-log'), __('Open the post with its link and correct the title or the tag.', 'media-consumption-log')],
+            'manual' => [__('Repair manually', 'media-consumption-log'), __('Open the post with its link and correct the title, the tags or the categories.', 'media-consumption-log')],
             'check' => [__('To check', 'media-consumption-log'), __('These posts can be correct (for example extra chapters within "to"), but are worth a look. A mcl_number of 0 is not listed, it hides a post from the statistics.', 'media-consumption-log')],
         ];
         ?>

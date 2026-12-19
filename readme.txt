@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.0.2
+Stable tag: 4.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,7 +59,7 @@ Here you can change the status of a serial to running, complete or abandoned, an
 Shows running serials which haven't got a new post for some time (91 days by default, can be changed in the settings), with the last post, its date and the elapsed time.
 
 = Settings =
-The settings have five tabs. In "General settings" and "Units" you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). In "Half steps" you choose the serials with half chapters (see mcl_number). The "Post check" finds posts without mcl_number and posts whose title doesn't follow the naming scheme. Most of them (missing mcl_number, extra spaces, a name that differs from the tag) can be repaired with one click, the rest is listed to repair by hand. In "Tools" you can rebuild the data.
+The settings have five tabs. In "General settings" and "Units" you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). In "Half steps" you choose the serials with half chapters (see mcl_number). The "Post check" finds posts without mcl_number, posts whose title doesn't follow the naming scheme and posts with two or more tags or monitored categories. Most of them (missing mcl_number, extra spaces, a name that differs from the tag) can be repaired with one click, the rest is listed to repair by hand. In "Tools" you can rebuild the data.
 
 = How to use? =
 Here is an example how to use this plugin:
@@ -154,6 +154,10 @@ Only the saved data of the lists and statistics (option mcl_data) is removed, th
 
 
 == Changelog ==
+
+= 4.1.0 =
+* Post check: new groups "Posts with two or more tags" and "Posts with two or more monitored categories" (repair manually)
+* Post check: "Name differs from the tags (several tags)" removed, these posts are listed in "Posts with two or more tags"
 
 = 4.0.2 =
 * Settings: every tab shows its name as heading, so there is more space between the tabs and the content
