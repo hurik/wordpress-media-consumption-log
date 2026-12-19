@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.0.0
+Stable tag: 4.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -154,6 +154,11 @@ Only the saved data of the lists and statistics (option mcl_data) is removed, th
 
 
 == Changelog ==
+
+= 4.0.1 =
+* Fixed: The letter links of Quick Post and Serials Status jumped too far down, the height of the admin bar was counted twice. The row of the letter now starts directly below the admin bar
+* Fixed: The category links of the admin pages (also Forgotten serials) left too much space below the admin bar
+* The letter anchors of the status shortcode are on the table row too
 
 = 4.0.0 =
 * Rewritten from scratch with the same features, existing installations keep working: same settings, status table, mcl_number fields, shortcodes and admin pages

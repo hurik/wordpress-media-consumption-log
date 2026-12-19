@@ -218,8 +218,8 @@ class MclQuickPost
             <tbody>
                 <?php foreach ($letters as $letter => $entries) { ?>
                     <?php foreach ($entries as $i => $entry) { ?>
-                        <tr>
-                            <th nowrap valign="top"><?php if ($i == 0) { ?><div id="<?php echo esc_attr($anchor . '-' . strtolower($letter)); ?>"><?php echo esc_html($letter); ?></div><?php } ?></th>
+                        <tr<?php if ($i == 0) { ?> id="<?php echo esc_attr($anchor . '-' . strtolower($letter)); ?>"<?php } ?>>
+                            <th nowrap valign="top"><?php if ($i == 0) { echo esc_html($letter); } ?></th>
                             <?php echo $cells($entry); ?>
                         </tr>
                     <?php } ?>

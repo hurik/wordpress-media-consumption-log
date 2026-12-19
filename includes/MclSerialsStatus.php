@@ -127,8 +127,8 @@ class MclSerialsStatus
                 <?php foreach ($letters as $letter => $entries) { ?>
                     <?php foreach ($entries as $i => $entry) { ?>
                         <?php $tag = $data->tags[$entry->tag]; ?>
-                        <tr>
-                            <th nowrap valign="top"><?php if ($i == 0) { ?><div id="<?php echo esc_attr($anchor_prefix . strtolower($letter)); ?>"><?php echo esc_html($letter); ?></div><?php } ?></th>
+                        <tr<?php if ($i == 0) { ?> id="<?php echo esc_attr($anchor_prefix . strtolower($letter)); ?>"<?php } ?>>
+                            <th nowrap valign="top"><?php if ($i == 0) { echo esc_html($letter); } ?></th>
                             <td><a href="<?php echo esc_url($tag->link); ?>" title="<?php echo esc_attr($tag->name); ?>"><?php echo esc_html($tag->name); ?></a></td>
                             <td nowrap><a href="<?php echo esc_url($entry->link); ?>" title="<?php echo esc_attr($entry->title); ?>"><?php echo esc_html(MclTitle::last_consumed($entry->title)); ?></a></td>
                             <td nowrap><?php echo esc_html(mysql2date($date_format, $entry->date)); ?></td>

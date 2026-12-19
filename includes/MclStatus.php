@@ -165,13 +165,11 @@ class MclStatus
                         $name = esc_html($tag->name);
                         $post_link = '<a href="' . esc_url($entry->link) . '" title="' . esc_attr($entry->title) . '">';
 
-                        echo '<tr><th nowrap>';
-
                         if ($i == 0) {
-                            echo '<div id="', esc_attr($anchor_prefix . strtolower($letter)), '">', esc_html($letter), ' (', count($entries), ')</div>';
+                            echo '<tr id="', esc_attr($anchor_prefix . strtolower($letter)), '"><th nowrap>', esc_html($letter), ' (', count($entries), ')</th>';
+                        } else {
+                            echo '<tr><th nowrap></th>';
                         }
-
-                        echo '</th>';
 
                         if ($non_serial) {
                             echo '<td>', $post_link, $name, '</a></td></tr>';

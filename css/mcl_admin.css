@@ -3,9 +3,17 @@
   GPLv2 or later, see license.txt
 */
 
-/* Anchors of the admin pages below the admin bar */
+/*
+  Anchors of the admin pages: WordPress already sets scroll-padding-top on <html>
+  to the height of the admin bar, so only the small gap is added here.
+  The letter anchors are table rows, they end exactly below the admin bar.
+*/
 .wrap [id] {
-    scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 32px) + 10px);
+    scroll-margin-top: 10px;
+}
+
+.wrap tr[id] {
+    scroll-margin-top: 0;
 }
 
 /* Overlay while an AJAX request runs */
