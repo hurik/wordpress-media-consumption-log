@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.1.0
+Stable tag: 4.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -154,6 +154,9 @@ Only the saved data of the lists and statistics (option mcl_data) is removed, th
 
 
 == Changelog ==
+
+= 4.2.0 =
+* Own menu icon (the two cards of the plugin icon) instead of the gear
 
 = 4.1.0 =
 * Post check: new groups "Posts with two or more tags" and "Posts with two or more monitored categories" (repair manually)

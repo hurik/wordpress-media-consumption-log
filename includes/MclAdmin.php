@@ -68,7 +68,9 @@ class MclAdmin
             MclSettingsPage::SLUG => [__('Settings', 'media-consumption-log'), ['MclSettingsPage', 'page']],
         ];
 
-        add_menu_page('MCL', 'MCL', self::CAPABILITY, self::MENU_SLUG);
+        // Monochrome SVG (the two cards of the plugin icon), WordPress colors it like the dashicons
+        $icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="black" fill-rule="evenodd" d="M10.5 0H17.5A2.5 2.5 0 0 1 20 2.5V12.5A2.5 2.5 0 0 1 17.5 15H13V7.5A3.5 3.5 0 0 0 9.5 4H8V2.5A2.5 2.5 0 0 1 10.5 0zM10 2h8v1h-8zM13 4h3v1h-3zM14 6h4v1h-4zM14 8h3v1h-3zM14 10h1v1h-1zM14 12h3v1h-3z"/><path fill="black" fill-rule="evenodd" d="M2.5 5H9.5A2.5 2.5 0 0 1 12 7.5V17.5A2.5 2.5 0 0 1 9.5 20H2.5A2.5 2.5 0 0 1 0 17.5V7.5A2.5 2.5 0 0 1 2.5 5zM3 7h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h4v1h-4zM2 9h3v1h-3zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h3v1h-3zM2 11h1v1h-1zM4 11h1v1h-1zM2 13h2v1h-2zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h4v1h-4zM2 15h2v1h-2zM2 16h1v1h-1zM4 16h1v1h-1zM6 16h3v1h-3zM2 17h2v1h-2z"/></svg>';
+        add_menu_page('MCL', 'MCL', self::CAPABILITY, self::MENU_SLUG, '', 'data:image/svg+xml;base64,' . base64_encode($icon));
 
         foreach ($pages as $slug => [$title, $callback]) {
             self::$page_hooks[] = add_submenu_page(self::MENU_SLUG, "MCL - {$title}", $title, self::CAPABILITY, $slug, $callback);
