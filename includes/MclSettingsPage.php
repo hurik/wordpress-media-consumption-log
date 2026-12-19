@@ -39,6 +39,7 @@ class MclSettingsPage
                 <a href="<?php echo esc_url(admin_url('admin.php?page=' . self::SLUG . '&tab=' . $key)); ?>" class="nav-tab<?php echo $key == $tab ? ' nav-tab-active' : ''; ?>"><?php echo esc_html($label); ?></a>
             <?php } ?>
         </nav>
+        <h2 class="mcl_css_tab_title"><?php echo esc_html($tabs[$tab]); ?></h2>
         <?php
         call_user_func([self::class, 'tab_' . str_replace('-', '_', $tab)]);
         MclAdmin::page_end();
@@ -310,7 +311,7 @@ class MclSettingsPage
         <p class="description"><?php echo esc_html(sprintf(__('Checks the posts of the monitored categories: every post needs an mcl_number, and the titles in the serial categories must follow the scheme "Tag%sChapter 12". Titles without number at the end (e.g. "Complete") are not reported.', 'media-consumption-log'), MclSettings::keyword('other_separator'))); ?></p>
         <p class="description"><?php esc_html_e('To rename a serial, rename its tag (Posts > Tags) and repair the titles here.', 'media-consumption-log'); ?></p>
         <?php foreach ($parts as $part => [$title, $description]) { ?>
-            <h4><?php echo esc_html($title); ?></h4>
+            <h3><?php echo esc_html($title); ?></h3>
             <?php if ($description) { ?><p class="description"><?php echo esc_html($description); ?></p><?php } ?>
             <?php foreach ($post_check[$part] as $group => $content) { ?>
                 <?php self::post_check_group($part, $group, $content['label'], $content['posts']); ?>

@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.0.1
+Stable tag: 4.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -154,6 +154,10 @@ Only the saved data of the lists and statistics (option mcl_data) is removed, th
 
 
 == Changelog ==
+
+= 4.0.2 =
+* Settings: every tab shows its name as heading, so there is more space between the tabs and the content
+* Post check: the headings of the parts are one level higher (like the other tabs)
 
 = 4.0.1 =
 * Fixed: The letter links of Quick Post and Serials Status jumped too far down, the height of the admin bar was counted twice. The row of the letter now starts directly below the admin bar

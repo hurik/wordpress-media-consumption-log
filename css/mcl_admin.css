@@ -16,6 +16,11 @@
     scroll-margin-top: 0;
 }
 
+/* Name of the active tab of the settings: WordPress gives h2 and h3 the same size, the tab name is bigger than the sections */
+.wrap .mcl_css_tab_title {
+    font-size: 1.6em;
+}
+
 /* Overlay while an AJAX request runs */
 .mcl_css_loading {
     position: fixed;
