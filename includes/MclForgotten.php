@@ -45,6 +45,7 @@ class MclForgotten
             </tr>
         </table>
         <?php foreach ($categories as [$category, $entries]) { ?>
+            <?php $category_url = get_category_link($category->id); ?>
             <h3 id="<?php echo esc_attr(MclHtml::anchor($category->slug)); ?>"><?php echo esc_html($category->name); ?> (<?php echo count($entries), ' ', esc_html__('of', 'media-consumption-log'), ' ', count($category->lists[MclData::RUNNING]); ?>)</h3><hr />
             <table class="widefat striped">
                 <colgroup><col width="97%"><col width="1%"><col width="1%"><col width="1%"></colgroup>
@@ -60,7 +61,7 @@ class MclForgotten
                     <?php foreach ($entries as $entry) { ?>
                         <?php $tag = $data->tags[$entry->tag]; ?>
                         <tr>
-                            <td><a href="<?php echo esc_url($tag->link); ?>" title="<?php echo esc_attr($tag->name); ?>"><?php echo esc_html($tag->name); ?></a></td>
+                            <td><a href="<?php echo esc_url(add_query_arg('tag', $tag->slug, $category_url)); ?>" title="<?php echo esc_attr($tag->name); ?>"><?php echo esc_html($tag->name); ?></a></td>
                             <td nowrap><a href="<?php echo esc_url($entry->link); ?>" title="<?php echo esc_attr($entry->title); ?>"><?php echo esc_html(MclTitle::last_consumed($entry->title)); ?></a></td>
                             <td nowrap><?php echo esc_html(mysql2date($date_format, $entry->date)); ?></td>
                             <td nowrap><?php echo esc_html(self::elapsed_time($entry->date, $today)); ?></td>

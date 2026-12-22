@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.2.0
+Stable tag: 4.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -154,6 +154,10 @@ Only the saved data of the lists and statistics (option mcl_data) is removed, th
 
 
 == Changelog ==
+
+= 4.2.1 =
+* Quick Post and Serials Status: the anchor of the navigation is removed from the address when the page is loaded again after an action
+* Forgotten serials: the link of a serial only shows the posts of the category, like in the shortcode [mcl]
 
 = 4.2.0 =
 * Own menu icon (the two cards of the plugin icon) instead of the gear

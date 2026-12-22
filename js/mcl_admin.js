@@ -37,7 +37,11 @@
         alert(json && json.data ? json.data : error);
     };
 
-    const reload = () => location.reload();
+    // Without the anchor of the navigation, the page starts at the top again
+    const reload = () => {
+        history.replaceState(null, '', location.pathname + location.search);
+        location.reload();
+    };
 
     const handlers = {
         // Quick Post: next post of a serial
