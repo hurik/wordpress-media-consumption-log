@@ -125,20 +125,26 @@ class MclTitle
         return str_replace(self::separator() . end($parts), '', $title);
     }
 
-    /**
-     * Highest number of the title to find the latest post of a serial: "Name - S01E05" => "0105"
-     */
+    // Highest number of the title to find the latest post of a serial: "Name - Episode S01E05" => "S01E05"
     public static function order_key(string $title): string
     {
         $parts = self::parse($title);
-        $number = end($parts);
 
-        return !is_numeric($number) && preg_match('/[SEVCP]/', $number) ? preg_replace('/[SEVCP]/', '', $number) : $number;
+        return end($parts);
     }
 
     // Compares two order keys, a title without number counts as newer
     public static function is_newer(string $new_key, string $old_key): bool
     {
+        // Number by number, so "S02E01" is newer than "S01E100"
+        $seasons = '/^(?:[SEVCP]+\d+){2,}(?:\.\d+)?$/';
+
+        if (preg_match($seasons, $new_key) && preg_match($seasons, $old_key)) {
+            return self::compare_numbers(self::numbers($new_key), self::numbers($old_key)) >= 0;
+        }
+
+        [$new_key, $old_key] = preg_replace('/[SEVCP]/', '', [$new_key, $old_key]);
+
         return !is_numeric($new_key) || !is_numeric($old_key) || $new_key >= $old_key;
     }
 
@@ -231,7 +237,8 @@ class MclTitle
         } elseif (empty($tag_names)) {
             $errors[] = 'no_tag';
         } else {
-            $name = substr($clean, 0, $position);
+            // The block editor saves "&" as "&amp;"
+            $name = wp_specialchars_decode(substr($clean, 0, $position), ENT_QUOTES);
 
             if (!in_array($name, $tag_names, true)) {
                 $same_ignoring_case = array_filter($tag_names, fn($tag_name) => strcasecmp($name, $tag_name) == 0);

@@ -133,6 +133,11 @@ class MclAdmin
     {
         remove_action('wp_insert_post', [self::class, 'prepare_new_post']);
 
+        // Not for pages and other post types
+        if (get_post_type($post_id) != 'post') {
+            return;
+        }
+
         if (isset($_GET['category'])) {
             wp_set_post_categories($post_id, [absint($_GET['category'])]);
         }
@@ -185,9 +190,7 @@ class MclAdmin
             return;
         }
 
-        $category = get_the_category($post->ID)[0] ?? null;
-
-        if ($category !== null && MclSettings::type($category->term_id) !== null && get_post_meta($post->ID, MclData::META_KEY, true) === ''
+        if (in_array('serial', MclSettings::post_types($post->ID), true) && get_post_meta($post->ID, MclData::META_KEY, true) === ''
             && MclTitle::mcl_number($post->post_title, MclSettings::is_half_steps_post($post->ID)) === null) {
             wp_admin_notice(esc_html(self::unclear_message()), ['type' => 'warning']);
         }

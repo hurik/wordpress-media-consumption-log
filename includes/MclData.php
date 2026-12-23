@@ -161,14 +161,15 @@ class MclData
 
     public static function save_post($post_id, WP_Post $post): void
     {
-        $category = $post->post_type == 'post' ? (get_the_category($post_id)[0] ?? null) : null;
-
-        if ($category === null) {
+        if ($post->post_type != 'post' || empty(wp_get_post_categories($post_id))) {
             return;
         }
 
+        // One monitored category is enough, the post can also be in other categories
+        $types = MclSettings::post_types($post_id);
+
         // Not (or not anymore) in a monitored category
-        if (MclSettings::type($category->term_id) === null) {
+        if (empty($types)) {
             if (delete_post_meta($post_id, self::META_KEY) && $post->post_status == 'publish') {
                 self::invalidate();
             }
@@ -177,18 +178,19 @@ class MclData
         }
 
         if ($post->post_status == 'publish') {
-            self::set_mcl_number($post);
+            self::set_mcl_number($post, in_array('serial', $types, true));
             self::invalidate();
         }
     }
 
-    // mcl_number from the title, when it isn't set. Empty when it is not clear, the post check lists the post
-    private static function set_mcl_number(WP_Post $post): void
+    // mcl_number from the title, when it isn't set. Empty when it is not clear, the post check lists the post.
+    // A post of a recurring or non serial category is one part.
+    private static function set_mcl_number(WP_Post $post, bool $serial): void
     {
         $mcl_number = get_post_meta($post->ID, self::META_KEY, true);
 
         if (!is_numeric($mcl_number) || $mcl_number < 0) {
-            update_post_meta($post->ID, self::META_KEY, MclTitle::mcl_number($post->post_title, MclSettings::is_half_steps_post($post->ID)) ?? '');
+            update_post_meta($post->ID, self::META_KEY, $serial ? (MclTitle::mcl_number($post->post_title, MclSettings::is_half_steps_post($post->ID)) ?? '') : 1);
         }
     }
 
@@ -215,12 +217,10 @@ class MclData
         }
     }
 
-    // The first category decides, like when saving
+    // Only posts with mcl_number are part of the data
     private static function is_monitored_post(WP_Post $post): bool
     {
-        $category = $post->post_type == 'post' ? (get_the_category($post->ID)[0] ?? null) : null;
-
-        return $category !== null && MclSettings::type($category->term_id) !== null;
+        return $post->post_type == 'post' && metadata_exists('post', $post->ID, self::META_KEY);
     }
 
     // Building the data

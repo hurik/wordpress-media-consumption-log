@@ -113,6 +113,12 @@ class MclSettings
         return self::category_types()[(int) $cat_id] ?? null;
     }
 
+    // Types of the monitored categories of a post, empty when it isn't in a monitored category
+    public static function post_types(int $post_id): array
+    {
+        return array_filter(array_map([self::class, 'type'], wp_get_post_categories($post_id)));
+    }
+
     /**
      * Monitored categories of the types, sorted by name (the order of the statistics and their colors)
      *
@@ -180,8 +186,11 @@ class MclSettings
 
         register_setting(self::HALF_STEPS_GROUP, self::HALF_STEPS, ['sanitize_callback' => [self::class, 'sanitize_half_steps']]);
 
-        foreach (self::categories('serial', 'recurring') as $category) {
-            register_setting(self::UNITS_GROUP, self::UNIT_PREFIX . $category->term_id, ['sanitize_callback' => 'sanitize_text_field']);
+        // Without query, this runs with every request of the admin area
+        foreach (self::category_types() as $cat_id => $type) {
+            if ($type != 'non_serial') {
+                register_setting(self::UNITS_GROUP, self::UNIT_PREFIX . $cat_id, ['sanitize_callback' => 'sanitize_text_field']);
+            }
         }
     }
 

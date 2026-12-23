@@ -33,6 +33,8 @@ class MclSettingsPage
         $tab = isset($tabs[$tab]) ? $tab : 'general';
 
         MclAdmin::page_start(__('Settings', 'media-consumption-log'));
+        // "Settings saved.", WordPress only shows it on its own settings pages
+        settings_errors();
         ?>
         <nav class="nav-tab-wrapper">
             <?php foreach ($tabs as $key => $label) { ?>

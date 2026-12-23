@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.3.0
+Stable tag: 4.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,8 @@ When a post is created in a monitored category, the custom field "mcl_number" is
 
 The plugin doesn't know how many episodes a season has, so for "S01E16 to S02E02" the mcl_number stays empty (the post counts as 1) and the post is listed in Settings -> Post check. The editor and the form in Quick Post also show a hint. Set it manually or split the range in the title: "S01E16 to S01E17, S02E01 to S02E02".
 
+Posts of recurring and non serial categories always count as 1, unless you set the mcl_number manually.
+
 Status, Serials Status and Quick Post always use the highest number of the title, in the example "Tower of God" chapter 30.
 
 Some serials have half chapters (for example "Chapter 12.5") again and again. Add them in Settings -> Half steps by choosing the category and the serial (a new serial needs one post first). For these serials "to" counts every half step ("Chapter 12 to 13" = 3: 12, 12.5 and 13) and Quick Post offers the next half step. All other serials only get whole numbers in Quick Post.
@@ -157,6 +159,14 @@ Only the saved data of the lists and statistics (option mcl_data) is removed, th
 
 
 == Changelog ==
+
+= 4.3.1 =
+* Fixed: A second category which isn't monitored removed the mcl_number, when its name comes first in the alphabet
+* Fixed: "S02E01" didn't replace "S01E100" as last post of a serial, seasons are compared first now
+* Fixed: Recurring and non serial posts with "and" or a comma in the title got a mcl_number higher than 1
+* Fixed: Post check reported titles with "&" which were written in the block editor
+* Fixed: New pages got the custom field mcl_number too
+* Settings show a message after saving, two database queries less per request in the admin area
 
 = 4.3.0 =
 * Block editor: field mcl_number in the sidebar, it is always visible
