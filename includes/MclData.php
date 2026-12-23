@@ -161,7 +161,7 @@ class MclData
 
     public static function save_post($post_id, WP_Post $post): void
     {
-        $category = get_the_category($post_id)[0] ?? null;
+        $category = $post->post_type == 'post' ? (get_the_category($post_id)[0] ?? null) : null;
 
         if ($category === null) {
             return;
@@ -182,13 +182,13 @@ class MclData
         }
     }
 
-    // mcl_number from the title, when it isn't set
+    // mcl_number from the title, when it isn't set. Empty when it is not clear, the post check lists the post
     private static function set_mcl_number(WP_Post $post): void
     {
         $mcl_number = get_post_meta($post->ID, self::META_KEY, true);
 
         if (!is_numeric($mcl_number) || $mcl_number < 0) {
-            update_post_meta($post->ID, self::META_KEY, MclTitle::mcl_number($post->post_title, MclSettings::is_half_steps_post($post->ID)));
+            update_post_meta($post->ID, self::META_KEY, MclTitle::mcl_number($post->post_title, MclSettings::is_half_steps_post($post->ID)) ?? '');
         }
     }
 
@@ -492,16 +492,15 @@ class MclData
 
         if (!$result instanceof mysqli_result) {
             yield from $wpdb->get_results($sql);
-            return;
+        } else {
+            $wpdb->num_queries++;
+
+            while ($row = $result->fetch_object()) {
+                yield $row;
+            }
+
+            $result->free();
         }
-
-        $wpdb->num_queries++;
-
-        while ($row = $result->fetch_object()) {
-            yield $row;
-        }
-
-        $result->free();
     }
 
     // Post object for get_permalink(), without query

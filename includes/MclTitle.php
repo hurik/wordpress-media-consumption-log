@@ -144,9 +144,10 @@ class MclTitle
 
     /**
      * Consumed count when a post is saved: like clear_mcl_number ("Name - 1 to 30, 8.5, 16.5 and 24.5" = 33), else
-     * "Name - 5 and 6" = 2, "Name - 5 to 8" = 4 (decimals rounded up), titles without number = 1
+     * "Name - 5 and 6" = 2, "Name - 5 to 8.5" = 5 (decimals rounded up), titles without number = 1
      *
-     * @return int|float Whole number, float only from ceil()
+     * @return int|float|null Whole number, float only from ceil(). null when a range can't be counted
+     *                        ("S01E20 to S02E02"), then it has to be set by hand
      */
     public static function mcl_number(string $title, bool $half_steps = false)
     {
@@ -163,6 +164,10 @@ class MclTitle
             return 1;
         }
 
+        if (self::has_uncountable_range($number)) {
+            return null;
+        }
+
         if (str_contains($number, self::keyword_and())) {
             return 2;
         }
@@ -175,6 +180,27 @@ class MclTitle
         }
 
         return 1;
+    }
+
+    // Range "to" over the end of a season, volume, ... ("S01E20 to S02E02", "S01E20 to 22") or backwards ("8 to 5")
+    private static function has_uncountable_range(string $part): bool
+    {
+        foreach (preg_split('/, |' . preg_quote(self::keyword_and(), '/') . '/', $part) as $item) {
+            $sides = explode(self::keyword_to(), $item);
+
+            if (count($sides) != 2) {
+                continue;
+            }
+
+            $from = self::numbers($sides[0]);
+            $to = self::numbers($sides[1]);
+
+            if ($from !== null && $to !== null && (array_slice($from, 0, -1) != array_slice($to, 0, -1) || end($to) < end($from))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Without spaces at the start and the end and without double spaces: " Name  - 12 " => "Name - 12"

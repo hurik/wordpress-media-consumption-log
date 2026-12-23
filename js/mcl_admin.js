@@ -68,7 +68,14 @@
                 title: field('title').value,
                 text: field('text').value,
                 tag: field('tag') ? field('tag').value : ''
-            }, reload);
+            }, (message) => {
+                // mcl_number not clear from the title
+                if (message) {
+                    alert(message);
+                }
+
+                reload();
+            });
         },
 
         // Serials Status: running, complete or abandoned

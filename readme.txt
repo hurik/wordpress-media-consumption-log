@@ -5,7 +5,7 @@ Tags: tracker, tv shows, movies, books, games
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.2.1
+Stable tag: 4.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,7 @@ In Quick Post you can create the next post of a running serial with one click, f
 Here you can change the status of a serial to running, complete or abandoned, and you see the last post of every serial. Complete and abandoned serials don't show up in Quick Post and are listed separately on the status page.
 
 = Forgotten serials =
-Shows running serials which haven't got a new post for some time (91 days by default, can be changed in the settings), with the last post, its date and the elapsed time.
+Shows running serials which haven't got a new post for some time (91 days by default, can be changed in the settings), with the last post, its date and the elapsed time. A click on the name shows all posts of the serial in this category.
 
 = Settings =
 The settings have five tabs. In "General settings" and "Units" you can change the options of the plugin and the units of the serial categories (for example "Episodes" or "Chapters"). In "Half steps" you choose the serials with half chapters (see mcl_number). The "Post check" finds posts without mcl_number, posts whose title doesn't follow the naming scheme and posts with two or more tags or monitored categories. Most of them (missing mcl_number, extra spaces, a name that differs from the tag) can be repaired with one click, the rest is listed to repair by hand. In "Tools" you can rebuild the data.
@@ -85,14 +85,17 @@ You can also start a new serial in Quick Post. When you enter the title "Dexter 
 Rename the tag of the serial (Posts -> Tags). After that, the posts of the serial show up in Settings -> Post check, and "Repair all" changes their titles to the new name. The links (slugs) of the posts stay the same.
 
 = mcl_number =
-When a post is created in a monitored category, the custom field "mcl_number" is added. It is the number of consumed parts and is used for the statistics. You can set the mcl_number manually, otherwise it is set automatically:
+When a post is created in a monitored category, the custom field "mcl_number" is added. It is the number of consumed parts and is used for the statistics. You can set the mcl_number manually (block editor: field "mcl_number" in the sidebar of the post, classic editor: box "Custom Fields", both are visible by default), otherwise it is set automatically:
 
 * Boston Legal - Episode S01E01 -> mcl_number set to 1
 * Boston Legal - Episode S01E01 and S01E02 -> mcl_number set to 2, because of the "and" keyword
 * Boston Legal - Episode S01E01 to S01E05 -> mcl_number set to 5, calculated because of the "to" keyword
+* Boston Legal - Episode S01E16 to S01E17, S02E01 to S02E02 -> mcl_number set to 4, for a range over the end of a season
 * Tower of God - Chapter 1 to 30, 8.5, 16.5 and 24.5 -> mcl_number set to 33, every part of a list counts, so bonus chapters can be added to a range
 
-Status, Serials Status and Quick Post always use the highest number of the title, in the last example chapter 30.
+The plugin doesn't know how many episodes a season has, so for "S01E16 to S02E02" the mcl_number stays empty (the post counts as 1) and the post is listed in Settings -> Post check. The editor and the form in Quick Post also show a hint. Set it manually or split the range in the title: "S01E16 to S01E17, S02E01 to S02E02".
+
+Status, Serials Status and Quick Post always use the highest number of the title, in the example "Tower of God" chapter 30.
 
 Some serials have half chapters (for example "Chapter 12.5") again and again. Add them in Settings -> Half steps by choosing the category and the serial (a new serial needs one post first). For these serials "to" counts every half step ("Chapter 12 to 13" = 3: 12, 12.5 and 13) and Quick Post offers the next half step. All other serials only get whole numbers in Quick Post.
 
@@ -154,6 +157,12 @@ Only the saved data of the lists and statistics (option mcl_data) is removed, th
 
 
 == Changelog ==
+
+= 4.3.0 =
+* Block editor: field mcl_number in the sidebar, it is always visible
+* Block editor: mcl_number and the lists are also updated when the category is chosen in the editor
+* Classic editor: the box "Custom Fields" with mcl_number is visible by default
+* mcl_number: ranges over the end of a season ("S01E20 to S02E02") are not guessed anymore. The mcl_number stays empty, a hint is shown and the post is listed in the post check
 
 = 4.2.1 =
 * Quick Post and Serials Status: the anchor of the navigation is removed from the address when the page is loaded again after an action

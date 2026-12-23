@@ -53,7 +53,7 @@ class MclQuickPost
             $tag = str_replace(', ', '--', MclSettings::type($cat_id) == 'serial' ? MclTitle::without_number($title) : $title);
         }
 
-        wp_insert_post(wp_slash([
+        $post_id = wp_insert_post(wp_slash([
             'post_title' => $title,
             'post_content' => wp_unslash((string) ($_POST['text'] ?? '')),
             'post_status' => 'publish',
@@ -62,7 +62,7 @@ class MclQuickPost
         ]));
 
         MclData::rebuild_when_stale();
-        wp_send_json_success();
+        wp_send_json_success(metadata_exists('post', $post_id, MclData::META_KEY) && get_post_meta($post_id, MclData::META_KEY, true) === '' ? MclAdmin::unclear_message() : null);
     }
 
     public static function page(): void

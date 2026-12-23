@@ -144,6 +144,73 @@ class MclAdmin
         add_post_meta($post_id, MclData::META_KEY, '', true);
     }
 
+    // The block editor reads and saves mcl_number with the REST API, only users who can edit the post see it there
+    public static function register_meta(): void
+    {
+        register_post_meta('post', MclData::META_KEY, [
+            'type' => 'string',
+            'single' => true,
+            'show_in_rest' => ['schema' => ['type' => 'string', 'context' => ['edit']]],
+        ]);
+    }
+
+    // Field mcl_number in the sidebar of the block editor
+    public static function enqueue_editor_assets(): void
+    {
+        if (get_current_screen()->id != 'post') {
+            return;
+        }
+
+        wp_enqueue_script('mcl-editor', MCL_URL . 'js/mcl_editor.js', ['wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-plugins'], MCL_VERSION, ['in_footer' => true]);
+        wp_localize_script('mcl-editor', 'mclEditor', [
+            'help' => __('Number of consumed parts, empty: set automatically from the title. Only for monitored categories.', 'media-consumption-log'),
+            'unclear' => self::unclear_message(),
+            'categories' => array_keys(MclSettings::category_types()),
+        ]);
+    }
+
+    // Hint after saving a post like "Name - S01E20 to S02E02"
+    public static function unclear_message(): string
+    {
+        return __('The mcl_number is not clear from the title, please set it manually. Until then the post counts as 1.', 'media-consumption-log');
+    }
+
+    // Classic editor: the hint is shown as long as the published post has no mcl_number (block editor: js/mcl_editor.js)
+    public static function unclear_notice(): void
+    {
+        $screen = get_current_screen();
+        $post = get_post();
+
+        if ($screen->id != 'post' || $screen->is_block_editor() || !$post || $post->post_status != 'publish') {
+            return;
+        }
+
+        $category = get_the_category($post->ID)[0] ?? null;
+
+        if ($category !== null && MclSettings::type($category->term_id) !== null && get_post_meta($post->ID, MclData::META_KEY, true) === ''
+            && MclTitle::mcl_number($post->post_title, MclSettings::is_half_steps_post($post->ID)) === null) {
+            wp_admin_notice(esc_html(self::unclear_message()), ['type' => 'warning']);
+        }
+    }
+
+    // The box "Custom Fields" of the block editor is saved after the sidebar, it would overwrite the field with the old value
+    public static function hide_custom_field($protected, $meta_key): bool
+    {
+        if ($meta_key != MclData::META_KEY) {
+            return (bool) $protected;
+        }
+
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+
+        return $protected || isset($_GET['meta-box-loader']) || ($screen && $screen->is_block_editor());
+    }
+
+    // WordPress hides the box "Custom Fields" until the user changes the screen options, afterwards the choice of the user counts
+    public static function show_custom_fields(array $hidden, WP_Screen $screen): array
+    {
+        return $screen->id == 'post' ? array_values(array_diff($hidden, ['postcustom'])) : $hidden;
+    }
+
     // Custom field mcl_number for the posts of monitored categories
     public static function load_post(): void
     {
